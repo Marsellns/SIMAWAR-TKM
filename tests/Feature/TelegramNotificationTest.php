@@ -89,7 +89,16 @@ class TelegramNotificationTest extends TestCase
     {
         $this->waitingPresalesDocument();
         Log::spy();
-        Http::fake(fn () => throw new ConnectionException('cURL error 28 for https://api.telegram.org/bot'.self::TOKEN.'/sendMessage'));
+        // Http::fake() stubs accumulate, so one stub covers both runs: the first
+        // run (one call per chat) fails with a connection error, later calls succeed.
+        $calls = 0;
+        Http::fake(function () use (&$calls) {
+            if (++$calls <= 2) {
+                throw new ConnectionException('cURL error 28 for https://api.telegram.org/bot'.self::TOKEN.'/sendMessage');
+            }
+
+            return Http::response(['ok' => true, 'result' => []]);
+        });
 
         $this->artisan('notifications:send-telegram')->assertFailed();
 
@@ -100,7 +109,6 @@ class TelegramNotificationTest extends TestCase
         });
 
         // The failed slot was released, so the next run delivers it.
-        Http::fake(['api.telegram.org/*' => Http::response(['ok' => true, 'result' => []])]);
         $this->artisan('notifications:send-telegram')
             ->expectsOutput('Ringkasan Telegram terkirim ke 2 chat.')
             ->assertSuccessful();
