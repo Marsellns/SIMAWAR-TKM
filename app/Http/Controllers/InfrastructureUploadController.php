@@ -13,6 +13,7 @@ use App\Imports\Datasets\JaknetContractImport;
 use App\Imports\Datasets\RecurringIpasImport;
 use App\Imports\Datasets\RecurringTagihanIpasImport;
 use App\Imports\Datasets\SewaLahanRenewalImport;
+use App\Models\ImportRun;
 use App\Support\InfrastructureUploadTemplate;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -157,6 +158,10 @@ class InfrastructureUploadController extends Controller
             $import->incremental();
         }
 
+        $run = ImportRun::begin(
+            $definition['label'].($rebuildDataset && $request->boolean('replace_snapshot') ? ' (snapshot Rebuild)' : ''),
+            $request->file('dataset_file')
+        );
         try {
             if ($rebuildDataset) {
                 $file = $request->file('dataset_file');
@@ -168,18 +173,20 @@ class InfrastructureUploadController extends Controller
                 if ($request->boolean('replace_snapshot')) {
                     $datasets = $rebuild->read($path, sourceName: $file->getClientOriginalName());
                     $rebuild->synchronize($datasets);
+                    $message = 'Snapshot Sewa Lahan dan Combat berhasil diperbarui: '
+                        .count($datasets['sewa-lahan']).' dan '.count($datasets['combat']).' catatan.';
+                    $run?->succeed(count($datasets['sewa-lahan']) + count($datasets['combat']), null, $message);
 
-                    return redirect()->route('infrastruktur.'.$dataset.'.index')
-                        ->with('success', 'Snapshot Sewa Lahan dan Combat berhasil diperbarui: '
-                            .count($datasets['sewa-lahan']).' dan '.count($datasets['combat']).' catatan.');
+                    return redirect()->route('infrastruktur.'.$dataset.'.index')->with('success', $message);
                 }
                 if ($rebuild->supports($path)) {
                     $datasets = $rebuild->read($path, $dataset, $file->getClientOriginalName());
                     $rebuild->merge($datasets);
                     $count = count($datasets[$dataset]);
+                    $message = "Sinkronisasi {$definition['label']} berhasil: {$count} catatan dari workbook Rebuild disimpan.";
+                    $run?->succeed($count, null, $message);
 
-                    return redirect()->route('infrastruktur.'.$dataset.'.index')
-                        ->with('success', "Sinkronisasi {$definition['label']} berhasil: {$count} catatan dari workbook Rebuild disimpan.");
+                    return redirect()->route('infrastruktur.'.$dataset.'.index')->with('success', $message);
                 }
                 if (strtolower($file->getClientOriginalExtension()) === 'xlsm') {
                     throw new \RuntimeException('Sheet aktif Rebuild tidak ditemukan pada workbook.');
@@ -200,6 +207,7 @@ class InfrastructureUploadController extends Controller
                 }
             });
         } catch (\Throwable $e) {
+            $run?->fail($e);
             if ($e instanceof ValidationException) {
                 throw $e;
             }
@@ -209,8 +217,9 @@ class InfrastructureUploadController extends Controller
         }
 
         $stats = $import->getStats();
+        $message = "Upload {$definition['label']} berhasil: {$stats['inserted']} baris disimpan, {$stats['skipped']} baris dilewati.";
+        $run?->succeed($stats['inserted'], $stats['skipped'], $message);
 
-        return redirect()->route('infrastruktur.'.$dataset.'.index')
-            ->with('success', "Upload {$definition['label']} berhasil: {$stats['inserted']} baris disimpan, {$stats['skipped']} baris dilewati.");
+        return redirect()->route('infrastruktur.'.$dataset.'.index')->with('success', $message);
     }
 }
