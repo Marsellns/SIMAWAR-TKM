@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Services\ExecutiveReportService;
+use App\Services\TelegramNotifier;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -12,13 +13,13 @@ class SendExecutiveReport extends Command
 {
     protected $signature = 'reports:send-executive
         {period=weekly : weekly atau monthly}
-        {--no-email : Hanya simpan PDF tanpa mengirim email}';
+        {--no-email : Hanya simpan PDF tanpa mengirim email atau Telegram}';
 
-    protected $description = 'Buat laporan eksekutif PDF (mingguan/bulanan), simpan, dan kirim ke EXECUTIVE_REPORT_EMAILS';
+    protected $description = 'Buat laporan eksekutif PDF (mingguan/bulanan), simpan, dan kirim ke EXECUTIVE_REPORT_EMAILS serta Telegram';
 
     public const DIRECTORY = 'reports/executive';
 
-    public function handle(ExecutiveReportService $service): int
+    public function handle(ExecutiveReportService $service, TelegramNotifier $telegram): int
     {
         $period = (string) $this->argument('period');
         if (! isset(ExecutiveReportService::PERIODS[$period])) {
@@ -35,6 +36,15 @@ class SendExecutiveReport extends Command
         $recipients = self::recipients();
         if ($this->option('no-email')) {
             return self::SUCCESS;
+        }
+        if ($telegram->enabled()) {
+            $report = $pdf['report'];
+            $sent = $telegram->sendDocument(
+                $pdf['content'],
+                $pdf['filename'],
+                '<b>Laporan Eksekutif SIMAWAR — '.e($report['period_label']).'</b>'."\n".e($report['window_label'])
+            );
+            $sent ? $this->info('PDF terkirim ke Telegram.') : $this->warn('PDF gagal dikirim ke Telegram; lihat log.');
         }
         if ($recipients === []) {
             $this->warn('EXECUTIVE_REPORT_EMAILS kosong; email tidak dikirim.');

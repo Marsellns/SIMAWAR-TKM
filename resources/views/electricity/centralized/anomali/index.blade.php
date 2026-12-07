@@ -106,6 +106,8 @@
         </div>
     </div>
 
+    @include('electricity.partials.pattern-anomalies', ['patternHasAccount' => true])
+
     {{-- Modal Detail Anomali --}}
     <div class="modal fade" id="anomaliDetailModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered">

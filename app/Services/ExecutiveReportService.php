@@ -30,6 +30,7 @@ class ExecutiveReportService
     public function __construct(
         private readonly SiteStatusSummaryService $siteStatus,
         private readonly InfrastructureSiteAlertService $infrastructure,
+        private readonly PatternAnomalyService $patterns,
     ) {
     }
 
@@ -171,6 +172,22 @@ class ExecutiveReportService
             'inbuilding_count' => AnomaliTagihanInbuilding::query()->where('kenaikan_persen', '>', self::ANOMALY_THRESHOLD)->count(),
             'top_centralized' => $topPln,
             'top_inbuilding' => $topInbuilding,
+            'pattern' => [
+                'centralized' => $this->patternSummary('pln'),
+                'inbuilding' => $this->patternSummary('inbuilding'),
+            ],
+        ];
+    }
+
+    /** Anomali Pola count and the five highest scores for one source. */
+    private function patternSummary(string $source): array
+    {
+        $result = $this->patterns->detect($source);
+
+        return [
+            'count' => count($result['rows']),
+            'evaluated' => $result['evaluated'],
+            'top' => array_slice($result['rows'], 0, 5),
         ];
     }
 

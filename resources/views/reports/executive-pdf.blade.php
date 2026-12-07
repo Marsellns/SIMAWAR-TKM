@@ -83,6 +83,26 @@
     @endif
 @endforeach
 
+<p><strong>Anomali Pola</strong> <span class="note">— tagihan terbaru dibanding median riwayat rekening/site itu sendiri (tambahan atas aturan &gt;{{ $report['electricity']['threshold'] }}%).</span></p>
+<table class="kpi">
+    <tr>
+        <td><div class="kpi-label">Centralized PLN</div><div class="kpi-value">{{ $num($report['electricity']['pattern']['centralized']['count']) }}</div><div class="note">dari {{ $num($report['electricity']['pattern']['centralized']['evaluated']) }} rekening dinilai</div></td>
+        <td><div class="kpi-label">Inbuilding</div><div class="kpi-value">{{ $num($report['electricity']['pattern']['inbuilding']['count']) }}</div><div class="note">dari {{ $num($report['electricity']['pattern']['inbuilding']['evaluated']) }} site dinilai</div></td>
+        <td colspan="2" class="note">Rincian lengkap pada halaman Anomali Tagihan masing-masing.</td>
+    </tr>
+</table>
+@foreach (['centralized' => 'Skor pola tertinggi — Centralized PLN', 'inbuilding' => 'Skor pola tertinggi — Inbuilding'] as $key => $title)
+    @if ($report['electricity']['pattern'][$key]['top'] !== [])
+        <p><strong>{{ $title }}</strong></p>
+        <table>
+            <tr><th>Site ID</th><th>Periode</th><th class="num">Median riwayat</th><th class="num">Saat ini</th><th class="num">vs median</th><th class="num">Skor</th></tr>
+            @foreach ($report['electricity']['pattern'][$key]['top'] as $row)
+                <tr><td>{{ $row['site_id'] }}@if ($row['id_pelanggan']) ({{ $row['id_pelanggan'] }})@endif</td><td>{{ $row['period'] }}</td><td class="num">{{ $rp($row['median']) }}</td><td class="num">{{ $rp($row['current']) }}</td><td class="num neg">{{ $pct($row['increase_percent']) }}</td><td class="num">{{ number_format($row['score'], 1, ',', '.') }}</td></tr>
+            @endforeach
+        </table>
+    @endif
+@endforeach
+
 <h2>3. Sewa Lahan &amp; Combat</h2>
 <table>
     <tr><th>Kategori</th><th class="num">Total site</th><th class="num">Perlu perhatian</th><th class="num">Berakhir</th><th class="num">≤ 90 hari</th><th class="num">91–180 hari</th><th class="num">Tanpa tanggal akhir</th></tr>
