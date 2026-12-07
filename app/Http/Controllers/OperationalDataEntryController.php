@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Exports\Concerns\HasReadableWorksheetLayout;
 use App\Imports\OperationalDatasetImport;
+use App\Models\ImportRun;
 use App\Support\OperationalDatasets;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -36,6 +37,7 @@ final class OperationalDataEntryController extends Controller
     {
         $request->validate(['dataset_file' => ['required', 'file', 'mimes:xlsx,xls,csv', 'max:51200']]);
         $import = new OperationalDatasetImport($dataset, $request->user()->name);
+        $run = ImportRun::begin(OperationalDatasets::DEFINITIONS[$dataset][1], $request->file('dataset_file'));
         try {
             DB::transaction(function () use ($import, $request): void {
                 Excel::import($import, $request->file('dataset_file'));
@@ -44,14 +46,19 @@ final class OperationalDataEntryController extends Controller
                 }
             });
         } catch (ValidationException $exception) {
+            $run?->fail($exception);
             throw $exception;
         } catch (\Throwable $exception) {
             report($exception);
+            $run?->fail($exception);
 
             return back()->withErrors(['dataset_file' => 'File gagal diproses. Periksa header dan isi template.']);
         }
 
-        return redirect()->route(OperationalDatasets::DEFINITIONS[$dataset][2])->with('success', $import->processed.' baris disimpan. Data lain tetap tersedia.');
+        $message = $import->processed.' baris disimpan. Data lain tetap tersedia.';
+        $run?->succeed($import->processed, null, $message);
+
+        return redirect()->route(OperationalDatasets::DEFINITIONS[$dataset][2])->with('success', $message);
     }
 
     public function template(string $dataset)

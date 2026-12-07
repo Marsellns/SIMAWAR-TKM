@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Exports\Concerns\HasReadableWorksheetLayout;
 use App\Imports\Electricity\ListrikInbuildingImport;
+use App\Models\ImportRun;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Maatwebsite\Excel\Concerns\WithEvents;
@@ -31,6 +32,7 @@ class ElectricityInbuildingController extends Controller
                 ->withInput();
         }
 
+        $run = ImportRun::begin('Listrik Inbuilding', $file);
         try {
             $import = new ListrikInbuildingImport();
             \Illuminate\Support\Facades\DB::transaction(fn () => Excel::import($import, $file));
@@ -45,6 +47,8 @@ class ElectricityInbuildingController extends Controller
                 $message .= ", {$stats['errors']} baris error";
             }
 
+            $run?->succeed($stats['inserted'] + $stats['updated'], $stats['skipped'], $message);
+
             return back()->with('success', $message);
         } catch (\Maatwebsite\Excel\Validators\ValidationException $e) {
             $failures = $e->failures();
@@ -52,10 +56,12 @@ class ElectricityInbuildingController extends Controller
             foreach ($failures as $failure) {
                 $errorMessages[] = "Baris {$failure->row()}: " . implode(', ', $failure->errors());
             }
+            $run?->fail('Validasi gagal: ' . implode('; ', array_slice($errorMessages, 0, 5)));
             return back()->with('error', 'Validasi gagal: ' . implode('; ', array_slice($errorMessages, 0, 5)))
                 ->withInput();
         } catch (\Throwable $e) {
             report($e);
+            $run?->fail($e);
             return back()->with('error', 'Gagal memproses file. Periksa format file atau hubungi administrator.')
                 ->withInput();
         }

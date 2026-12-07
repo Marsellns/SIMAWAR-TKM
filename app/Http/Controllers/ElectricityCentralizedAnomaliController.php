@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Exports\Concerns\HasReadableWorksheetLayout;
 use App\Exports\AnomaliTagihanPlnExport;
 use App\Imports\Electricity\CentralizedAnomaliImport;
+use App\Models\ImportRun;
 use App\Models\Read\AnomaliTagihanPln;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -99,14 +100,18 @@ class ElectricityCentralizedAnomaliController extends Controller
     {
         $request->validate(['anomali_file' => ['required', 'file', 'mimes:xls,xlsx', 'max:51200']]);
 
+        $run = ImportRun::begin('Anomali Tagihan PLN', $request->file('anomali_file'));
         try {
             DB::transaction(function () use ($request): void {
                 Excel::import(new CentralizedAnomaliImport(), $request->file('anomali_file'));
             });
         } catch (\Throwable $e) {
             report($e);
+            $run?->fail($e);
             return back()->withErrors(['anomali_file' => 'File Anomali Tagihan gagal diproses. Periksa format file atau hubungi administrator.']);
         }
+
+        $run?->succeed();
 
         return back()->with('success', 'Upload Anomali Tagihan berhasil dan data website telah diperbarui.');
     }

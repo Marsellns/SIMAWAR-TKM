@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Exports\Concerns\HasReadableWorksheetLayout;
 use App\Exports\ListrikAllExport;
 use App\Imports\Electricity\CentralizedListrikAllImport;
+use App\Models\ImportRun;
 use App\Models\ListrikAll;
 use App\Models\Read\PaymentPlnMasterMonthly;
 use Illuminate\Http\JsonResponse;
@@ -134,14 +135,18 @@ class ElectricityCentralizedListrikAllController extends Controller
     {
         $request->validate(['listrik_all_file' => ['required', 'file', 'mimes:xls,xlsx', 'max:51200']]);
 
+        $run = ImportRun::begin('Listrik All', $request->file('listrik_all_file'));
         try {
             DB::transaction(function () use ($request): void {
                 Excel::import(new CentralizedListrikAllImport(), $request->file('listrik_all_file'));
             });
         } catch (\Throwable $e) {
             report($e);
+            $run?->fail($e);
             return back()->withErrors(['listrik_all_file' => 'File Listrik All gagal diproses. Periksa format file atau hubungi administrator.']);
         }
+
+        $run?->succeed();
 
         return back()->with('success', 'Upload Listrik All berhasil dan data website telah diperbarui.');
     }

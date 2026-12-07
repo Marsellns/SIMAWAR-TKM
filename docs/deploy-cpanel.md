@@ -144,6 +144,11 @@ Di cPanel Cron Jobs tambahkan setiap menit (gunakan path absolut; [dokumentasi c
 
 Aktifkan setelah domain, DB, SMTP, dan penerima sudah benar. Scheduler memberi lock `withoutOverlapping`; notifikasi mempunyai guard tiap slot WIB. Pantau log cron pada slot 08.00/17.00 dan lonceng aplikasi. Menjalankan `notifications:send-scheduled` secara manual dapat mengirim email nyata; lakukan hanya setelah penerima disepakati.
 
+Cron yang sama juga menjalankan tugas otomatis berikut (cek dengan `"$PHP_BIN" artisan schedule:list`):
+
+- **Pengingat approval Presales**: `presales:send-approval-reminders`, Senin–Jumat pada `NOTIFICATION_DAILY_AT`. Dokumen yang tertahan ≥ `PRESALES_REMINDER_DAYS` hari kerja (default 2) di satu tahap memicu notifikasi lonceng ke manager tahap itu. Setelah ≥ `PRESALES_ESCALATION_DAYS` (default 5), admin ikut menerima eskalasi. Setiap dokumen/tahap maksimal satu kali per hari.
+- **Backup harian**: `simaster:backup --scheduled --keep-days=N` pada `BACKUP_DAILY_AT` (default 01.00 WIB), aktif otomatis bila `APP_ENV=production` atau `BACKUP_SCHEDULE_ENABLED=true`. Arsip disimpan di `storage/app/backups/scheduled/` dan yang lebih tua dari `BACKUP_RETENTION_DAYS` hari (default 14) dihapus. Backup manual di `storage/app/backups/<timestamp>` tidak pernah dihapus otomatis. Bila gagal, output dikirim ke `BACKUP_FAILURE_EMAIL` (fallback `SIMASTER_INITIAL_ADMIN_EMAIL`). Pastikan kuota disk cukup untuk ±14 arsip, dan salin arsip penting ke luar server secara berkala.
+
 ## 8. Verifikasi sebelum go-live
 
 1. `simaster:production-check` lulus di PHP 8.2 CLI hosting. Periksa PHP 8.2 web melalui pengaturan domain juga; konfigurasi server lama tetap mengikuti kebutuhan sistem utama.

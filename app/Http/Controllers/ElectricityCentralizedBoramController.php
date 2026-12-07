@@ -6,6 +6,7 @@ use App\Exports\Concerns\HasReadableWorksheetLayout;
 use App\Exports\BongkarRampungMandiriExport;
 use App\Imports\Electricity\CentralizedBongkarRampungImport;
 use App\Models\BongkarRampungMandiri;
+use App\Models\ImportRun;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -76,14 +77,18 @@ class ElectricityCentralizedBoramController extends Controller
     {
         $request->validate(['boram_file' => ['required', 'file', 'mimes:xls,xlsx', 'max:51200']]);
 
+        $run = ImportRun::begin('Bongkar Rampung Mandiri', $request->file('boram_file'));
         try {
             DB::transaction(function () use ($request): void {
                 Excel::import(new CentralizedBongkarRampungImport(), $request->file('boram_file'));
             });
         } catch (\Throwable $e) {
             report($e);
+            $run?->fail($e);
             return back()->withErrors(['boram_file' => 'File Bongkar Rampung gagal diproses. Periksa format file atau hubungi administrator.']);
         }
+
+        $run?->succeed();
 
         return back()->with('success', 'Upload Bongkar Rampung berhasil dan data website telah diperbarui.');
     }

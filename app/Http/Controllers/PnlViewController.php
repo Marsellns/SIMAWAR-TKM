@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Exports\Concerns\HasReadableWorksheetLayout;
 use App\Exports\PnlExport;
 use App\Imports\SimawarPnLImport;
+use App\Models\ImportRun;
 use App\Models\Site;
 use App\Models\SiteMonthlyMetric;
 use App\Models\SiteOwner;
@@ -91,6 +92,7 @@ class PnlViewController extends Controller
         ]);
 
         $import = new SimawarPnLImport();
+        $run = ImportRun::begin('Profit & Loss', $validated['pnl_file']);
         try {
             DB::transaction(function () use ($import, $validated): void {
                 Excel::import($import, $validated['pnl_file']);
@@ -98,20 +100,21 @@ class PnlViewController extends Controller
             });
         } catch (\Throwable $e) {
             report($e);
+            $run?->fail($e);
             return back()->withErrors(['pnl_file' => 'File PnL gagal diproses. Periksa header dan isi template.']);
         }
 
         app(SiteStatusSummaryService::class)->invalidateCache();
 
         $stats = $import->getStats();
+        $message = sprintf(
+            'Upload berhasil. %s baris site diproses dan %s metrik bulanan diperbarui.',
+            number_format($stats['processed_rows']),
+            number_format($stats['metrics_upserted'])
+        );
+        $run?->succeed($stats['processed_rows'], $stats['skipped_rows'], $message);
 
-        return redirect()
-            ->route('pnl.index')
-            ->with('success', sprintf(
-                'Upload berhasil. %s baris site diproses dan %s metrik bulanan diperbarui.',
-                number_format($stats['processed_rows']),
-                number_format($stats['metrics_upserted'])
-            ));
+        return redirect()->route('pnl.index')->with('success', $message);
     }
 
     public function downloadTemplate(): BinaryFileResponse

@@ -3,6 +3,8 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Pages\AccountApprovals;
+use App\Filament\Pages\ActivityLog;
+use App\Filament\Pages\ImportHistory;
 use App\Filament\Pages\UserManagement;
 use App\Filament\Pages\Login as ReportLogin;
 use App\Filament\Pages\OperationalReport;
@@ -63,6 +65,16 @@ class ReportPanelProvider extends PanelProvider
                     ->icon('heroicon-o-users')
                     ->url(fn () => UserManagement::getUrl())
                     ->visible(fn () => UserManagement::canAccess()),
+                Action::make('activityLog')
+                    ->label('Activity Log')
+                    ->icon('heroicon-o-clipboard-document-list')
+                    ->url(fn () => ActivityLog::getUrl())
+                    ->visible(fn () => ActivityLog::canAccess()),
+                Action::make('importHistory')
+                    ->label('Import History')
+                    ->icon('heroicon-o-arrow-up-tray')
+                    ->url(fn () => ImportHistory::getUrl())
+                    ->visible(fn () => ImportHistory::canAccess()),
             ])
             ->navigation(fn (NavigationBuilder $builder) => $builder->groups(ModuleNavigation::groups()))
             ->renderHook('panels::head.end', fn () => view('filament.partials.report-assets'))

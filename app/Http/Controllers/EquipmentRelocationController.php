@@ -6,6 +6,7 @@ use App\Exports\EquipmentRelocationExport;
 use App\Imports\EquipmentRelocationImport;
 use App\Models\EquipmentRelocation;
 use App\Models\EquipmentRelocationInventory;
+use App\Models\ImportRun;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -85,6 +86,7 @@ class EquipmentRelocationController extends Controller
             'relocation_file.max' => 'Ukuran file Excel maksimal 10 MB.',
         ]);
 
+        $run = ImportRun::begin('Equipment Relocation', $validated['relocation_file']);
         try {
             $import = new EquipmentRelocationImport();
             Excel::import($import, $validated['relocation_file']);
@@ -115,14 +117,16 @@ class EquipmentRelocationController extends Controller
                 );
             });
 
-            return to_route('equipment-relocation.index')->with(
-                'success',
-                'Upload Excel berhasil. '.count($rows).' data Equipment Relocation diproses.'
-            );
+            $message = 'Upload Excel berhasil. '.count($rows).' data Equipment Relocation diproses.';
+            $run?->succeed(count($rows), null, $message);
+
+            return to_route('equipment-relocation.index')->with('success', $message);
         } catch (ValidationException $exception) {
+            $run?->fail($exception);
             return back()->withErrors($exception->errors())->withInput();
         } catch (\Throwable $exception) {
             report($exception);
+            $run?->fail($exception);
 
             return back()->withErrors([
                 'relocation_file' => 'File Excel gagal diproses. Pastikan format dan kolomnya sesuai file hasil ekspor Excel.',

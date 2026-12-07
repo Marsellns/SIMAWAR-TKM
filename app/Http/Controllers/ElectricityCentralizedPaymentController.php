@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Exports\Concerns\HasReadableWorksheetLayout;
 use App\Exports\PaymentPlnExport;
 use App\Imports\Electricity\CentralizedPaymentImport;
+use App\Models\ImportRun;
 use App\Models\ListrikPln;
 use App\Models\Read\PaymentPln;
 use Illuminate\Http\JsonResponse;
@@ -138,6 +139,10 @@ class ElectricityCentralizedPaymentController extends Controller
             'tahun' => ['required', 'integer', 'between:2000,2100'],
         ]);
 
+        $run = ImportRun::begin(
+            sprintf('Payment PLN %s %02d/%d', $validated['status'], $validated['bulan'], $validated['tahun']),
+            $request->file('payment_file')
+        );
         try {
             DB::transaction(function () use ($request, $validated): void {
                 Excel::import(
@@ -147,8 +152,11 @@ class ElectricityCentralizedPaymentController extends Controller
             });
         } catch (\Throwable $e) {
             report($e);
+            $run?->fail($e);
             return back()->withErrors(['payment_file' => 'File Payment gagal diproses. Periksa format file atau hubungi administrator.']);
         }
+
+        $run?->succeed();
 
         return back()->with('success', 'Upload Payment '.$validated['status'].' berhasil dan data website telah diperbarui.');
     }
