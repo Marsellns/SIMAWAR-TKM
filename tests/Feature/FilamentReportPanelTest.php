@@ -275,7 +275,7 @@ class FilamentReportPanelTest extends TestCase
     public function test_every_existing_controller_view_route_has_a_module_page(): void
     {
         foreach (app('router')->getRoutes() as $route) {
-            if (! ReportModules::isReportRoute($route) || in_array($route->getName(), ['infrastruktur.upload', 'operations.create'], true)) {
+            if (! ReportModules::isReportRoute($route) || in_array($route->getName(), ['infrastruktur.upload', 'operations.create', 'operations.preview.show'], true)) {
                 continue;
             }
             $this->assertNotNull(ReportModuleRegistry::pageForRoute($route), $route->getName());

@@ -40,6 +40,16 @@ Rekonsiliasi sumber 17 Oktober 2026: file Payment IBC Done 2026 mempunyai 116, 1
 
 Hasil Flagging Makro Januari–Agustus tetap 3.872, 3.882, 3.904, 3.918, 3.942, 3.951, 3.983, dan 4.021 dari 4.023 site. Nilai 4.021/4.023 ditampilkan 99,95%, bukan dibulatkan menjadi klaim 100%. Dataset keuangan dan workbook tetap di luar repository/paket deployment.
 
+## Anomali Pola
+
+Halaman Anomali Tagihan Centralized dan Inbuilding memiliki bagian **Anomali Pola** di bawah tabel anomali >50%. Aturan lama (kenaikan >50% dibanding bulan kalender sebelumnya), tabel, ekspor Excel, dan email peringatannya tidak berubah.
+
+- Sumber dan agregasi sama dengan anomali >50%: `payment_pln_effective.harga` per Site ID + ID Pelanggan per bulan, dan `payment_ibc_effective.jumlah_tagihan` per Site ID per bulan. Site ID dinormalisasi (huruf besar, tanpa spasi tepi).
+- Tagihan bulan terbaru setiap rekening/site dibandingkan **median** tagihannya sendiri pada 12 bulan sebelumnya (`PATTERN_ANOMALY_WINDOW_MONTHS`). Bulan bernilai nol tidak masuk riwayat. Rekening/site dinilai bila memiliki minimal 6 bulan riwayat (`PATTERN_ANOMALY_MIN_HISTORY`) dan bulan terbarunya tidak lebih dari 2 bulan di belakang periode data terbaru.
+- Skor = (tagihan terbaru − median) ÷ sebaran, dengan sebaran = 1,4826 × MAD (median deviasi absolut), minimal 5% dari median agar riwayat yang datar tidak menghasilkan skor tak terhingga. Ditandai bila skor ≥ 3,5 (`PATTERN_ANOMALY_MIN_SCORE`) **dan** kenaikan terhadap median ≥ 25% (`PATTERN_ANOMALY_MIN_INCREASE`).
+- Akibatnya, site yang biasanya stabil lalu naik 35% tetap tertangkap walaupun di bawah 50%, sedangkan site yang memang selalu naik-turun tidak membanjiri daftar. Kolom "vs previous month" dan label >50% menunjukkan apakah baris yang sama juga tertangkap aturan lama.
+- Hasil di-cache 1 jam per versi data laporan dan otomatis dihitung ulang setelah upload/edit data. Jumlah dan 5 skor tertinggi juga masuk laporan eksekutif PDF dan ringkasan Telegram. Tautan Site ID ke Site 360° hanya muncul untuk admin dan viewer semua modul.
+
 ## Notifikasi pagi dan sore
 
 - Waktu: pukul 08.00 dan 17.00 WIB setiap hari (`Asia/Jakarta`). Pengaturan: `NOTIFICATION_DAILY_AT`, `NOTIFICATION_EVENING_AT`, dan `NOTIFICATION_TIMEZONE`.

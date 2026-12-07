@@ -124,4 +124,8 @@ return [
     'site_loss_alert_to' => env('SITE_LOSS_ALERT_EMAIL')
         ?: (env('INFRASTRUCTURE_ALERT_EMAIL') ?: env('ELECTRICITY_ALERT_EMAIL', env('MAIL_USERNAME'))),
 
+    // Laporan eksekutif PDF mingguan/bulanan; beberapa alamat dipisah koma.
+    // Kosong berarti PDF hanya disimpan dan dapat diunduh admin.
+    'executive_report_to' => env('EXECUTIVE_REPORT_EMAILS'),
+
 ];

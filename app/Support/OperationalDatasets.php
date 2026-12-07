@@ -100,7 +100,15 @@ final class OperationalDatasets
         return self::$fieldCache[$cacheKey] = $fields;
     }
 
-    public static function save(string $dataset, array $input, bool $createOnly, string $actor): void
+    /** Columns that change on every save and therefore do not count as a data change. */
+    public const BOOKKEEPING_FIELDS = ['update_by', 'update_at', 'tgl_update', 'tanggal_update'];
+
+    /**
+     * Validate and upsert one record by its identity.
+     *
+     * @return array{action: 'created'|'updated'|'unchanged', changes: array<string, array{0: mixed, 1: mixed}>}
+     */
+    public static function save(string $dataset, array $input, bool $createOnly, string $actor): array
     {
         [$class, , , $key] = self::DEFINITIONS[$dataset];
         $fields = self::fields($dataset);
@@ -115,7 +123,8 @@ final class OperationalDatasets
             }
         }
         $data = Validator::make($input, array_map(fn ($field) => $field['rules'], $fields))->validate();
-        DB::transaction(function () use ($dataset, $class, $key, $data, $createOnly, $actor): void {
+
+        return DB::transaction(function () use ($dataset, $class, $key, $data, $createOnly, $actor): array {
             if ($dataset === 'pnl') {
                 $owner = Models\SiteOwner::firstOrCreate(['site_code' => $data['site_code']], ['site_name' => $data['site_name'] ?? null]);
                 $site = Models\Site::firstOrCreate(['site_id' => $data['site_code']], ['site_name' => $data['site_name'] ?? $owner->site_name]);
@@ -146,10 +155,22 @@ final class OperationalDatasets
                     $data[$field] = $value;
                 }
             }
-            $record->fill($data)->save();
+            $isNew = ! $record->exists;
+            $record->fill($data);
+            $changes = [];
+            if (! $isNew) {
+                foreach (array_keys($record->getDirty()) as $field) {
+                    if (! in_array($field, self::BOOKKEEPING_FIELDS, true)) {
+                        $changes[$field] = [$record->getRawOriginal($field), $record->getAttributes()[$field] ?? null];
+                    }
+                }
+            }
+            $record->save();
             if ($dataset === 'site-owner') {
                 Models\Site::firstOrCreate(['site_id' => $data['site_code']], ['site_name' => $data['site_name'] ?? null]);
             }
+
+            return ['action' => $isNew ? 'created' : ($changes === [] ? 'unchanged' : 'updated'), 'changes' => $changes];
         });
     }
 }

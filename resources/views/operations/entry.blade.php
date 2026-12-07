@@ -6,9 +6,9 @@
 <div class="card mb-3"><div class="card-body">
     <h2 class="h5">Upload Excel / CSV</h2><p class="text-muted">Use this template. Rows with the same identity are updated; other data is kept. The whole upload is rejected if any row is invalid.</p>
     @if ($dataset === 'pnl')<p class="small text-muted">This template has one row per site, month, and year. The multi-month-column P&amp;L Excel format can still be uploaded through the Upload Excel menu on the Profit &amp; Loss page.</p>@endif
-    <form method="POST" action="{{ route('operations.upload', $dataset) }}" enctype="multipart/form-data" class="d-flex flex-wrap gap-2 align-items-center">@csrf
+    <form method="POST" action="{{ route('operations.preview', $dataset) }}" enctype="multipart/form-data" class="d-flex flex-wrap gap-2 align-items-center">@csrf
         <label class="visually-hidden" for="dataset-file">Excel or CSV file</label><input id="dataset-file" type="file" name="dataset_file" accept=".xlsx,.xls,.csv" class="form-control w-auto" required>
-        <button class="btn btn-brand">Upload Excel</button><a class="btn btn-success" href="{{ route('operations.template', $dataset) }}">Template Excel</a>
+        <button class="btn btn-brand">Upload &amp; Preview</button><a class="btn btn-success" href="{{ route('operations.template', $dataset) }}">Template Excel</a>
     </form>
 </div></div>
 <div class="card"><div class="card-body"><h2 class="h5 mb-3">Manual Entry</h2>

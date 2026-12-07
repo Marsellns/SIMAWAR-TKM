@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    // Ringkasan alert dan laporan eksekutif ke grup Telegram. Kosong = nonaktif.
+    'telegram' => [
+        'bot_token' => env('TELEGRAM_BOT_TOKEN'),
+        // Satu atau beberapa chat ID (grup biasanya diawali "-100"), dipisah koma.
+        'chat_ids' => env('TELEGRAM_CHAT_IDS'),
+    ],
+
 ];

@@ -23,7 +23,10 @@ class ElectricityInbuildingAnomaliController extends Controller
             ->map(fn ($year): int => (int) $year)
             ->values();
 
-        return view('electricity.inbuilding.anomali.index', compact('years'));
+        return view('electricity.inbuilding.anomali.index', [
+            'years' => $years,
+            'patternAnomalies' => app(\App\Services\PatternAnomalyService::class)->detect('inbuilding'),
+        ]);
     }
 
     public function data(Request $request): JsonResponse

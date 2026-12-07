@@ -34,6 +34,13 @@ foreach (['daily_at' => '08:00', 'evening_at' => '17:00'] as $slot => $defaultTi
         ->timezone((string) config('notifications.timezone', 'Asia/Jakarta'))
         ->name('scheduled-notifications-'.$slot)
         ->withoutOverlapping();
+
+    // Ringkasan Telegram pada slot yang sama (tidak berjalan bila belum dikonfigurasi).
+    Schedule::command('notifications:send-telegram')
+        ->dailyAt((string) config('notifications.'.$slot, $defaultTime))
+        ->timezone((string) config('notifications.timezone', 'Asia/Jakarta'))
+        ->name('telegram-digest-'.$slot)
+        ->withoutOverlapping();
 }
 
 // SLA approval Presales: pengingat ke manager tahap aktif, eskalasi ke admin.
@@ -56,3 +63,22 @@ if (config('backup.schedule_enabled')) {
         $backup->emailOutputOnFailure((string) config('backup.failure_email'));
     }
 }
+
+// Laporan eksekutif PDF: mingguan (Senin) dan bulanan (tanggal 1), 07.00 WIB.
+Schedule::command('reports:send-executive', ['weekly'])
+    ->weeklyOn(1, '07:00')
+    ->timezone((string) config('notifications.timezone', 'Asia/Jakarta'))
+    ->name('executive-report-weekly')
+    ->withoutOverlapping();
+Schedule::command('reports:send-executive', ['monthly'])
+    ->monthlyOn(1, '07:00')
+    ->timezone((string) config('notifications.timezone', 'Asia/Jakarta'))
+    ->name('executive-report-monthly')
+    ->withoutOverlapping();
+
+// File upload yang dipreview tetapi tidak pernah dikonfirmasi/dibatalkan.
+Schedule::call(fn () => \App\Support\PendingImport::prune())
+    ->dailyAt('02:00')
+    ->timezone((string) config('notifications.timezone', 'Asia/Jakarta'))
+    ->name('prune-pending-imports')
+    ->withoutOverlapping();

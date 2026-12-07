@@ -48,8 +48,15 @@ Route::middleware('auth')->group(function () {
         Route::get('/create', [\App\Http\Controllers\OperationalDataEntryController::class, 'create'])->name('operations.create');
         Route::post('/', [\App\Http\Controllers\OperationalDataEntryController::class, 'store'])->name('operations.store');
         Route::post('/upload', [\App\Http\Controllers\OperationalDataEntryController::class, 'upload'])->name('operations.upload');
+        Route::post('/preview', [\App\Http\Controllers\OperationalDataEntryController::class, 'preview'])->name('operations.preview');
+        Route::get('/preview/{token}', [\App\Http\Controllers\OperationalDataEntryController::class, 'showPreview'])->whereUuid('token')->name('operations.preview.show');
+        Route::post('/preview/{token}/confirm', [\App\Http\Controllers\OperationalDataEntryController::class, 'confirmPreview'])->whereUuid('token')->name('operations.preview.confirm');
+        Route::post('/preview/{token}/cancel', [\App\Http\Controllers\OperationalDataEntryController::class, 'cancelPreview'])->whereUuid('token')->name('operations.preview.cancel');
         Route::get('/template', [\App\Http\Controllers\OperationalDataEntryController::class, 'template'])->name('operations.template');
     });
+    Route::middleware('role:admin')->get('/reports/executive/{period}', [\App\Http\Controllers\ExecutiveReportController::class, 'download'])
+        ->whereIn('period', array_keys(\App\Services\ExecutiveReportService::PERIODS))
+        ->name('reports.executive');
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::get('/notifications/site-loss', [NotificationController::class, 'siteLoss'])->name('notifications.site-loss');
@@ -142,6 +149,7 @@ Route::middleware('auth')->group(function () {
         Route::get('search-all-resource', [DataPotensiSearchController::class, 'index'])->name('search-all-resource.index');
         Route::get('search-all-resource/data', [DataPotensiSearchController::class, 'data'])->name('search-all-resource.data');
         Route::get('search-all-resource/{siteId}', [DataPotensiSearchController::class, 'show'])->name('search-all-resource.show');
+        Route::get('site-360', [\App\Http\Controllers\SiteProfileController::class, 'index'])->name('site-360.index');
     });
 
     // ────────────────────────────────────────────────────────────────
@@ -151,6 +159,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/', [InfrastructureDashboardController::class, 'index'])->name('index');
         Route::get('/dashboard-data', [InfrastructureDashboardController::class, 'data'])->name('dashboard.data');
         Route::get('/dashboard-details', [InfrastructureDashboardController::class, 'details'])->name('dashboard.details');
+        Route::get('/site-map', [\App\Http\Controllers\SiteMapController::class, 'index'])->name('site-map.index');
+        Route::get('/site-map/data', [\App\Http\Controllers\SiteMapController::class, 'data'])->name('site-map.data');
         Route::get('/site-image', [InfrastructureSiteImageController::class, 'show'])->name('site-image.show');
         Route::post('/site-image', [InfrastructureSiteImageController::class, 'store'])->name('site-image.store')->middleware('role:admin');
         Route::delete('/site-image', [InfrastructureSiteImageController::class, 'destroy'])->name('site-image.destroy')->middleware('role:admin');
