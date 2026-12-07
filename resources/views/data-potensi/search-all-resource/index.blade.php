@@ -74,6 +74,9 @@
                 <div class="modal-body">
                     <table class="table table-bordered align-middle mb-0"><tbody id="search-resource-detail-body"></tbody></table>
                 </div>
+                <div class="modal-footer">
+                    <a id="search-resource-site-360" class="btn btn-brand btn-sm" href="{{ route('data-potensi.site-360.index') }}">Open Site 360°</a>
+                </div>
             </div>
         </div>
     </div>
@@ -143,6 +146,7 @@ $(function () {
         // site must not replace its owner/address in the detail modal.
         const data = row;
         $('#search-resource-detail-title').text(data.site_id || 'Detail Resource');
+        $('#search-resource-site-360').attr('href', @json(route('data-potensi.site-360.index')) + '?site=' + encodeURIComponent(data.site_id));
         const rows = [
             ['Periode P&L', data.periode],
             ['DAPOT–ID Pel', data.id_pel], ['ANT–Site', data.ant_site],

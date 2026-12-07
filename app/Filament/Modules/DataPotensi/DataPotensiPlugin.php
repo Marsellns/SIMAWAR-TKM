@@ -19,6 +19,7 @@ class DataPotensiPlugin extends ReportModulePlugin
             Pages\DataSitePage::class,
             Pages\AssetTowerPage::class,
             Pages\SearchAllResourcePage::class,
+            Pages\Site360Page::class,
         ];
     }
 

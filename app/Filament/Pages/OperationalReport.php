@@ -60,10 +60,10 @@ class OperationalReport extends Page
 
     public function getTitle(): string
     {
-        if ($this->sourceRoute === 'operations.create') {
+        if (in_array($this->sourceRoute, ['operations.create', 'operations.preview.show'], true)) {
             $definition = OperationalDatasets::DEFINITIONS[$this->sourceParameters['dataset'] ?? ''] ?? null;
             if ($definition) {
-                return 'Tambah Data '.$definition[1];
+                return ($this->sourceRoute === 'operations.preview.show' ? 'Upload Preview ' : 'Tambah Data ').$definition[1];
             }
         }
         $module = collect(ReportModules::navigation())
