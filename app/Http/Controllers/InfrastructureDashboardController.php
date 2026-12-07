@@ -461,7 +461,7 @@ class InfrastructureDashboardController extends Controller
             return null;
         }
 
-        abort_unless(is_scalar($value) && preg_match('/^(19|20|21)\d{2}$/', (string) $value), 422, 'Tahun tidak valid.');
+        abort_unless(is_scalar($value) && preg_match('/^(19|20|21)\d{2}$/', (string) $value), 422, 'Invalid year.');
 
         return (int) $value;
     }

@@ -23,13 +23,13 @@ test('chart buckets preserve totals and carry matching site-table filters', () =
         { label: 'A', total: 5 }, { label: 'B', total: 3 }, { label: 'C', total: 2 },
     ], 2, 'tp');
     assert.equal(providers.reduce((sum, point) => sum + point.y, 0), 10);
-    assert.equal(providers[2].name, 'Lainnya');
+    assert.equal(providers[2].name, 'Others');
     assert.equal(providers[2].custom.dimension, 'tp_other');
     assert.deepEqual(Array.from(providers[2].custom.except), ['A', 'B']);
 
     const years = context.chartHelpers.yearPoints([
         ...Array.from({ length: 8 }, (_, index) => ({ label: String(2014 + index), total: 1 })),
-        { label: 'Tanpa tanggal', total: 2 },
+        { label: 'No date', total: 2 },
     ]);
     assert.equal(years.length, 8);
     assert.equal(years.reduce((sum, point) => sum + point.y, 0), 10);

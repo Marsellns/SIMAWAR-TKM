@@ -62,8 +62,8 @@ final class InfrastructureMetrics
         $months = ($interval->y * 12) + $interval->m;
 
         return $months < 12
-            ? $months.' bulan'
-            : (int) ceil($months / 12).' tahun';
+            ? $months.($months === 1 ? ' month' : ' months')
+            : ((int) ceil($months / 12)).((int) ceil($months / 12) === 1 ? ' year' : ' years');
     }
 
     public static function processStartDate(object $row): ?CarbonImmutable

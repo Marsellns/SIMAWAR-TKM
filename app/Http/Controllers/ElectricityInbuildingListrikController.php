@@ -76,7 +76,7 @@ class ElectricityInbuildingListrikController extends Controller
 
         return redirect()
             ->route('electricity.inbuilding.listrik-inbuilding.index')
-            ->with('success', "Data Listrik Inbuilding {$validated['site_id']} berhasil ditambahkan.");
+            ->with('success', "Listrik Inbuilding data {$validated['site_id']} added successfully.");
     }
 
     public function show(ListrikInbuilding $listrikInbuilding): JsonResponse
@@ -121,7 +121,7 @@ class ElectricityInbuildingListrikController extends Controller
 
         return redirect()
             ->route('electricity.inbuilding.listrik-inbuilding.index')
-            ->with('success', "Data Listrik Inbuilding {$listrikInbuilding->site_id} berhasil diperbarui.");
+            ->with('success', "Listrik Inbuilding data {$listrikInbuilding->site_id} updated successfully.");
     }
 
     public function destroy(ListrikInbuilding $listrikInbuilding): RedirectResponse
@@ -131,7 +131,7 @@ class ElectricityInbuildingListrikController extends Controller
 
         return redirect()
             ->route('electricity.inbuilding.listrik-inbuilding.index')
-            ->with('success', "Data Listrik Inbuilding {$siteId} berhasil dihapus.");
+            ->with('success', "Listrik Inbuilding data {$siteId} deleted successfully.");
     }
 
     /**
@@ -142,9 +142,9 @@ class ElectricityInbuildingListrikController extends Controller
         $year = (int) $request->input('tahun', PaymentIbc::query()->where('site_id', $listrikInbuilding->site_id)->max('tahun') ?? now()->year);
 
         $namaBulan = [
-            1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
-            5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
-            9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
+            1 => 'January', 2 => 'February', 3 => 'March', 4 => 'April',
+            5 => 'May', 6 => 'June', 7 => 'July', 8 => 'August',
+            9 => 'September', 10 => 'October', 11 => 'November', 12 => 'December',
         ];
 
         $paymentRows = PaymentIbc::query()
@@ -165,7 +165,7 @@ class ElectricityInbuildingListrikController extends Controller
         for ($b = 1; $b <= 12; $b++) {
             $row = $paymentRows->get($b);
             $nominal = $row ? (float) $row->jumlah_tagihan : 0;
-            $status = $row ? ($row->status ?? 'Done') : 'Belum Ada Data';
+            $status = $row ? ($row->status ?? 'Done') : 'No Data Yet';
             $invoice = $row ? ($row->invoice ?? '-') : '-';
             $tanggal = $row && $row->tanggal_update_status ? $row->tanggal_update_status->format('d-m-Y') : '-';
             $updateBy = $row ? ($row->update_by ?? '-') : '-';

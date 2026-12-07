@@ -7,7 +7,7 @@
         <div>
             <h1 class="h4 mb-1">Electricity — Bongkar Rampung</h1>
             <p class="text-body-secondary mb-0 small">
-                Daftar site dan pelanggan PLN berstatus Bongkar Rampung (Boram).
+                List of sites and PLN customers with Bongkar Rampung (Boram) status.
             </p>
         </div>
         <div class="d-flex gap-2">
@@ -33,7 +33,7 @@
             @role('admin')
             <button type="button" class="btn btn-brand btn-sm" data-bs-toggle="modal" data-bs-target="#modalTambahBoram">
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16" class="me-1"><path d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2"/></svg>
-                Tambah Data Boram
+                Add Boram Data
             </button>
             <a href="{{ route('electricity.centralized.bongkar-rampung-mandiri.upload-page') }}" class="btn btn-outline-brand btn-sm">Upload Excel</a>
             @endrole
@@ -49,9 +49,9 @@
         <div class="modal fade" id="boramUploadModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-lg modal-dialog-centered"><div class="modal-content">
             <form method="POST" action="{{ route('electricity.centralized.bongkar-rampung-mandiri.upload') }}" enctype="multipart/form-data">
                 @csrf
-                <div class="modal-header"><h5 class="modal-title">Upload Bongkar Rampung</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
-                <div class="modal-body"><p class="small text-body-secondary">Upload file sesuai format Dataset/03 Electricity/Centralized/Bongkar Rampung. Data lama akan diganti dengan file terbaru.</p><input type="file" name="boram_file" class="form-control" accept=".xls,.xlsx" required></div>
-                <div class="modal-footer"><button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button><button type="submit" class="btn btn-brand btn-sm">Upload dan Perbarui</button></div>
+                <div class="modal-header"><h5 class="modal-title">Upload Bongkar Rampung</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+                <div class="modal-body"><p class="small text-body-secondary">Upload a file that follows the format Dataset/03 Electricity/Centralized/Bongkar Rampung. Old data will be replaced by the latest file.</p><input type="file" name="boram_file" class="form-control" accept=".xls,.xlsx" required></div>
+                <div class="modal-footer"><button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-brand btn-sm">Upload and Update</button></div>
             </form>
         </div></div></div>
         @endrole
@@ -65,7 +65,7 @@
                     <tr>
                         <th>No</th>
                         @role('admin')
-                            <th>Aksi</th>
+                            <th>Actions</th>
                         @endrole
                         <th>ID Pelanggan</th>
                         <th>Site ID</th>
@@ -76,15 +76,15 @@
         </div>
     </div>
 
-    {{-- Modal Tambah Boram --}}
+    {{-- Add Boram Modal --}}
     <div class="modal fade" id="modalTambahBoram" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
                 <form method="POST" action="{{ route('electricity.centralized.bongkar-rampung-mandiri.store') }}">
                     @csrf
                     <div class="modal-header">
-                        <h5 class="modal-title">Tambah Data Bongkar Rampung</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                        <h5 class="modal-title">Add Bongkar Rampung Data</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
                         <div class="mb-3">
@@ -101,8 +101,8 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
-                        <button type="submit" class="btn btn-brand btn-sm">Simpan</button>
+                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-brand btn-sm">Save</button>
                     </div>
                 </form>
             </div>
@@ -118,7 +118,7 @@
                     @method('PUT')
                     <div class="modal-header">
                         <h5 class="modal-title">Edit Data Bongkar Rampung</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
                         <div class="mb-3">
@@ -135,8 +135,8 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
-                        <button type="submit" class="btn btn-brand btn-sm">Simpan Perubahan</button>
+                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-brand btn-sm">Save Changes</button>
                     </div>
                 </form>
             </div>
@@ -148,14 +148,14 @@
         <div class="modal-dialog modal-xl modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Rincian Site Bongkar Rampung — <span id="detail-site-title" class="fw-bold"></span></h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                    <h5 class="modal-title">Bongkar Rampung Site Details — <span id="detail-site-title" class="fw-bold"></span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body" id="detail-boram-body">
-                    <div class="text-center text-body-secondary py-3">Memuat detail...</div>
+                    <div class="text-center text-body-secondary py-3">Loading details...</div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
                 </div>
             </div>
         </div>
@@ -205,7 +205,7 @@ $(function () {
 
     const modalDetailBoram = new bootstrap.Modal('#modalDetailBoram');
 
-    // Row Click Popup Modal (Mencegah klik tombol aksi)
+    // Row Click Popup Modal (Ignoring clicks on action buttons)
     $('#boram-table tbody').on('click', '.btn-edit-boram, form, button, a', function (e) {
         e.stopPropagation();
     });
@@ -233,7 +233,7 @@ $(function () {
             <div class="alert alert-danger border-danger mb-0 py-2">
                 <div class="fw-semibold small mb-1">Status Terminasi / Pembongkaran:</div>
                 <div class="small">
-                    Site ini telah didaftarkan dalam kategori <strong>Bongkar Rampung (Boram)</strong>. Tagihan dan pencatatan operasional PLN telah dihentikan/dinonaktifkan secara permanen.
+                    This site has been registered in the <strong>Bongkar Rampung (Boram)</strong> category. PLN billing and operational recording have been permanently stopped/deactivated.
                 </div>
             </div>
         </div>`;

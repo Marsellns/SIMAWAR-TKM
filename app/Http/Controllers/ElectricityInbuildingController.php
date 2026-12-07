@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Exports\Concerns\HasReadableWorksheetLayout;
 use App\Imports\Electricity\ListrikInbuildingImport;
+use App\Models\ImportRun;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Maatwebsite\Excel\Concerns\WithEvents;
@@ -27,36 +28,41 @@ class ElectricityInbuildingController extends Controller
         $extension = strtolower($file->getClientOriginalExtension());
 
         if (!in_array($extension, ['xls', 'xlsx'])) {
-            return back()->with('error', 'Format file tidak didukung. Hanya file .xls dan .xlsx yang diperbolehkan.')
+            return back()->with('error', 'Unsupported file format. Only .xls and .xlsx files are allowed.')
                 ->withInput();
         }
 
+        $run = ImportRun::begin('Listrik Inbuilding', $file);
         try {
             $import = new ListrikInbuildingImport();
             \Illuminate\Support\Facades\DB::transaction(fn () => Excel::import($import, $file));
 
             $stats = $import->getStats();
 
-            $message = "Upload berhasil. Data diproses: {$stats['inserted']} baris dimasukkan";
+            $message = "Upload successful. Data processed: {$stats['inserted']} rows inserted";
             if ($stats['skipped'] > 0) {
-                $message .= ", {$stats['skipped']} baris dilewati (Site ID kosong)";
+                $message .= ", {$stats['skipped']} rows skipped (empty Site ID)";
             }
             if ($stats['errors'] > 0) {
-                $message .= ", {$stats['errors']} baris error";
+                $message .= ", {$stats['errors']} rows with errors";
             }
+
+            $run?->succeed($stats['inserted'] + $stats['updated'], $stats['skipped'], $message);
 
             return back()->with('success', $message);
         } catch (\Maatwebsite\Excel\Validators\ValidationException $e) {
             $failures = $e->failures();
             $errorMessages = [];
             foreach ($failures as $failure) {
-                $errorMessages[] = "Baris {$failure->row()}: " . implode(', ', $failure->errors());
+                $errorMessages[] = "Row {$failure->row()}: " . implode(', ', $failure->errors());
             }
-            return back()->with('error', 'Validasi gagal: ' . implode('; ', array_slice($errorMessages, 0, 5)))
+            $run?->fail('Validation failed: ' . implode('; ', array_slice($errorMessages, 0, 5)));
+            return back()->with('error', 'Validation failed: ' . implode('; ', array_slice($errorMessages, 0, 5)))
                 ->withInput();
         } catch (\Throwable $e) {
             report($e);
-            return back()->with('error', 'Gagal memproses file. Periksa format file atau hubungi administrator.')
+            $run?->fail($e);
+            return back()->with('error', 'Failed to process the file. Check the file format or contact the administrator.')
                 ->withInput();
         }
     }

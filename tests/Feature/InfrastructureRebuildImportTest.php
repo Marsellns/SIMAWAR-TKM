@@ -308,7 +308,7 @@ class InfrastructureRebuildImportTest extends TestCase
         $this->getJson(route('infrastruktur.sewa-lahan.data', ['draw' => 1, 'start' => 0, 'length' => 10]))
             ->assertOk()->assertJsonPath('data.0.edit_url', $url);
         $this->putJson(route('infrastruktur.sewa-lahan.update', $id), ['site_code' => 'EDIT-SEWA', 'status_perpanjangan' => 'PKS'])
-            ->assertOk()->assertJsonPath('message', 'Sewa Lahan site EDIT-SEWA berhasil diperbarui.');
+            ->assertOk()->assertJsonPath('message', 'Sewa Lahan site EDIT-SEWA updated successfully.');
         $this->assertDatabaseHas('sewa_lahan_renewals', ['id' => $id, 'status_perpanjangan' => 'PKS']);
         $this->putJson(route('infrastruktur.sewa-lahan.update', $id), ['site_code' => 'EDIT-SEWA', 'harga_baru' => -1])
             ->assertUnprocessable()->assertJsonValidationErrors('harga_baru');

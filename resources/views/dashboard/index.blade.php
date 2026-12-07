@@ -5,13 +5,13 @@
 @section('content')
     <div class="d-flex justify-content-between align-items-end mb-3 flex-wrap gap-2">
         <div>
-            <h1 class="h4 mb-1">Dashboard PnL Site</h1>
-            <p class="text-body-secondary small mb-0" id="period-caption">Memuat periode...</p>
+            <h1 class="h4 mb-1">Site PnL Dashboard</h1>
+            <p class="text-body-secondary small mb-0" id="period-caption">Loading period...</p>
         </div>
-        <div style="min-width: 200px;" data-simaster-filter-panel="Filter Periode Dashboard">
-            <label for="period-select" class="form-label small mb-1">Periode (bulan)</label>
+        <div style="min-width: 200px;" data-simaster-filter-panel="Dashboard Period Filter">
+            <label for="period-select" class="form-label small mb-1">Period (month)</label>
             <select id="period-select" class="form-select form-select-sm" disabled>
-                <option>Memuat...</option>
+                <option>Loading...</option>
             </select>
         </div>
     </div>
@@ -20,7 +20,7 @@
         {{-- Level 1: donut distribusi status --}}
         <div class="col-lg-5">
             <div class="card h-100" id="card-donut">
-                <div class="card-header bg-white">Distribusi Status Site</div>
+                <div class="card-header bg-white">Site Status Distribution</div>
                 <div class="card-body">
                     <div id="status-donut" style="min-height: 340px;"></div>
                 </div>
@@ -30,7 +30,7 @@
         {{-- Ringkasan keuangan periode terpilih --}}
         <div class="col-lg-7">
             <div class="card h-100" id="card-fin">
-                <div class="card-header bg-white">Ringkasan Keuangan <span id="fin-period" class="text-body-secondary"></span></div>
+                <div class="card-header bg-white">Financial Summary <span id="fin-period" class="text-body-secondary"></span></div>
                 <div class="card-body">
                     <div class="row g-3 text-center">
                         <div class="col-4">
@@ -74,7 +74,7 @@
                     </div>
                     <div class="small text-body-secondary mt-3" id="anomaly-note"></div>
                     <div class="small text-body-secondary mt-1">
-                        Total site terdaftar: <span id="stat-total" class="fw-semibold">—</span>
+                        Total registered sites: <span id="stat-total" class="fw-semibold">—</span>
                     </div>
                 </div>
             </div>
@@ -85,13 +85,13 @@
     <div class="offcanvas offcanvas-end" tabindex="-1" id="siteDrawer" style="width: 640px; max-width: 90vw;" aria-labelledby="drawer-title">
         <div class="offcanvas-header border-bottom pb-2 flex-column align-items-stretch">
             <div class="d-flex justify-content-between align-items-start mb-2">
-                <h5 class="offcanvas-title" id="drawer-title">Daftar Site</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Tutup"></button>
+                <h5 class="offcanvas-title" id="drawer-title">Site List</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
             </div>
             <div class="position-relative">
                 <input type="text" class="form-control form-control-sm" id="drawer-search"
-                       placeholder="Cari Site ID atau Nama Site..." autocomplete="off">
-                <button type="button" class="btn btn-sm position-absolute top-50 end-0 translate-middle-y border-0 text-body-secondary d-none" id="drawer-search-clear" style="margin-right: 4px;" title="Hapus pencarian">&times;</button>
+                       placeholder="Search Site ID or Site Name..." autocomplete="off">
+                <button type="button" class="btn btn-sm position-absolute top-50 end-0 translate-middle-y border-0 text-body-secondary d-none" id="drawer-search-clear" style="margin-right: 4px;" title="Clear search" aria-label="Clear search"><span aria-hidden="true">&times;</span></button>
             </div>
         </div>
         <div class="offcanvas-body d-flex flex-column pt-2">
@@ -106,27 +106,27 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title">
-                        <span id="site-modal-title">Detail Site</span>
+                        <span id="site-modal-title">Site Details</span>
                         <span id="site-modal-region" class="text-body-secondary fw-normal small"></span>
                     </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
                     <div class="row g-2 mb-3 text-center" id="site-totals"></div>
 
-                    <h6 class="mb-2">Tren PnL Bulanan</h6>
+                    <h6 class="mb-2">Monthly PnL Trend</h6>
                     <div id="site-trend-chart" style="min-height: 260px;"></div>
 
-                    <h6 class="mt-3 mb-2">Status per Bulan</h6>
+                    <h6 class="mt-3 mb-2">Status per Month</h6>
                     <div id="month-strip" class="d-flex flex-wrap gap-1 mb-2"></div>
                     <div class="small text-body-secondary mb-3" id="month-strip-legend">
                         <span class="month-chip chip-profit">&nbsp;&nbsp;</span> Profit
                         <span class="month-chip chip-loss ms-2">&nbsp;&nbsp;</span> Loss
                         <span class="month-chip chip-inactive ms-2">&nbsp;&nbsp;</span> Tidak Aktif (tanpa data)
-                        <span class="month-chip chip-anomaly ms-2">&nbsp;&nbsp;</span> Anomali (revenue tidak dapat dipercaya)
+                        <span class="month-chip chip-anomaly ms-2">&nbsp;&nbsp;</span> Anomali (revenue is unreliable)
                     </div>
 
-                    <h6 class="mb-2">Histori Lengkap</h6>
+                    <h6 class="mb-2">Full History</h6>
                     <div class="table-responsive">
                         <table class="table table-sm table-bordered align-middle mb-0">
                             <thead>
@@ -143,7 +143,7 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
                 </div>
             </div>
         </div>
@@ -154,7 +154,7 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="detail-modal-title">Detail</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body p-0">
                     <table class="table table-sm mb-0">
@@ -188,7 +188,7 @@ $(function () {
     const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const fmt = new Intl.NumberFormat('id-ID');
 
-    const periodLabel = (b, t) => b === 0 ? `Semua bulan ${t}` : `${BULAN[b - 1]} ${t}`;
+    const periodLabel = (b, t) => b === 0 ? `All months ${t}` : `${BULAN[b - 1]} ${t}`;
     const money = (v) => (v === null || v === undefined) ? '—' : fmt.format(Math.round(v));
     const esc = (v) => $('<div>').text(v === null || v === undefined || v === '' ? '—' : String(v)).html();
 
@@ -216,7 +216,7 @@ $(function () {
 
     async function fetchJson(url, signal) {
         const res = await fetch(url, { headers: { 'Accept': 'application/json' }, signal });
-        if (!res.ok) throw new Error(`Gagal memuat ${url} (HTTP ${res.status})`);
+        if (!res.ok) throw new Error(`Failed to load ${url} (HTTP ${res.status})`);
         return res.json();
     }
 
@@ -271,7 +271,7 @@ $(function () {
                                 window.SimasterChartMetrics.apex(value, options)
                             );
 
-                            return `${fmt.format(value)} site (${percentage} dari total)`;
+                            return `${fmt.format(value)} sites (${percentage} of total)`;
                         },
                     },
                 },
@@ -300,7 +300,7 @@ $(function () {
 
     function renderSummary(summary) {
         $('#period-caption').text(
-            `Periode ${periodLabel(summary.bulan, summary.tahun)}`
+            `Period ${periodLabel(summary.bulan, summary.tahun)}`
         );
         $('#fin-period').text(`(${periodLabel(summary.bulan, summary.tahun)})`);
         $('#stat-revenue').text(money(summary.total_revenue));
@@ -455,7 +455,7 @@ $(function () {
             if (drawerAbort) drawerAbort.abort();
             drawerAbort = new AbortController();
 
-            $('#drawer-list').text('Mencari...');
+            $('#drawer-list').text('Searching...');
             $('#drawer-pagination').empty();
             setDrawerLoading(true);
 
@@ -484,7 +484,7 @@ $(function () {
         if (drawerAbort) drawerAbort.abort();
         drawerAbort = new AbortController();
 
-        $('#drawer-list').text('Memuat...');
+        $('#drawer-list').text('Loading...');
         $('#drawer-pagination').empty();
         setDrawerLoading(true);
 
@@ -552,8 +552,8 @@ $(function () {
             const searchVal = $searchInput.val().trim();
             $list.append(
                 searchVal
-                    ? `<div class="text-body-secondary small py-3 text-center">Tidak ditemukan site dengan kata kunci "<b>${esc(searchVal)}</b>".</div>`
-                    : '<div class="text-body-secondary small py-3 text-center">Tidak ada site pada status ini.</div>'
+                    ? `<div class="text-body-secondary small py-3 text-center">No site found for the keyword "<b>${esc(searchVal)}</b>".</div>`
+                    : '<div class="text-body-secondary small py-3 text-center">No sites with this status.</div>'
             );
         }
 
@@ -564,7 +564,7 @@ $(function () {
 
             let financialHtml;
             if (site.profit_loss === null) {
-                financialHtml = '<span class="text-body-secondary small">Tidak ada data di periode ini</span>';
+                financialHtml = '<span class="text-body-secondary small">No data in this period</span>';
             } else {
                 const pnlClass = site.profit_loss > 0 ? 'stat-profit' : 'stat-loss';
                 financialHtml = `
@@ -604,9 +604,9 @@ $(function () {
 
         const currentSearch = $searchInput.val().trim();
         $pag.append(`
-            <button class="btn btn-outline-secondary btn-sm" id="drawer-prev" ${page <= 1 ? 'disabled' : ''}>‹ Sebelumnya</button>
+            <button class="btn btn-outline-secondary btn-sm" id="drawer-prev" ${page <= 1 ? 'disabled' : ''}>‹ Previous</button>
             <span class="small text-body-secondary">Halaman ${page} / ${lastPage}</span>
-            <button class="btn btn-outline-secondary btn-sm" id="drawer-next" ${page >= lastPage ? 'disabled' : ''}>Berikutnya ›</button>
+            <button class="btn btn-outline-secondary btn-sm" id="drawer-next" ${page >= lastPage ? 'disabled' : ''}>Next ›</button>
         `);
         $('#drawer-prev').on('click', () => openDrawer(drawerState.status, page - 1, currentSearch));
         $('#drawer-next').on('click', () => openDrawer(drawerState.status, page + 1, currentSearch));
@@ -615,10 +615,10 @@ $(function () {
     // ======================= Level 3: modal detail site =======================
 
     async function openSiteDetail(siteId) {
-        $('#site-modal-title').text(`Memuat ${siteId}...`);
+        $('#site-modal-title').text(`Loading ${siteId}...`);
         $('#site-modal-region').text('');
         $('#site-totals').empty();
-        $('#site-history-body').html('<tr><td colspan="5" class="text-center text-body-secondary">Memuat...</td></tr>');
+        $('#site-history-body').html('<tr><td colspan="5" class="text-center text-body-secondary">Loading...</td></tr>');
         $('#month-strip').empty();
         siteModal.show();
 
@@ -638,7 +638,7 @@ $(function () {
             <div class="col-3"><div class="stat-card"><div class="stat-label">Total Revenue</div><div class="stat-number">${money(site.total_revenue)}</div></div></div>
             <div class="col-3"><div class="stat-card"><div class="stat-label">Total Cost</div><div class="stat-number">${money(site.total_cost)}</div></div></div>
             <div class="col-3"><div class="stat-card"><div class="stat-label">Total PnL</div><div class="stat-number stat-accent">${money(site.total_profit_loss)}</div></div></div>
-            <div class="col-3"><div class="stat-card"><div class="stat-label">Bulan dgn Data</div><div class="stat-number">${site.months_with_data}${site.missing_months_count ? ` (+${site.missing_months_count} kosong)` : ''}</div></div></div>
+            <div class="col-3"><div class="stat-card"><div class="stat-label">Months with Data</div><div class="stat-number">${site.months_with_data}${site.missing_months_count ? ` (+${site.missing_months_count} kosong)` : ''}</div></div></div>
         `);
 
         renderTrendChart(site.history);
@@ -668,7 +668,7 @@ $(function () {
                             window.SimasterChartMetrics.apex(value, options)
                         );
 
-                        return `${fmt.format(value)} (${percentage} dari total nilai)`;
+                        return `${fmt.format(value)} (${percentage} of total value)`;
                     },
                 },
             },
@@ -702,7 +702,7 @@ $(function () {
         chips.forEach((c) => {
             const title = c.kind === 'inactive'
                 ? `${c.label}: Tidak Aktif (tanpa data)`
-                : `${c.label}: ${c.kind === 'profit' ? 'Profit' : 'Loss'}${c.anomaly ? ' — ANOMALI, revenue tidak dapat dipercaya' : ''}`;
+                : `${c.label}: ${c.kind === 'profit' ? 'Profit' : 'Loss'}${c.anomaly ? ' — ANOMALI, revenue is unreliable' : ''}`;
 
             const $chip = $(`<span class="month-chip chip-${c.kind}${c.anomaly ? ' chip-anomaly' : ''}" title="${esc(title)}">${esc(c.label)}${c.anomaly ? ' ⚠' : ''}</span>`);
             $strip.append($chip);
@@ -717,13 +717,13 @@ $(function () {
                 ? '<span class="badge status-badge badge-profit">Profit</span>'
                 : '<span class="badge status-badge badge-loss">Loss</span>';
             const anomalyBadge = h.is_anomaly
-                ? ' <span class="badge status-badge badge-anomaly" title="Revenue bulan ini = INT32 max (diduga overflow di sumber data)">⚠ Anomali</span>'
+                ? ' <span class="badge status-badge badge-anomaly" title="Revenue this month = INT32 max (suspected overflow in the data source)">⚠ Anomali</span>'
                 : '';
             const createDetailButton = (title, details, total) => {
                 const $button = $('<button>', {
                     type: 'button',
                     class: 'btn btn-link btn-sm p-0 detail-value',
-                    title: `Lihat detail ${title}`,
+                    title: `View details ${title}`,
                 }).text(`${money(total)} +`);
 
                 $button.data({

@@ -63,7 +63,7 @@ class OperationalReport extends Page
         if ($this->sourceRoute === 'operations.create') {
             $definition = OperationalDatasets::DEFINITIONS[$this->sourceParameters['dataset'] ?? ''] ?? null;
             if ($definition) {
-                return 'Tambah Data '.$definition[1];
+                return 'Add Data '.$definition[1];
             }
         }
         $module = collect(ReportModules::navigation())
@@ -75,7 +75,7 @@ class OperationalReport extends Page
 
         $dashboardLabel = array_search($this->sourceRoute, ReportModules::dashboardGroups(), true);
 
-        return $module[1] ?? ($dashboardLabel ?: (str($this->sourceRoute)->is('notifications.*') ? 'Notifikasi' : 'Laporan SIMAWAR'));
+        return $module[1] ?? ($dashboardLabel ?: (str($this->sourceRoute)->is('notifications.*') ? 'Notifikasi' : 'SIMAWAR Report'));
     }
 
     protected function getViewData(): array

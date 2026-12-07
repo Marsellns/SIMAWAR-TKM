@@ -85,8 +85,8 @@ class PnlAnalyticsTest extends TestCase
         $this->getJson(route('pnl.analytics', ['tahun' => 2026, 'bulan' => 'all']))->assertOk()
             ->assertJsonPath('sites_count', 0)->assertJsonCount(0, 'monthly')->assertJsonCount(0, 'analysis');
         $this->get(route('pnl.index'))->assertOk()->assertSee('REPORT EASTERN JABOTABEK')
-            ->assertSee('Site Performance')->assertSee('NOP Performance')->assertSee('Tren Bulanan')
-            ->assertSee('Profit/Loss per NOP')->assertSee('Profit/Loss per City')->assertSee('Analisis Site')
+            ->assertSee('Site Performance')->assertSee('NOP Performance')->assertSee('Monthly Trend')
+            ->assertSee('Profit/Loss per NOP')->assertSee('Profit/Loss per City')->assertSee('Site Analysis')
             ->assertSee('pnl-panel-analysis', false)->assertSee('pnl-category-chart', false);
     }
 }

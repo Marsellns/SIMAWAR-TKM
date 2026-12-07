@@ -53,12 +53,12 @@
     function render(point, address, city) {
         const place = destination(point, address, city);
         if (!place) {
-            return '<div class="infrastructure-site-map is-empty" role="img" aria-label="Lokasi site belum tersedia"><span>Lokasi site belum tersedia</span></div>';
+            return '<div class="infrastructure-site-map is-empty" role="img" aria-label="Site location not available"><span>Site location not available</span></div>';
         }
         const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg>';
         return `<div class="infrastructure-site-map" data-infrastructure-site-map data-destination="${escapeHtml(place)}">
-            <iframe src="${escapeHtml(locationUrl(place))}" title="Peta lokasi site" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-            <a class="infrastructure-site-map-direction" data-infrastructure-site-map-link href="${escapeHtml(directionsUrl(place))}" target="_blank" rel="noopener noreferrer" aria-label="Tampilkan rute dari posisi saya di peta">${arrow}</a>
+            <iframe src="${escapeHtml(locationUrl(place))}" title="Site location map" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+            <a class="infrastructure-site-map-direction" data-infrastructure-site-map-link href="${escapeHtml(directionsUrl(place))}" target="_blank" rel="noopener noreferrer" aria-label="Show route from my location on the map">${arrow}</a>
         </div>`;
     }
 
@@ -68,9 +68,9 @@
         const frame = map.querySelector('iframe');
         if (!frame || !place) return;
         frame.src = previewUrl(place, origin);
-        frame.title = 'Peta rute dari posisi saya ke lokasi site';
+        frame.title = 'Route map from my location to the site';
         link.href = directionsUrl(place, origin);
-        link.setAttribute('aria-label', 'Buka rute di Google Maps');
+        link.setAttribute('aria-label', 'Open route in Google Maps');
         map.dataset.phase = 'preview';
         map.removeAttribute('aria-busy');
     }

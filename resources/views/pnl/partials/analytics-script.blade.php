@@ -93,12 +93,12 @@
             analyticsCharts.delete(id);
             element.style.height = height + 'px';
             if (!available) {
-                element.innerHTML = '<p class="text-body-secondary text-center py-5">Belum ada data untuk filter ini.</p>';
+                element.innerHTML = '<p class="text-body-secondary text-center py-5">No data for this filter yet.</p>';
                 return;
             }
             analyticsCharts.set(id, Highcharts.chart(id, Highcharts.merge(base, { chart: { height } }, options)));
         }
-        const moneyAxis = { title: { text: 'Miliar Rp' }, labels: { formatter() { return fmtNumber(this.value / 1e9, 1); } }, plotLines: [{ value: 0, color: '#94a3b8', width: 1 }] };
+        const moneyAxis = { title: { text: 'Billion Rp' }, labels: { formatter() { return fmtNumber(this.value / 1e9, 1); } }, plotLines: [{ value: 0, color: '#94a3b8', width: 1 }] };
         const moneyTooltip = { shared: true, formatter() {
             const points = this.points || [this];
             return '<b>' + esc(points[0]?.key ?? this.key) + '</b><br>' + points.map(point =>
@@ -112,7 +112,7 @@
         const statusChart = (id, rows, field, horizontal = false) => draw(id, {
             chart: { type: horizontal ? 'bar' : 'column' },
             xAxis: { categories: rows.map(row => row.name) },
-            yAxis: { min: 0, allowDecimals: false, title: { text: 'Jumlah site' } },
+            yAxis: { min: 0, allowDecimals: false, title: { text: 'Number of sites' } },
             plotOptions: { series: { stacking: 'normal' } },
             tooltip: { pointFormat: '{series.name}: <b>{point.y}</b> site' },
             series: statusDefs.map(([name, key, metric, color]) => ({ name, color, data: rows.map(row => point(row, row[metric], field, { status: key })) })),
@@ -202,7 +202,7 @@
             url: chartApiUrl, data: getChartFilters(),
             success(res) {
                 analyticsData = res;
-                $('#pnl-chart-context').text(fmtNumber(res.sites_count) + ' site · ' + $('#filter-year').val() + ' · ' + $('#filter-month option:selected').text() + ' · ' + $('#filter-nop option:selected').text() + ' · ' + $('#filter-city option:selected').text() + '. Status Loss mencakup impas (P&L = 0).');
+                $('#pnl-chart-context').text(fmtNumber(res.sites_count) + ' site · ' + $('#filter-year').val() + ' · ' + $('#filter-month option:selected').text() + ' · ' + $('#filter-nop option:selected').text() + ' · ' + $('#filter-city option:selected').text() + '. Loss status includes break-even (P&L = 0).');
                 renderActivePnlCharts();
             },
             error(_xhr, status) {
@@ -210,9 +210,9 @@
                 analyticsCharts.forEach(chart => chart.destroy());
                 analyticsCharts.clear();
                 $('.pnl-chart, #pnl-category-chart').empty();
-                $('#pnl-chart-context').text('Diagram belum tersedia.');
-                $('#pnl-analytics-error').removeClass('d-none').text('Diagram gagal dimuat. ')
-                    .append($('<button type="button" class="btn btn-sm btn-outline-danger">').text('Coba lagi').on('click', loadPnlCharts));
+                $('#pnl-chart-context').text('Charts not available yet.');
+                $('#pnl-analytics-error').removeClass('d-none').text('Failed to load the charts. ')
+                    .append($('<button type="button" class="btn btn-sm btn-outline-danger">').text('Try again').on('click', loadPnlCharts));
             },
             complete() {
                 if (chartRequest !== request) return;

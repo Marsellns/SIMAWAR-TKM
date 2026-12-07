@@ -35,9 +35,9 @@ class PoVarcostRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'po_number.unique' => 'PO Number tersebut sudah terdaftar.',
-            'description.required' => 'Description wajib diisi.',
-            'expense_type.in' => 'Capex/Opex harus Capex atau Opex.',
+            'po_number.unique' => 'This PO Number is already registered.',
+            'description.required' => 'Description is required.',
+            'expense_type.in' => 'Capex/Opex must be either Capex or Opex.',
         ];
     }
 }

@@ -12,12 +12,12 @@
         </div>
     </div>
 
-    <div class="card mb-3" data-simaster-filter-panel="Filter Tagihan IPAS">
+    <div class="card mb-3" data-simaster-filter-panel="Tagihan IPAS Filter">
         <div class="card-body py-2 d-flex flex-wrap align-items-center gap-3">
             <div class="d-flex align-items-center gap-2">
                 <label for="filter-tp" class="form-label mb-0 small fw-semibold text-nowrap">Filter TP:</label>
                 <select id="filter-tp" class="form-select form-select-sm" style="width:auto;min-width:160px">
-                    <option value="all">Semua TP</option>
+                    <option value="all">All TP</option>
                     @foreach ($tpList as $tp)
                         <option value="{{ $tp }}">{{ $tp }}</option>
                     @endforeach
@@ -35,17 +35,17 @@
     </div>
 
     <section class="infra-analytics mb-4" aria-labelledby="tagihan-analytics-title">
-        <h2 class="h5 mb-2" id="tagihan-analytics-title">Analitik Tagihan IPAS</h2>
-        <p class="small text-body-secondary mb-3">Kartu dan diagram dihitung dari rincian termin sesuai filter TP. Klik kartu atau batang diagram untuk menampilkan site terkait pada tabel di bawah. Setiap baris tabel tetap merangkum seluruh rincian site tersebut.</p>
+        <h2 class="h5 mb-2" id="tagihan-analytics-title">Tagihan IPAS Analytics</h2>
+        <p class="small text-body-secondary mb-3">Cards and charts are calculated from the term details according to the TP filter. Click a card or chart bar to show the related sites in the table below. Each table row still summarizes all details of that site.</p>
         <div class="row g-3 mb-3">
             @foreach ([
                 ['key' => 'sites', 'label' => 'Total Site', 'class' => 'primary', 'icon' => 'site'],
-                ['key' => 'details', 'label' => 'Jumlah Rincian Termin', 'class' => 'success', 'icon' => 'details'],
-                ['key' => 'amount', 'label' => 'Total Tagihan', 'class' => 'info', 'icon' => 'amount'],
-                ['key' => 'details_per_site', 'label' => 'Rata-rata Rincian / Site', 'class' => 'warning', 'icon' => 'average'],
+                ['key' => 'details', 'label' => 'Number of Term Details', 'class' => 'success', 'icon' => 'details'],
+                ['key' => 'amount', 'label' => 'Total Billed', 'class' => 'info', 'icon' => 'amount'],
+                ['key' => 'details_per_site', 'label' => 'Average Details / Site', 'class' => 'warning', 'icon' => 'average'],
             ] as $card)
                 <div class="col-xl-3 col-md-6 col-12">
-                    <button type="button" class="card h-100 w-100 border-{{ $card['class'] }} infra-summary-card text-start ipas-metric-card" data-ipas-card="{{ $card['key'] }}" aria-label="Lihat data {{ $card['label'] }}">
+                    <button type="button" class="card h-100 w-100 border-{{ $card['class'] }} infra-summary-card text-start ipas-metric-card" data-ipas-card="{{ $card['key'] }}" aria-label="View data {{ $card['label'] }}">
                         <div class="card-body py-2 infra-summary-card-body">
                             <div>
                                 <div class="infra-summary-label text-body-secondary">{{ $card['label'] }}</div>
@@ -71,11 +71,11 @@
                 </div>
             @endforeach
         </div>
-        <div class="alert alert-info py-2 mb-3" id="tagihan-analytics-status" role="status">Memuat ringkasan Tagihan IPAS…</div>
+        <div class="alert alert-info py-2 mb-3" id="tagihan-analytics-status" role="status">Loading Tagihan IPAS summary…</div>
         <div class="row g-3 infra-detail-chart-grid d-none" id="tagihan-chart-grid">
-            <div class="col-xl-6 d-flex"><div class="card h-100 w-100 infra-detail-chart-card"><div class="card-header fw-semibold">Distribusi Rincian per TP</div><div class="card-body"><div id="tagihan-tp-chart" class="infra-detail-chart" style="height:300px"></div></div></div></div>
-            <div class="col-xl-6 d-flex"><div class="card h-100 w-100 infra-detail-chart-card"><div class="card-header fw-semibold">Nominal Tagihan per Jenis Kontrak</div><div class="card-body"><div id="tagihan-contract-chart" class="infra-detail-chart" style="height:300px"></div></div></div></div>
-            <div class="col-12 d-flex"><div class="card h-100 w-100 infra-detail-chart-card"><div class="card-header fw-semibold">Tahun Awal Termin — 6 Tahun Terakhir</div><div class="card-body"><div id="tagihan-year-chart" class="infra-detail-chart" style="height:230px"></div></div></div></div>
+            <div class="col-xl-6 d-flex"><div class="card h-100 w-100 infra-detail-chart-card"><div class="card-header fw-semibold">Detail Distribution per TP</div><div class="card-body"><div id="tagihan-tp-chart" class="infra-detail-chart" style="height:300px"></div></div></div></div>
+            <div class="col-xl-6 d-flex"><div class="card h-100 w-100 infra-detail-chart-card"><div class="card-header fw-semibold">Bill Amount per Contract Type</div><div class="card-body"><div id="tagihan-contract-chart" class="infra-detail-chart" style="height:300px"></div></div></div></div>
+            <div class="col-12 d-flex"><div class="card h-100 w-100 infra-detail-chart-card"><div class="card-header fw-semibold">Term Start Year — Last 6 Years</div><div class="card-body"><div id="tagihan-year-chart" class="infra-detail-chart" style="height:230px"></div></div></div></div>
         </div>
     </section>
 
@@ -83,9 +83,9 @@
         <div class="card-body">
             <div class="alert alert-info py-2 d-none d-flex flex-wrap justify-content-between align-items-center gap-2" id="tagihan-site-focus" role="status">
                 <span id="tagihan-site-focus-label"></span>
-                <button type="button" class="btn btn-sm btn-outline-primary" id="tagihan-site-focus-clear">Tampilkan semua</button>
+                <button type="button" class="btn btn-sm btn-outline-primary" id="tagihan-site-focus-clear">Show all</button>
             </div>
-            <p class="small text-muted mb-3">Satu baris per Site ID. Termin dan periode merangkum nomor yang tersedia; rentang tanggal mencakup seluruh kontrak. Total Tagihan adalah jumlah semua rincian, bukan nilai per termin. Klik site untuk melihat setiap siklus kontrak dan dokumen sumbernya.</p>
+            <p class="small text-muted mb-3">One row per Site ID. Termin and period summarize the available numbers; the date range covers the whole contract. Total Tagihan is the sum of all details, not a per-term value. Click a site to see every contract cycle and its source documents.</p>
             <table id="tagihan-table" class="display align-middle" style="width:100%">
                 <thead><tr>
                     <th>No</th><th>Site ID</th><th>Site Name</th><th>TP</th>
@@ -101,10 +101,10 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <div>
-                        <h2 class="modal-title fs-5" id="tagihan-detail-title">Detail Tagihan IPAS</h2>
+                        <h2 class="modal-title fs-5" id="tagihan-detail-title">Tagihan IPAS Details</h2>
                         <div class="small text-muted" id="tagihan-detail-subtitle"></div>
                     </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
                     <div class="row g-3" id="tagihan-detail-fields"></div>
@@ -131,7 +131,7 @@ $(function () {
     const date = (data) => {
         if (!data) return '-';
         const d = new Date(data);
-        return isNaN(d) ? data : d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+        return isNaN(d) ? data : d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
     };
     const columns = [
         { data: 'DT_RowIndex', name: 'no', orderable: false, searchable: false },
@@ -160,7 +160,7 @@ $(function () {
         },
         columns, order: [], pageLength: 10,
         createdRow: (row) => {
-            $(row).css('cursor', 'pointer').attr('title', 'Klik untuk melihat detail lengkap');
+            $(row).css('cursor', 'pointer').attr('title', 'Click to view full details');
         },
     });
 
@@ -182,17 +182,17 @@ $(function () {
     $('[data-ipas-card]').on('click', function () {
         switch (this.dataset.ipasCard) {
             case 'sites':
-                showSiteRows({ dimension: 'all' }, 'Menampilkan semua site sesuai filter TP. Klik baris untuk melihat seluruh rincian dan dokumen sumbernya.');
+                showSiteRows({ dimension: 'all' }, 'Showing all sites according to the TP filter. Click a row to see all details and source documents.');
                 break;
             case 'details':
-                showSiteRows({ dimension: 'all' }, 'Site yang membentuk jumlah rincian termin. Kolom Jumlah Rincian merangkum setiap site.', 'details_desc');
+                showSiteRows({ dimension: 'all' }, 'Sites that make up the number of term details. The Jumlah Rincian column summarizes each site.', 'details_desc');
                 break;
             case 'amount':
-                showSiteRows({ dimension: 'all' }, 'Site yang membentuk total tagihan. Tabel diurutkan menurut total seluruh rincian per site.', 'amount_desc');
+                showSiteRows({ dimension: 'all' }, 'Sites that make up the total bills. The table is sorted by the total of all details per site.', 'amount_desc');
                 break;
             case 'details_per_site':
                 showSiteRows({ dimension: 'all' },
-                    `${number.format(currentAnalytics?.metrics.details || 0)} rincian ÷ ${number.format(currentAnalytics?.metrics.sites || 0)} site = ${number.format(currentAnalytics?.metrics.details_per_site || 0)} rincian per site. Kolom Jumlah Rincian menunjukkan masing-masing site.`, 'details_desc');
+                    `${number.format(currentAnalytics?.metrics.details || 0)} details ÷ ${number.format(currentAnalytics?.metrics.sites || 0)} sites = ${number.format(currentAnalytics?.metrics.details_per_site || 0)} details per site. The Jumlah Rincian column shows each site.`, 'details_desc');
                 break;
         }
     });
@@ -225,7 +225,7 @@ $(function () {
             .sort((a, b) => b.y - a.y);
         const shown = points.slice(0, limit).map(point => ({ ...point, custom: { dimension, value: point.name } }));
         if (points.length > limit) shown.push({
-            name: 'Lainnya',
+            name: 'Others',
             y: points.slice(limit).reduce((sum, point) => sum + point.y, 0),
             custom: { dimension: `${dimension}_other`, except: shown.map(point => point.name) },
         });
@@ -238,14 +238,14 @@ $(function () {
         const older = dated.slice(0, -6);
         const points = [];
         if (older.length) points.push({
-            name: `Sebelum ${recent[0].label}`,
+            name: `Before ${recent[0].label}`,
             y: older.reduce((sum, row) => sum + Number(row.total || 0), 0),
             custom: { dimension: 'before_year', value: recent[0].label },
         });
         recent.forEach(row => points.push({ name: row.label, y: Number(row.total) || 0, custom: { dimension: 'year', value: row.label } }));
         const missing = rows.filter(row => !/^\d{4}$/.test(row.label));
         if (missing.length) points.push({
-            name: 'Tanpa tanggal',
+            name: 'No date',
             y: missing.reduce((sum, row) => sum + Number(row.total || 0), 0),
             custom: { dimension: 'missing_year' },
         });
@@ -256,7 +256,7 @@ $(function () {
         plotOptions: { series: {
             cursor: 'pointer',
             point: { events: { click: function () {
-                showSiteRows(this.options.custom, `${prefix}: ${this.name}. Tabel menampilkan site yang memiliki rincian sesuai pilihan; total tiap site tetap mencakup semua terminnya.`);
+                showSiteRows(this.options.custom, `${prefix}: ${this.name}. The table shows the sites that have details matching the selection; each site total still covers all of its terms.`);
             } } },
         } },
     });
@@ -275,23 +275,23 @@ $(function () {
         const hasDetails = data.metrics.details > 0;
         $('#tagihan-chart-grid').toggleClass('d-none', !hasDetails || !window.Highcharts);
         $('#tagihan-analytics-status').toggleClass('d-none', hasDetails && !!window.Highcharts)
-            .text(hasDetails ? 'Diagram belum dapat dimuat. Coba segarkan halaman.' : 'Belum ada rincian termin untuk filter TP ini.');
+            .text(hasDetails ? 'The chart could not be loaded. Try refreshing the page.' : 'No term details yet for this TP filter.');
         if (!hasDetails || !window.Highcharts) return;
 
         const providers = topWithOther(data.providers, 7, 'tp');
         const contracts = topWithOther(data.contracts, 8, 'contract');
         const years = yearPoints(data.years);
-        charts.push(Highcharts.chart('tagihan-tp-chart', Highcharts.merge(chartTheme(), clickableSeries('Rincian TP'), {
+        charts.push(Highcharts.chart('tagihan-tp-chart', Highcharts.merge(chartTheme(), clickableSeries('TP Details'), {
             chart: { type: 'bar' },
             colors: window.SimasterChartPalette.distinctColors(providers.length),
             xAxis: { type: 'category' },
             yAxis: { min: 0, allowDecimals: false },
             legend: { enabled: false },
             plotOptions: { bar: { colorByPoint: true } },
-            tooltip: { valueSuffix: ' rincian' },
-            series: [{ name: 'Rincian', data: providers }],
+            tooltip: { valueSuffix: ' details' },
+            series: [{ name: 'Details', data: providers }],
         })));
-        charts.push(Highcharts.chart('tagihan-contract-chart', Highcharts.merge(chartTheme(), clickableSeries('Jenis Kontrak'), {
+        charts.push(Highcharts.chart('tagihan-contract-chart', Highcharts.merge(chartTheme(), clickableSeries('Contract Type'), {
             chart: { type: 'bar' },
             colors: window.SimasterChartPalette.distinctColors(contracts.length),
             xAxis: { type: 'category' },
@@ -305,13 +305,13 @@ $(function () {
             chart: { type: 'column' },
             colors: window.SimasterChartPalette.distinctColors(years.length),
             xAxis: { type: 'category', labels: { rotation: 0, formatter: function () {
-                return this.value === 'Tanpa tanggal' ? 'Tgl kosong' : String(this.value).replace(/^Sebelum /, '<');
+                return this.value === 'No date' ? 'Empty date' : String(this.value).replace(/^Before /, '<');
             } } },
             yAxis: { min: 0, allowDecimals: false },
             legend: { enabled: false },
             plotOptions: { column: { colorByPoint: true } },
-            tooltip: { valueSuffix: ' rincian' },
-            series: [{ name: 'Rincian', data: years }],
+            tooltip: { valueSuffix: ' details' },
+            series: [{ name: 'Details', data: years }],
         })));
     };
 
@@ -322,12 +322,12 @@ $(function () {
         $('[data-ipas-metric]').text('—');
         $('#tagihan-chart-grid').addClass('d-none');
         $('#tagihan-analytics-status').removeClass('d-none').removeClass('alert-danger').addClass('alert-info')
-            .text('Memuat ringkasan Tagihan IPAS…');
+            .text('Loading Tagihan IPAS summary…');
         analyticsRequest = $.getJSON(@json(route('infrastruktur.recurring-tagihan-ipas.analytics')), { tp: $('#filter-tp').val() })
             .done(renderAnalytics)
             .fail((xhr, status) => {
                 if (status !== 'abort') $('#tagihan-analytics-status').removeClass('d-none').removeClass('alert-info')
-                    .addClass('alert-danger').text('Ringkasan gagal dimuat. Coba segarkan halaman.');
+                    .addClass('alert-danger').text('The summary failed to load. Try refreshing the page.');
             });
     };
     loadAnalytics();
@@ -348,13 +348,13 @@ $(function () {
 
     let detailRequest;
     const openSiteDetail = row => {
-        $('#tagihan-detail-title').text(row.site_code || 'Detail Tagihan IPAS');
+        $('#tagihan-detail-title').text(row.site_code || 'Tagihan IPAS Details');
         $('#tagihan-detail-subtitle').text(row.term_count == null
-            ? `${row.site_name || ''} • Semua rincian site ini`
-            : `${row.site_name || ''} • ${row.term_count} rincian • ${date(row.termin_start)} s.d. ${date(row.termin_end)}`);
+            ? `${row.site_name || ''} • All details of this site`
+            : `${row.site_name || ''} • ${row.term_count} details • ${date(row.termin_start)} to ${date(row.termin_end)}`);
         const container = $('#tagihan-detail-fields').empty();
         if (detailRequest) detailRequest.abort();
-        container.append($('<div>').addClass('col-12 text-muted').text('Memuat rincian termin…'));
+        container.append($('<div>').addClass('col-12 text-muted').text('Loading term details…'));
         bootstrap.Modal.getOrCreateInstance(document.getElementById('tagihan-detail-modal')).show();
         const url = @json(route('infrastruktur.recurring-tagihan-ipas.show', ['site' => 0])).replace(/\/0$/, `/${row.site_id || row.id}`);
         detailRequest = $.getJSON(url).done(({ data }) => {
@@ -369,7 +369,7 @@ $(function () {
                     `Nominal: ${term.amount == null ? '-' : new Intl.NumberFormat('id-ID').format(term.amount)}`,
                     `Batch: ${term.batch_name || '-'}`,
                 ].filter(Boolean).join(' • ')));
-                const source = $('<details>').append($('<summary>').addClass('small').text('Lihat detail sumber / PO / invoice'));
+                const source = $('<details>').append($('<summary>').addClass('small').text('View source / PO / invoice details'));
                 const fields = $('<div>').addClass('row g-3 mt-1');
                 Object.entries(details).forEach(([key, value]) => {
                     if (value === null || value === '') return;
@@ -381,9 +381,9 @@ $(function () {
                 section.append(source.append(fields));
                 container.append(section);
             });
-            if (!data.length) container.append($('<div>').addClass('col-12 text-muted').text('Belum ada rincian termin.'));
+            if (!data.length) container.append($('<div>').addClass('col-12 text-muted').text('No term details yet.'));
         }).fail((xhr, status) => {
-            if (status !== 'abort') container.empty().append($('<div>').addClass('col-12 text-danger').text('Rincian gagal dimuat. Tutup dan buka kembali site untuk mencoba lagi.'));
+            if (status !== 'abort') container.empty().append($('<div>').addClass('col-12 text-danger').text('Details failed to load. Close and reopen the site to try again.'));
         });
     };
     $('#tagihan-table tbody').on('click', 'tr', function () {

@@ -6,14 +6,14 @@
     @if (session('success'))
         <div class="alert alert-success alert-dismissible fade show" role="alert">
             {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     @endif
 
     @if ($errors->has('pnl_file'))
         <div class="alert alert-danger alert-dismissible fade show" role="alert">
             {{ $errors->first('pnl_file') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     @endif
 
@@ -42,11 +42,11 @@
 
             {{-- Filter Periode --}}
             <div class="d-flex align-items-center gap-2">
-                <label for="filter-year" class="form-label mb-0 small fw-semibold text-nowrap">Pilih Tahun:</label>
+                <label for="filter-year" class="form-label mb-0 small fw-semibold text-nowrap">Select Year:</label>
                 <select id="filter-year" class="form-select form-select-sm" style="min-width: 105px;"></select>
             </div>
             <div class="d-flex align-items-center gap-2">
-                <label for="filter-month" class="form-label mb-0 small fw-semibold text-nowrap">Pilih Bulan:</label>
+                <label for="filter-month" class="form-label mb-0 small fw-semibold text-nowrap">Select Month:</label>
                 <select id="filter-month" class="form-select form-select-sm" style="min-width: 135px;"></select>
             </div>
 
@@ -54,7 +54,7 @@
             <div class="d-flex align-items-center gap-2">
                 <label for="filter-nop" class="form-label mb-0 small fw-semibold text-nowrap">NOP:</label>
                 <select id="filter-nop" class="form-select form-select-sm" style="min-width: 170px;">
-                    <option value="">Semua NOP</option>
+                    <option value="">All NOP</option>
                     <option value="__unmapped__" @selected($selectedNop === '__unmapped__')>Belum dipetakan</option>
                     @foreach ($nops as $nop)
                         <option value="{{ $nop }}" @selected($nop === $selectedNop)>{{ $nop }}</option>
@@ -63,9 +63,9 @@
             </div>
 
             <div class="d-flex align-items-center gap-2">
-                <label for="filter-city" class="form-label mb-0 small fw-semibold">Kota:</label>
+                <label for="filter-city" class="form-label mb-0 small fw-semibold">City:</label>
                 <select id="filter-city" class="form-select form-select-sm">
-                    <option value="">Semua Kota</option>
+                    <option value="">All Cities</option>
                     <option value="__unmapped__" @selected($selectedCity === '__unmapped__')>Belum dipetakan</option>
                     @foreach ($cities as $city)
                         <option value="{{ $city }}" @selected(strcasecmp($city, $selectedCity) === 0)>{{ $city }}</option>
@@ -77,7 +77,7 @@
             <div class="d-flex align-items-center gap-2">
                 <label for="filter-status" class="form-label mb-0 small fw-semibold text-nowrap">Status:</label>
                 <select id="filter-status" class="form-select form-select-sm" style="min-width: 140px;">
-                    <option value="" @selected(empty($selectedStatus))>Semua Status</option>
+                    <option value="" @selected(empty($selectedStatus))>All Statuses</option>
                     <option value="Profit" @selected($selectedStatus === 'Profit')>Profit</option>
                     <option value="Loss" @selected($selectedStatus === 'Loss')>Loss</option>
                     <option value="TidakAktif" @selected($selectedStatus === 'TidakAktif' || $selectedStatus === 'Tidak Aktif')>Tidak Aktif</option>
@@ -100,30 +100,30 @@
             </div></div></div>
         @endforeach
     </div>
-    @php($pnlTabs = ['site' => 'Site Performance', 'nop' => 'NOP Performance', 'monthly' => 'Tren Bulanan', 'nop-pnl' => 'Profit/Loss per NOP', 'city' => 'Profit/Loss per City', 'analysis' => 'Analisis Site'])
-    <div class="pnl-tabs mb-3" role="tablist" aria-label="Bagian Profit &amp; Loss">
+    @php($pnlTabs = ['site' => 'Site Performance', 'nop' => 'NOP Performance', 'monthly' => 'Monthly Trend', 'nop-pnl' => 'Profit/Loss per NOP', 'city' => 'Profit/Loss per City', 'analysis' => 'Site Analysis'])
+    <div class="pnl-tabs mb-3" role="tablist" aria-label="Profit &amp; Loss sections">
         @foreach ($pnlTabs as $key => $label)
             <button type="button" id="pnl-tab-{{ $key }}" class="pnl-tab {{ $loop->first ? 'active' : '' }}" role="tab" aria-selected="{{ $loop->first ? 'true' : 'false' }}" aria-controls="pnl-panel-{{ $key }}" tabindex="{{ $loop->first ? '0' : '-1' }}" data-pnl-tab="{{ $key }}">{{ $label }}</button>
         @endforeach
     </div>
-    <p class="small text-body-secondary mb-3" id="pnl-chart-context" role="status">Memuat diagram sesuai periode dan wilayah…</p>
+    <p class="small text-body-secondary mb-3" id="pnl-chart-context" role="status">Loading charts for the selected period and region…</p>
     <div id="pnl-analytics-error" class="alert alert-danger d-none" role="alert"></div>
     <section id="pnl-panel-site" data-pnl-panel="site" role="tabpanel" aria-labelledby="pnl-tab-site">
     <div class="row g-3 mb-3">
         <div class="col-lg-8">
             <div class="card h-100">
                 <div class="card-header">
-                    <h2 class="h6 mb-0">Performa Site per NOP</h2>
+                    <h2 class="h6 mb-0">Site Performance per NOP</h2>
                 </div>
                 <div class="card-body">
-                    <div id="pnl-site-status-chart" class="pnl-chart" aria-label="Jumlah site menurut NOP dan status"></div>
+                    <div id="pnl-site-status-chart" class="pnl-chart" aria-label="Number of sites by NOP and status"></div>
                 </div>
             </div>
         </div>
         <div class="col-lg-4">
             <div class="card h-100">
                 <div class="card-header">
-                    <h2 class="h6 mb-0">Komposisi Status Site</h2>
+                    <h2 class="h6 mb-0">Site Status Composition</h2>
                 </div>
                 <div class="card-body">
                     <div id="pnl-category-chart" style="height: 300px; width: 100%;"></div>
@@ -133,7 +133,7 @@
     </div>
 
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-        <div><h2 class="h5 mb-1">Performa Site</h2><p class="small text-body-secondary mb-0" id="pnl-ranking-caption">Memuat ringkasan periode dan NOP…</p></div>
+        <div><h2 class="h5 mb-1">Site Performance</h2><p class="small text-body-secondary mb-0" id="pnl-ranking-caption">Loading period and NOP summary…</p></div>
     </div>
     <div class="row g-3 mb-4">
         @foreach (['profit' => 'Top 3 Site Profit', 'loss' => 'Top 3 Site Loss'] as $type => $title)
@@ -141,9 +141,9 @@
                 <section class="card pnl-ranking-panel h-100 pnl-ranking-{{ $type }}" aria-labelledby="pnl-ranking-title-{{ $type }}">
                     <div class="card-header d-flex align-items-center gap-2">
                         <span class="pnl-ranking-symbol" aria-hidden="true">{{ $type === 'profit' ? '↗' : '↘' }}</span>
-                        <div><h3 class="h6 mb-1" id="pnl-ranking-title-{{ $type }}">{{ $title }}</h3><p class="small text-body-secondary mb-0">{{ $type === 'profit' ? 'Laba tertinggi' : 'Kerugian terbesar' }} berdasarkan net P&L</p></div>
+                        <div><h3 class="h6 mb-1" id="pnl-ranking-title-{{ $type }}">{{ $title }}</h3><p class="small text-body-secondary mb-0">{{ $type === 'profit' ? 'Highest profit' : 'Largest loss' }} by net P&L</p></div>
                     </div>
-                    <div id="pnl-ranking-{{ $type }}" class="pnl-ranking-list" aria-live="polite" aria-busy="true" aria-controls="pnl-table"><p class="text-body-secondary p-3 mb-0">Memuat peringkat site…</p></div>
+                    <div id="pnl-ranking-{{ $type }}" class="pnl-ranking-list" aria-live="polite" aria-busy="true" aria-controls="pnl-table"><p class="text-body-secondary p-3 mb-0">Loading site ranking…</p></div>
                 </section>
             </div>
         @endforeach
@@ -153,12 +153,12 @@
     @include('pnl.partials.analytics-panels')
     <section id="pnl-panel-analysis" data-pnl-panel="analysis" role="tabpanel" aria-labelledby="pnl-tab-analysis" hidden>
     <div class="card mb-3">
-        <div class="card-header"><h2 class="h6 mb-1">Revenue dan Cost per Site</h2><p class="small text-body-secondary mb-0">10 site dengan nilai absolut P&amp;L terbesar pada filter aktif.</p></div>
-        <div class="card-body"><div id="pnl-site-comparison-chart" class="pnl-chart" aria-label="Perbandingan revenue dan cost site"></div></div>
+        <div class="card-header"><h2 class="h6 mb-1">Revenue and Cost per Site</h2><p class="small text-body-secondary mb-0">Top 10 sites by absolute P&amp;L value for the active filter.</p></div>
+        <div class="card-body"><div id="pnl-site-comparison-chart" class="pnl-chart" aria-label="Site revenue and cost comparison"></div></div>
     </div>
     <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-        <div><h2 class="h5 mb-1">Data Site</h2><p id="pnl-data-context" class="small text-body-secondary mb-0">Data mengikuti filter periode dan wilayah di atas.</p></div>
-        <button type="button" id="pnl-clear-drilldown" class="btn btn-sm btn-outline-secondary">Reset pilihan diagram</button>
+        <div><h2 class="h5 mb-1">Site Data</h2><p id="pnl-data-context" class="small text-body-secondary mb-0">Data follows the period and region filters above.</p></div>
+        <button type="button" id="pnl-clear-drilldown" class="btn btn-sm btn-outline-secondary">Reset chart selection</button>
     </div>
     <div class="card" id="pnl-table-card" tabindex="-1">
         <div class="card-body">
@@ -190,13 +190,13 @@
                         Rincian Histori Site — <span id="modal-site-id" class="fw-bold"></span>
                         <span id="modal-site-name" class="text-body-secondary fw-normal fs-6 ms-1"></span>
                     </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body" id="modal-site-body">
-                    <div class="text-center text-body-secondary py-4">Memuat histori data...</div>
+                    <div class="text-center text-body-secondary py-4">Loading data history...</div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
                 </div>
             </div>
         </div>
@@ -207,7 +207,7 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="metric-detail-title">Detail</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body p-0">
                     <table class="table table-sm mb-0">
@@ -285,7 +285,7 @@ $(function () {
     const availablePeriods = @json($periods);
     const initialPeriod = @json($selectedPeriod).split('-').map(Number);
     const initialAllMonths = @json($selectedAllMonths ?? false);
-    const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
     const palette = window.SimasterChartPalette;
     let chartRequest = null;
     let highlightRequest = null;
@@ -300,7 +300,7 @@ $(function () {
             .sort((a, b) => a - b);
         const $month = $('#filter-month').empty();
         // Tambahkan pilihan Semua Bulan
-        $month.append($('<option>').val('all').text('Semua Bulan'));
+        $month.append($('<option>').val('all').text('All Months'));
         months.forEach((bulan) => $month.append($('<option>').val(bulan).text(monthNames[bulan - 1])));
         // Pre-select: 'all' jika selectedBulan === 0 atau 'all', else nilai bulan
         if (!months.length || selectedBulan === 0 || selectedBulan === 'all' || selectedBulan === null) {
@@ -416,7 +416,7 @@ $(function () {
 
     function loadPnlHighlights() {
         if (highlightRequest) highlightRequest.abort();
-        $('.pnl-ranking-list').attr('aria-busy', 'true').html('<p class="p-3 mb-0 text-body-secondary">Memuat peringkat site…</p>');
+        $('.pnl-ranking-list').attr('aria-busy', 'true').html('<p class="p-3 mb-0 text-body-secondary">Loading site ranking…</p>');
         $('#pnl-financial-summary .pnl-summary-value').text('—');
 
         let request;
@@ -438,12 +438,12 @@ $(function () {
                 });
                 $('#pnl-summary-profit_loss').toggleClass('text-profit', summary.profit_loss > 0).toggleClass('text-loss', summary.profit_loss < 0);
                 $('#pnl-summary-margin').text(summary.margin === null ? '—' : `${fmtNumber(summary.margin, 2)}%`);
-                $('#pnl-ranking-caption').text(`${summary.sites_count || 0} site dengan data finansial · ${$('#filter-nop').val() || 'Semua NOP'} · mengikuti periode terpilih`);
+                $('#pnl-ranking-caption').text(`${summary.sites_count || 0} sites with financial data · ${$('#filter-nop').val() || 'All NOP'} · follows the selected period`);
             },
             error: function (_xhr, status) {
                 if (status === 'abort') return;
-                $('.pnl-ranking-list').attr('aria-busy', 'false').html('<p class="p-3 mb-0 text-danger">Gagal memuat peringkat. Ubah filter untuk mencoba kembali.</p>');
-                $('#pnl-ranking-caption').text('Ringkasan belum tersedia.');
+                $('.pnl-ranking-list').attr('aria-busy', 'false').html('<p class="p-3 mb-0 text-danger">Failed to load the ranking. Change the filter to try again.</p>');
+                $('#pnl-ranking-caption').text('Summary not available yet.');
             },
             complete: function () {
                 if (highlightRequest === request) highlightRequest = null;
@@ -544,7 +544,7 @@ $(function () {
     function openSiteHistory(row) {
         $('#modal-site-id').text(row.site_id);
         $('#modal-site-name').text('(' + (row.site_name || '-') + ') — NOP: ' + (row.nop || '-'));
-        $('#modal-site-body').html('<div class="text-center text-body-secondary py-4">Memuat data histori & grafik...</div>');
+        $('#modal-site-body').html('<div class="text-center text-body-secondary py-4">Loading history data & charts...</div>');
         modal.show();
 
         $.ajax({
@@ -554,7 +554,7 @@ $(function () {
                 renderSiteModalContent(res);
             },
             error: function () {
-                $('#modal-site-body').html('<div class="alert alert-danger mb-0">Gagal memuat rincian histori site.</div>');
+                $('#modal-site-body').html('<div class="alert alert-danger mb-0">Failed to load the site history details.</div>');
             }
         });
     }
@@ -590,8 +590,8 @@ $(function () {
             rowsHtml += `
             <tr class="${isAnomaly ? 'table-warning' : ''}">
                 <td>${esc(h.bulan_label)}</td>
-                <td class="text-end"><button type="button" class="btn btn-link btn-sm p-0 metric-detail-button" data-detail-type="revenue" data-detail-index="${index}" title="Lihat detail Revenue">${fmtRupiah(h.revenue)} <span aria-hidden="true">+</span></button></td>
-                <td class="text-end"><button type="button" class="btn btn-link btn-sm p-0 metric-detail-button" data-detail-type="cost" data-detail-index="${index}" title="Lihat detail Cost">${fmtRupiah(h.cost)} <span aria-hidden="true">+</span></button></td>
+                <td class="text-end"><button type="button" class="btn btn-link btn-sm p-0 metric-detail-button" data-detail-type="revenue" data-detail-index="${index}" title="View Revenue details">${fmtRupiah(h.revenue)} <span aria-hidden="true">+</span></button></td>
+                <td class="text-end"><button type="button" class="btn btn-link btn-sm p-0 metric-detail-button" data-detail-type="cost" data-detail-index="${index}" title="View Cost details">${fmtRupiah(h.cost)} <span aria-hidden="true">+</span></button></td>
                 <td class="text-end ${pnlClass}">${fmtRupiah(h.profit_loss)}</td>
                 <td class="text-center">
                     <span class="badge ${badgeClass}">${esc(statusLabel)}</span>
@@ -600,7 +600,7 @@ $(function () {
         });
 
         const html = `
-        ${history.some(h => h.is_anomaly) ? '<div class="alert alert-warning py-2 small">Baris bertanda <b>Anomali</b> ditampilkan sebagai referensi dan tidak termasuk dalam total finansial.</div>' : ''}
+        ${history.some(h => h.is_anomaly) ? '<div class="alert alert-warning py-2 small">Rows marked <b>Anomali</b> are shown for reference and are not included in the financial totals.</div>' : ''}
         <div class="row g-2 mb-3 text-center">
             <div class="col-md-4">
                 <div class="p-2 border rounded stat-card">
@@ -625,7 +625,7 @@ $(function () {
         {{-- Grafik Diagram Batang Histori --}}
         <div class="card border mb-3">
             <div class="card-header py-2 d-flex justify-content-between align-items-center">
-                <span class="small fw-semibold">Grafik Diagram Batang: Perbandingan Revenue vs Cost vs Net PnL per Bulan</span>
+                <span class="small fw-semibold">Bar Chart: Revenue vs Cost vs Net PnL Comparison per Month</span>
             </div>
             <div class="card-body p-2">
                 <div id="modal-pnl-chart" style="height: 270px; width: 100%;"></div>
@@ -644,7 +644,7 @@ $(function () {
                     </tr>
                 </thead>
                 <tbody>
-                    ${rowsHtml || '<tr><td colspan="5" class="text-center text-muted py-3">Tidak ada data histori bulanan</td></tr>'}
+                    ${rowsHtml || '<tr><td colspan="5" class="text-center text-muted py-3">No monthly history data</td></tr>'}
                 </tbody>
             </table>
         </div>`;
@@ -712,7 +712,7 @@ $(function () {
                             const color = point.color;
                             const percentage = window.SimasterChartMetrics.format(window.SimasterChartMetrics.highcharts(point));
                             s += `<span style="color:${color}">\u25CF</span> ${point.series.name}: <b>${fmtRupiah(point.y)}</b> ` +
-                                `(<b>${percentage}</b> dari total ${point.series.name})<br/>`;
+                                `(<b>${percentage}</b> of total ${point.series.name})<br/>`;
                         });
                         return s;
                     }

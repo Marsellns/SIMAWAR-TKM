@@ -130,7 +130,7 @@ final class OperationalDatasets
             }
             $record = $query->lockForUpdate()->first();
             if ($record && $createOnly) {
-                throw ValidationException::withMessages([array_key_first($data) => 'Data dengan identitas yang sama sudah ada. Gunakan edit atau Excel untuk memperbarui.']);
+                throw ValidationException::withMessages([array_key_first($data) => 'Data with the same identity already exists. Use edit or Excel to update it.']);
             }
             $record ??= new $class;
             if ($dataset === 'input-ibc') {

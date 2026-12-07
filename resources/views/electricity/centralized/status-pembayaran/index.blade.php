@@ -17,10 +17,10 @@
         <div class="d-flex gap-2">
             <a href="{{ route('electricity.centralized.listrik-pln.grafik', $listrikPln) }}" class="btn btn-outline-brand btn-sm">
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16" class="me-1"><path d="M0 0h1v15h15v1H0V0Zm10 3.5a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-1 0V4.707l-4.146 4.147a.5.5 0 0 1-.708 0L7 6.707l-3.646 3.647a.5.5 0 0 1-.708-.708l4-4a.5.5 0 0 1 .708 0L9.5 7.793 13.293 4H10.5a.5.5 0 0 1-.5-.5Z"/></svg>
-                Lihat Grafik Tagihan
+                View Bill Chart
             </a>
             <a href="{{ route('electricity.centralized.listrik-pln.index') }}" class="btn btn-outline-secondary btn-sm">
-                ← Kembali ke Listrik PLN
+                ← Back to Listrik PLN
             </a>
         </div>
     </div>
@@ -50,7 +50,7 @@
     </div>
 
     {{-- Toolbar --}}
-    <div class="card mb-3" data-simaster-filter-panel="Pengaturan Data Status Pembayaran">
+    <div class="card mb-3" data-simaster-filter-panel="Payment Status Data Settings">
         <div class="card-body py-2 d-flex flex-wrap align-items-center gap-3">
             <div class="d-flex align-items-center gap-2">
                 <label for="page-size" class="form-label mb-0 small fw-semibold text-nowrap">Show:</label>
@@ -63,7 +63,7 @@
             @role('admin')
             <button type="button" class="btn btn-brand btn-sm" data-bs-toggle="modal" data-bs-target="#modalTambahStatus">
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16" class="me-1"><path d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2"/></svg>
-                Tambah Status Pembayaran
+                Add Payment Status
             </button>
             @endrole
             <a href="{{ route('electricity.centralized.listrik-pln.status-pembayaran.export-excel', $listrikPln) }}" class="btn btn-sm btn-success ms-auto d-inline-flex align-items-center gap-1 text-nowrap">
@@ -81,7 +81,7 @@
                     <tr>
                         <th>No</th>
                         @role('admin')
-                            <th>Aksi</th>
+                            <th>Actions</th>
                         @endrole
                         <th>Bulan</th>
                         <th>Tahun</th>
@@ -95,19 +95,19 @@
         </div>
     </div>
 
-    {{-- Modal Tambah Status Pembayaran --}}
+    {{-- Modal Add Payment Status --}}
     <div class="modal fade" id="modalTambahStatus" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
                 <form method="POST" action="{{ route('electricity.centralized.listrik-pln.status-pembayaran.store', $listrikPln) }}">
                     @csrf
                     <div class="modal-header">
-                        <h5 class="modal-title">Tambah Status Pembayaran</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                        <h5 class="modal-title">Add Payment Status</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
                         <div class="mb-3">
-                            <label for="status-periode" class="form-label fw-semibold">Bulan & Tahun <span class="text-danger">*</span></label>
+                            <label for="status-periode" class="form-label fw-semibold">Month & Year <span class="text-danger">*</span></label>
                             <input type="month" id="status-periode" class="form-control form-control-sm"
                                 value="{{ date('Y-m') }}" required>
                             <input type="hidden" name="bulan" value="{{ date('n') }}">
@@ -115,11 +115,11 @@
                         </div>
                         <div class="mb-3">
                             <label class="form-label fw-semibold">Harga (Rp) <span class="text-danger">*</span></label>
-                            <input type="number" step="0.01" name="harga" class="form-control form-control-sm" placeholder="Contoh: 15000000" required>
+                            <input type="number" step="0.01" name="harga" class="form-control form-control-sm" placeholder="Example: 15000000" required>
                         </div>
                         <div class="mb-3">
                             <label class="form-label fw-semibold">Remark / Status</label>
-                            <input type="text" name="remark" class="form-control form-control-sm" placeholder="Contoh: Lunas / Terbayar via Bank">
+                            <input type="text" name="remark" class="form-control form-control-sm" placeholder="Example: Paid / Paid via Bank">
                         </div>
                         <div class="mb-3">
                             <label class="form-label fw-semibold">Tanggal</label>
@@ -127,15 +127,15 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
-                        <button type="submit" class="btn btn-brand btn-sm">Simpan</button>
+                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-brand btn-sm">Save</button>
                     </div>
                 </form>
             </div>
         </div>
     </div>
 
-    {{-- Modal Edit Status Pembayaran --}}
+    {{-- Edit Payment Status Modal --}}
     <div class="modal fade" id="modalEditStatus" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
@@ -144,7 +144,7 @@
                     @method('PUT')
                     <div class="modal-header">
                         <h5 class="modal-title">Edit Status Pembayaran (<span id="edit-periode-title"></span>)</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
                         <div class="mb-3">
@@ -161,8 +161,8 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
-                        <button type="submit" class="btn btn-brand btn-sm">Simpan Perubahan</button>
+                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-brand btn-sm">Save Changes</button>
                     </div>
                 </form>
             </div>
@@ -177,9 +177,9 @@ $(function () {
     const updateUrlBase = @json(url('electricity/centralized/status-pembayaran'));
 
     const namaBulanMap = {
-        1: 'Januari', 2: 'Februari', 3: 'Maret', 4: 'April',
-        5: 'Mei', 6: 'Juni', 7 => 'Juli', 8: 'Agustus',
-        9: 'September', 10: 'Oktober', 11: 'November', 12: 'Desember'
+        1: 'January', 2: 'February', 3: 'March', 4: 'April',
+        5: 'May', 6: 'June', 7 => 'July', 8: 'August',
+        9: 'September', 10: 'October', 11: 'November', 12: 'December'
     };
 
     const columns = [

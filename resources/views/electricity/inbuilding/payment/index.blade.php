@@ -8,7 +8,7 @@
         <div>
             <h1 class="h4 mb-1">Payment IBC</h1>
             <p class="text-body-secondary mb-0 small">
-                Data pembayaran tagihan listrik inbuilding gabungan (Status: Done & Pending).
+                Combined inbuilding electricity bill payment data (Status: Done & Pending).
             </p>
         </div>
         <div class="d-flex flex-wrap gap-2">
@@ -41,7 +41,7 @@
                 <div class="d-flex align-items-center gap-2">
                     <label for="filter-status" class="form-label mb-0 small fw-semibold text-nowrap">Status:</label>
                     <select id="filter-status" class="form-select form-select-sm" style="min-width: 140px;">
-                        <option value="">Semua Status</option>
+                        <option value="">All Statuses</option>
                         <option value="Done" @selected(request('status') === 'Done')>Done</option>
                         <option value="Pending" @selected(request('status') === 'Pending')>Pending</option>
                     </select>
@@ -49,10 +49,10 @@
 
                 {{-- Filter Bulan --}}
                 <div class="d-flex align-items-center gap-2">
-                    <label for="filter-bulan" class="form-label mb-0 small fw-semibold text-nowrap">Bulan:</label>
+                    <label for="filter-bulan" class="form-label mb-0 small fw-semibold text-nowrap">Month:</label>
                     <select id="filter-bulan" class="form-select form-select-sm" style="width:auto">
-                        <option value="">Semua Bulan</option>
-                        @foreach ([1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April', 5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus', 9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'] as $num => $nama)
+                        <option value="">All Months</option>
+                        @foreach ([1 => 'January', 2 => 'February', 3 => 'March', 4 => 'April', 5 => 'May', 6 => 'June', 7 => 'July', 8 => 'August', 9 => 'September', 10 => 'October', 11 => 'November', 12 => 'December'] as $num => $nama)
                             <option value="{{ $num }}" @selected((string) request('bulan') === (string) $num)>{{ $nama }}</option>
                         @endforeach
                     </select>
@@ -60,9 +60,9 @@
 
                 {{-- Filter Tahun --}}
                 <div class="d-flex align-items-center gap-2">
-                    <label for="filter-tahun" class="form-label mb-0 small fw-semibold text-nowrap">Tahun:</label>
+                    <label for="filter-tahun" class="form-label mb-0 small fw-semibold text-nowrap">Year:</label>
                     <select id="filter-tahun" class="form-select form-select-sm" style="width:auto">
-                        <option value="">Semua Tahun</option>
+                        <option value="">All Years</option>
                         @foreach ($years as $yr)
                             <option value="{{ $yr }}" @selected($yr == request('tahun', $years[0] ?? now()->year))>{{ $yr }}</option>
                         @endforeach
@@ -103,14 +103,14 @@
         <div class="modal-dialog modal-lg modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Rincian Payment IBC — <span id="detail-title" class="fw-bold"></span></h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                    <h5 class="modal-title">IBC Payment Details — <span id="detail-title" class="fw-bold"></span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body" id="detail-body">
-                    <div class="text-center text-body-secondary py-3">Memuat detail...</div>
+                    <div class="text-center text-body-secondary py-3">Loading details...</div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
                 </div>
             </div>
         </div>

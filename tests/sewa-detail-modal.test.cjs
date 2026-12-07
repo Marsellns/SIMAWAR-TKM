@@ -30,8 +30,8 @@ test('Rebuild dates produce an operational timeline and accept the source longit
             latitude: -6.49, longtitude: 107.45,
         },
     });
-    assert.match(html, /PKS\/BAK ke Owner/);
-    assert.match(html, /Negosiasi/);
+    assert.match(html, /PKS\/BAK to Owner/);
+    assert.match(html, /Negotiation/);
     assert.match(html, /data-infrastructure-site-map-link/);
     assert.match(html, /<svg[^>]*>.*<path d="M4 12h16M13 5l7 7-7 7"/s);
     assert.match(html, /destination=-6\.49%2C107\.45/);
@@ -68,7 +68,7 @@ test('template values and dates produce the offer timeline without inventing oth
     assert.match(html, /<strong>Penawaran 1<\/strong>/);
     assert.match(html, /<strong>Nego 1<\/strong>/);
     assert.match(html, /Rp 925\.000\.000/);
-    assert.doesNotMatch(html, /PKS\/BAK ke Owner/);
+    assert.doesNotMatch(html, /PKS\/BAK to Owner/);
 });
 
 test('site text is escaped and edit control follows the server-provided admin URL', () => {
@@ -101,8 +101,8 @@ test('Rebuild BAK duration ends at the next recorded stage', () => {
         site_code: 'SEWA01', tgl_bak_baru: '2026-05-22',
         source_details: { tgl_pks_bak_ke_owner: '2026-07-10' },
     });
-    assert.match(html, /<strong>BAK<\/strong><span>22 Mei 2026<\/span><span class="sewa-detail-duration">1 bulan<\/span>/);
-    assert.match(html, /<strong>PKS\/BAK ke Owner<\/strong><span>10 Jul 2026<\/span>/);
+    assert.match(html, /<strong>BAK<\/strong><span>22 May 2026<\/span><span class="sewa-detail-duration">1 month<\/span>/);
+    assert.match(html, /<strong>PKS\/BAK to Owner<\/strong><span>10 Jul 2026<\/span>/);
     assert.doesNotMatch(html, /duration-end|title="Sampai /);
 });
 
@@ -111,8 +111,8 @@ test('same-day BAK and Owner dates show separate durations without endpoint labe
         site_code: 'DPK093', tgl_bak_baru: '2026-08-13',
         source_details: { tgl_pks_bak_ke_owner: '2026-08-13' },
     });
-    assert.match(html, /<strong>BAK<\/strong><span>13 Agu 2026<\/span><span class="sewa-detail-duration">0 hari<\/span>/);
-    assert.match(html, /<strong>PKS\/BAK ke Owner<\/strong><span>13 Agu 2026<\/span><span class="sewa-detail-duration">/);
+    assert.match(html, /<strong>BAK<\/strong><span>13 Aug 2026<\/span><span class="sewa-detail-duration">0 days<\/span>/);
+    assert.match(html, /<strong>PKS\/BAK to Owner<\/strong><span>13 Aug 2026<\/span><span class="sewa-detail-duration">/);
     assert.doesNotMatch(html, /duration-end|title="Sampai /);
 });
 
@@ -127,10 +127,10 @@ test('Rebuild source periods display as dates without repeating cached aging val
             prioritas: 'Urgent',
         },
     });
-    assert.match(html, /<dt>periode awal baru<\/dt><dd>01 Agu 2026<\/dd>/);
+    assert.match(html, /<dt>periode awal baru<\/dt><dd>01 Aug 2026<\/dd>/);
     assert.match(html, /<dt>periode akhir baru<\/dt><dd>31 Jul 2031<\/dd>/);
     assert.match(html, /<dt>date on air<\/dt><dd>13 Jun 2025<\/dd>/);
-    assert.match(html, /<dt>Lama Proses<\/dt><dd>105 hari<\/dd>/);
+    assert.match(html, /<dt>Process Duration<\/dt><dd>105 days<\/dd>/);
     assert.match(html, /Urgent/);
     assert.doesNotMatch(html, /46235|48060|94 hari|lama proses saat ini hari|aging days/i);
 });

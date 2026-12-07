@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Exports\Concerns\HasReadableWorksheetLayout;
 use App\Exports\PaymentPlnExport;
 use App\Imports\Electricity\CentralizedPaymentImport;
+use App\Models\ImportRun;
 use App\Models\ListrikPln;
 use App\Models\Read\PaymentPln;
 use Illuminate\Http\JsonResponse;
@@ -28,7 +29,7 @@ class ElectricityCentralizedPaymentController extends Controller
             'templateRoute' => route('electricity.centralized.payment.template'),
             'headers' => ['No', 'ID Pelanggan', 'Site ID', 'Site Name', 'Daya', 'Phasa', 'Gol Tarif', 'Unit PLN', 'Harga', 'Update By', 'Tanggal'],
             'templateTitle' => 'Tagihan_Bulan_Tahun',
-            'months' => [1=>'Januari',2=>'Februari',3=>'Maret',4=>'April',5=>'Mei',6=>'Juni',7=>'Juli',8=>'Agustus',9=>'September',10=>'Oktober',11=>'November',12=>'Desember'],
+            'months' => [1=>'January',2=>'February',3=>'March',4=>'April',5=>'May',6=>'June',7=>'July',8=>'August',9=>'September',10=>'October',11=>'November',12=>'December'],
         ]);
     }
 
@@ -138,6 +139,10 @@ class ElectricityCentralizedPaymentController extends Controller
             'tahun' => ['required', 'integer', 'between:2000,2100'],
         ]);
 
+        $run = ImportRun::begin(
+            sprintf('Payment PLN %s %02d/%d', $validated['status'], $validated['bulan'], $validated['tahun']),
+            $request->file('payment_file')
+        );
         try {
             DB::transaction(function () use ($request, $validated): void {
                 Excel::import(
@@ -147,10 +152,13 @@ class ElectricityCentralizedPaymentController extends Controller
             });
         } catch (\Throwable $e) {
             report($e);
-            return back()->withErrors(['payment_file' => 'File Payment gagal diproses. Periksa format file atau hubungi administrator.']);
+            $run?->fail($e);
+            return back()->withErrors(['payment_file' => 'The Payment file failed to process. Check the file format or contact the administrator.']);
         }
 
-        return back()->with('success', 'Upload Payment '.$validated['status'].' berhasil dan data website telah diperbarui.');
+        $run?->succeed();
+
+        return back()->with('success', 'Payment '.$validated['status'].' upload succeeded and the website data has been updated.');
     }
 
     private function normalizeNop(mixed $value): ?string

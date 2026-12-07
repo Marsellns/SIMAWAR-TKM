@@ -76,7 +76,7 @@ class InfrastructureMetricsTest extends TestCase
             'source_details' => ['masa_sewath' => '=DATEDIF([@[NEW PERIOD (AWAL)]],[@[NEW PERIOD (AKHIR)]],"m")'],
         ]);
 
-        $this->assertSame('10 tahun', InfrastructureMetrics::leaseDurationLabel($row));
+        $this->assertSame('10 years', InfrastructureMetrics::leaseDurationLabel($row));
     }
 
     public function test_operational_status_uses_status_site_not_document_workflow(): void

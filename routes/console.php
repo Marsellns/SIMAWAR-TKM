@@ -35,3 +35,24 @@ foreach (['daily_at' => '08:00', 'evening_at' => '17:00'] as $slot => $defaultTi
         ->name('scheduled-notifications-'.$slot)
         ->withoutOverlapping();
 }
+
+// SLA approval Presales: pengingat ke manager tahap aktif, eskalasi ke admin.
+Schedule::command('presales:send-approval-reminders')
+    ->weekdays()
+    ->dailyAt((string) config('notifications.daily_at', '08:00'))
+    ->timezone((string) config('notifications.timezone', 'Asia/Jakarta'))
+    ->name('presales-approval-reminders')
+    ->withoutOverlapping();
+
+// Backup harian MySQL + dokumen, dengan rotasi arsip lama.
+if (config('backup.schedule_enabled')) {
+    $backup = Schedule::command('simaster:backup', ['--scheduled' => true, '--keep-days' => (int) config('backup.retention_days', 14)])
+        ->dailyAt((string) config('backup.daily_at', '01:00'))
+        ->timezone((string) config('notifications.timezone', 'Asia/Jakarta'))
+        ->name('daily-backup')
+        ->withoutOverlapping(120);
+
+    if (filled(config('backup.failure_email'))) {
+        $backup->emailOutputOnFailure((string) config('backup.failure_email'));
+    }
+}

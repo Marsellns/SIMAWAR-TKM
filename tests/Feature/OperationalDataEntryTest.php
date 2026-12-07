@@ -31,7 +31,7 @@ class OperationalDataEntryTest extends TestCase
             'listrik-pln' => ['site_id' => 'PLN-ENTRY', 'id_pelanggan' => 'ACC-ENTRY', 'status_aktif_site' => 'Aktif'],
         ];
         foreach ($cases as $dataset => $values) {
-            $this->get(route('operations.create', $dataset))->assertOk()->assertSee('Tambah Manual')->assertSee('Template Excel');
+            $this->get(route('operations.create', $dataset))->assertOk()->assertSee('Manual Entry')->assertSee('Template Excel');
             $this->get(route('operations.template', $dataset))->assertOk();
             $model = OperationalDatasets::DEFINITIONS[$dataset][0];
             $before = $model::count();

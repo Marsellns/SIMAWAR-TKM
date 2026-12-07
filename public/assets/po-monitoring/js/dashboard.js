@@ -19,11 +19,11 @@ $(function () {
     function refreshContext() {
         const definition = config.datasets[dataset];
         selector.value = dataset;
-        document.getElementById('po-detail-title').textContent = definition.title + (category ? ` — ${category}` : ' — Semua data');
+        document.getElementById('po-detail-title').textContent = definition.title + (category ? ` — ${category}` : ' — All data');
         document.getElementById('po-detail-source').href = definition.url;
-        search.placeholder = dataset === 'presales' ? 'Cari judul, nomor dokumen, atau pengunggah…' : 'Cari nomor PO, deskripsi, atau status…';
+        search.placeholder = dataset === 'presales' ? 'Search title, document number, or uploader…' : 'Search PO number, description, or status…';
         error.hidden = true;
-        count.textContent = 'Memuat data…';
+        count.textContent = 'Loading data…';
     }
 
     function loadRows() {
@@ -46,18 +46,18 @@ $(function () {
                 data: params => Object.assign(params, { dataset, category }),
                 error: xhr => {
                     if (xhr.statusText === 'abort') return;
-                    error.textContent = 'Data gagal dimuat. Tutup lalu buka kembali rincian untuk mencoba lagi.';
+                    error.textContent = 'Failed to load data. Close and reopen the details to try again.';
                     error.hidden = false;
-                    count.textContent = 'Gagal memuat data.';
+                    count.textContent = 'Failed to load data.';
                 },
             },
             columns: columns.map(([key]) => ({
                 data: key, defaultContent: '—',
                 render: value => escapeHtml(value === null || value === '' ? '—' : (key === 'current_step' ? (steps[value] || value) : value)),
             })),
-            language: { emptyTable: 'Belum ada data.', zeroRecords: 'Tidak ada data yang cocok.', processing: 'Memuat data…', lengthMenu: '_MENU_ baris', info: '_START_–_END_ dari _TOTAL_ baris', infoEmpty: '0 baris', infoFiltered: '', paginate: { previous: 'Sebelumnya', next: 'Berikutnya' } },
+            language: { emptyTable: 'No data yet.', zeroRecords: 'No matching data.', processing: 'Loading data…', lengthMenu: '_MENU_ rows', info: '_START_–_END_ of _TOTAL_ rows', infoEmpty: '0 rows', infoFiltered: '', paginate: { previous: 'Previous', next: 'Next' } },
         });
-        table.on('draw.po', () => { count.textContent = `${format(table.page.info().recordsDisplay)} baris sesuai pilihan`; });
+        table.on('draw.po', () => { count.textContent = `${format(table.page.info().recordsDisplay)} rows match the selection`; });
     }
 
     function open({ dataset: nextDataset = 'hq', category: nextCategory = '' } = {}) {
@@ -96,7 +96,7 @@ $(function () {
             const container = document.getElementById(`module-chart-${index}`);
             charts[index]?.destroy();
             if (!definition.data.some(point => point.y > 0)) {
-                container.textContent = 'Belum ada data untuk ditampilkan.';
+                container.textContent = 'No data to display yet.';
                 container.className = 'd-flex align-items-center justify-content-center text-body-secondary';
                 return;
             }

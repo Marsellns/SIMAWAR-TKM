@@ -59,7 +59,7 @@ class InfrastructureManualEntryController extends Controller
                     $value === null ? $existing->whereNull($key) : $existing->where($key, $value);
                 }
                 if ($existing->lockForUpdate()->exists()) {
-                    throw ValidationException::withMessages(['site_code' => 'Site dengan identitas kontrak/periode yang sama sudah ada. Periksa data yang sudah tersimpan.'])
+                    throw ValidationException::withMessages(['site_code' => 'A site with the same contract/period identity already exists. Check the saved data.'])
                         ->errorBag('infrastructureManual');
                 }
                 foreach ($dataset === 'bapss' ? ['pdf_bapss', 'pdf_ba_dismantle'] : [] as $column) {
@@ -86,6 +86,6 @@ class InfrastructureManualEntryController extends Controller
         }
 
         return redirect()->route('infrastruktur.'.$dataset.'.index', $query)
-            ->with('success', "{$definition['label']} site {$data['site_code']} berhasil ditambahkan secara manual.");
+            ->with('success', "{$definition['label']} site {$data['site_code']} added manually.");
     }
 }

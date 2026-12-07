@@ -11,25 +11,25 @@ class Login extends FilamentLogin
 {
     public function getTitle(): string | Htmlable
     {
-        return 'Masuk';
+        return 'Sign In';
     }
 
     public function getHeading(): string | Htmlable | null
     {
         return filled($this->userUndertakingMultiFactorAuthentication)
             ? parent::getHeading()
-            : 'Selamat datang kembali.';
+            : 'Welcome back.';
     }
 
     public function getSubheading(): string | Htmlable | null
     {
-        return parent::getSubheading() ?? 'Masuk dengan akun yang telah terdaftar untuk melanjutkan pekerjaan Anda.';
+        return parent::getSubheading() ?? 'Sign in with a registered account to continue your work.';
     }
 
     protected function getEmailFormComponent(): Component
     {
         return parent::getEmailFormComponent()
-            ->label('Email akun')
+            ->label('Account email')
             ->autofocus(false);
     }
 
@@ -40,11 +40,11 @@ class Login extends FilamentLogin
 
     protected function getRememberFormComponent(): Component
     {
-        return parent::getRememberFormComponent()->label('Ingat saya');
+        return parent::getRememberFormComponent()->label('Remember me');
     }
 
     protected function getAuthenticateFormAction(): Action
     {
-        return parent::getAuthenticateFormAction()->label('Masuk ke SIMAWAR');
+        return parent::getAuthenticateFormAction()->label('Sign in to SIMAWAR');
     }
 }

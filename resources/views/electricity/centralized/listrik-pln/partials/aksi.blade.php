@@ -1,6 +1,6 @@
 <div class="aksi-cell dropdown" onclick="event.stopPropagation();">
     <button class="btn btn-outline-secondary btn-sm dropdown-toggle d-inline-flex align-items-center" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-        Aksi
+        Actions
     </button>
     <ul class="dropdown-menu dropdown-menu-end shadow-sm">
         <li>
@@ -12,7 +12,7 @@
         <li>
             <a class="dropdown-item d-flex align-items-center py-2" href="{{ route('electricity.centralized.listrik-pln.grafik', $item) }}">
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16" class="me-2 text-danger"><path d="M0 0h1v15h15v1H0V0Zm10 3.5a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-1 0V4.707l-4.146 4.147a.5.5 0 0 1-.708 0L7 6.707l-3.646 3.647a.5.5 0 0 1-.708-.708l4-4a.5.5 0 0 1 .708 0L9.5 7.793 13.293 4H10.5a.5.5 0 0 1-.5-.5Z"/></svg>
-                <span>Grafik Tagihan</span>
+                <span>Bill Chart</span>
             </a>
         </li>
         <li><hr class="dropdown-divider my-1"></li>

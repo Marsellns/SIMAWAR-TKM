@@ -40,9 +40,9 @@ class StoreSiteMonthlyMetricRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'revenue.min' => 'Revenue tidak boleh negatif.',
-            'cost.min' => 'Cost tidak boleh negatif.',
-            'profit_loss.prohibited' => 'profit_loss tidak boleh diinput manual; nilai dihitung otomatis (revenue - cost).',
+            'revenue.min' => 'Revenue must not be negative.',
+            'cost.min' => 'Cost must not be negative.',
+            'profit_loss.prohibited' => 'profit_loss cannot be entered manually; the value is calculated automatically (revenue - cost).',
         ];
     }
 }

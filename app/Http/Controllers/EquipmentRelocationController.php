@@ -6,6 +6,7 @@ use App\Exports\EquipmentRelocationExport;
 use App\Imports\EquipmentRelocationImport;
 use App\Models\EquipmentRelocation;
 use App\Models\EquipmentRelocationInventory;
+use App\Models\ImportRun;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -76,15 +77,16 @@ class EquipmentRelocationController extends Controller
 
     public function importExcel(Request $request): RedirectResponse
     {
-        abort_unless($this->canEditRelocation(), 403, 'Role Anda hanya memiliki akses baca untuk Equipment Relocation.');
+        abort_unless($this->canEditRelocation(), 403, 'Your role only has read access to Equipment Relocation.');
 
         $validated = $request->validate([
             'relocation_file' => ['required', 'file', 'mimes:xls,xlsx', 'max:10240'],
         ], [
-            'relocation_file.mimes' => 'File harus berformat Excel (.xls atau .xlsx).',
+            'relocation_file.mimes' => 'The file must be in Excel format (.xls or .xlsx).',
             'relocation_file.max' => 'Ukuran file Excel maksimal 10 MB.',
         ]);
 
+        $run = ImportRun::begin('Equipment Relocation', $validated['relocation_file']);
         try {
             $import = new EquipmentRelocationImport();
             Excel::import($import, $validated['relocation_file']);
@@ -115,24 +117,26 @@ class EquipmentRelocationController extends Controller
                 );
             });
 
-            return to_route('equipment-relocation.index')->with(
-                'success',
-                'Upload Excel berhasil. '.count($rows).' data Equipment Relocation diproses.'
-            );
+            $message = 'Excel upload successful. '.count($rows).' Equipment Relocation records processed.';
+            $run?->succeed(count($rows), null, $message);
+
+            return to_route('equipment-relocation.index')->with('success', $message);
         } catch (ValidationException $exception) {
+            $run?->fail($exception);
             return back()->withErrors($exception->errors())->withInput();
         } catch (\Throwable $exception) {
             report($exception);
+            $run?->fail($exception);
 
             return back()->withErrors([
-                'relocation_file' => 'File Excel gagal diproses. Pastikan format dan kolomnya sesuai file hasil ekspor Excel.',
+                'relocation_file' => 'The Excel file failed to process. Make sure the format and columns match the exported Excel file.',
             ])->withInput();
         }
     }
 
     public function saveRelocation(Request $request): JsonResponse
     {
-        abort_unless($this->canEditRelocation(), 403, 'Role Anda hanya memiliki akses baca untuk Equipment Relocation.');
+        abort_unless($this->canEditRelocation(), 403, 'Your role only has read access to Equipment Relocation.');
         $data = $request->validate([
             'donor_uniq_key' => ['required', 'string', 'max:191'],
             'donor_acceptor' => ['nullable', 'string', 'max:255'],
@@ -144,7 +148,7 @@ class EquipmentRelocationController extends Controller
 
         // Relokasi hanya boleh memakai equipment yang ada di inventaris MySQL.
         if (!EquipmentRelocationInventory::query()->where('uniq_key', $data['donor_uniq_key'])->exists()) {
-            throw ValidationException::withMessages(['donor_uniq_key' => 'Equipment tidak ditemukan dalam inventaris.']);
+            throw ValidationException::withMessages(['donor_uniq_key' => 'Equipment was not found in the inventory.']);
         }
 
         $userId = $request->user()?->id;
@@ -158,7 +162,7 @@ class EquipmentRelocationController extends Controller
 
     public function deleteRelocation(Request $request): JsonResponse
     {
-        abort_unless($this->canEditRelocation(), 403, 'Role Anda hanya memiliki akses baca untuk Equipment Relocation.');
+        abort_unless($this->canEditRelocation(), 403, 'Your role only has read access to Equipment Relocation.');
         $data = $request->validate([
             'donor_uniq_key' => ['required', 'string', 'max:191'],
         ]);

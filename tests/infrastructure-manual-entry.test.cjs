@@ -5,7 +5,7 @@ const vm = require('node:vm');
 const path = require('node:path');
 
 function setup({ reopen = false, errors = false } = {}) {
-    const submit = { disabled: false, textContent: 'Simpan Site' };
+    const submit = { disabled: false, textContent: 'Save Site' };
     const events = {}, windowEvents = {};
     let focus = '', shows = 0;
     const form = { querySelector: selector => selector === '[data-manual-submit]' ? submit : { focus() { focus = 'site'; } },
@@ -30,7 +30,7 @@ test('manual entry prevents double submit and restores the button after browser 
     assert.equal(prevented, true);
     ui.windowEvents.pageshow();
     assert.equal(ui.submit.disabled, false);
-    assert.equal(ui.submit.textContent, 'Simpan Site');
+    assert.equal(ui.submit.textContent, 'Save Site');
 });
 
 test('server validation reopens the popup and directs focus to the error summary', () => {

@@ -29,9 +29,9 @@ test('shared comparison preserves absent versus zero months, source metadata, an
     assert.equal(labels.formatter.call({ y: 116, point: options.series[1].data[0] }), '116<br/>(62,4%)');
     options.plotOptions.column.point.events.click.call({ index: 0, series: { options: options.series[1] } });
     assert.deepEqual(clicked, ['inbuilding', data.periods[0], 'sites']);
-    assert.match(renderer.caption(data), /186 site aktif pada master saat ini/);
+    assert.match(renderer.caption(data), /186 active sites in the current master/);
     const tooltip = options.tooltip.formatter.call({ point: { ...options.series[1].data[0], index: 0 }, series: options.series[1] });
-    assert.match(tooltip, /di luar master/);
+    assert.match(tooltip, /outside the active master/);
     assert.match(tooltip, /742\.037\.209/);
     assert.equal(labels.formatter.call({ y: 4021, point: { custom: { percentage: 99.95 } } }), '4.021<br/>(99,95%)');
 });
@@ -43,7 +43,7 @@ test('amount chart measures rupiah while the site chart measures site counts', (
     assert.equal(amount.series[1].data[0].y, 742037209);
     assert.equal(amount.plotOptions.column.dataLabels.enabled, false);
     assert.match(amount.yAxis.title.text, /Rp/);
-    assert.equal(amount.yAxis.labels.formatter.call({ value: 14e9 }), 'Rp 14 miliar');
+    assert.equal(amount.yAxis.labels.formatter.call({ value: 14e9 }), 'Rp 14 billion');
     assert.equal(amount.yAxis.gridLineWidth, 1);
     assert.equal(amount.xAxis.gridLineWidth, 1);
     assert.equal(amount.chart.backgroundColor, 'transparent');

@@ -21,7 +21,7 @@
     @if ($errors->has('relocation_file'))
         <div class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
             {{ $errors->first('relocation_file') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     @endif
 
@@ -38,7 +38,7 @@
         </div>
 
         <div class="header-actions">
-            @include('operations.actions', ['dataset' => 'inventory', 'entryLabel' => 'Tambah / Upload Inventaris'])
+            @include('operations.actions', ['dataset' => 'inventory', 'entryLabel' => 'Add / Upload Inventory'])
 
             <a
                 class="btn-secondary er-excel-download d-inline-flex align-items-center gap-1 text-nowrap"
@@ -78,7 +78,7 @@
 
     </div>
 
-    <div id="erLoadState" class="er-load-state" role="status">Memuat data inventaris dan diagram equipment…</div>
+    <div id="erLoadState" class="er-load-state" role="status">Loading inventory data and equipment charts…</div>
 
 
     <!-- =====================================================
@@ -116,7 +116,7 @@
             </div>
 
             <div class="kpi-content">
-                <span>BBP Siap Relokasi</span>
+                <span>BBP Ready for Relocation</span>
                 <h2 id="erKpiBbpSafe">0</h2>
             </div>
         </div>
@@ -152,7 +152,7 @@
             </div>
 
             <div class="kpi-content">
-                <span>RU Siap Relokasi</span>
+                <span>RU Ready for Relocation</span>
                 <h2 id="erKpiRuSafe">0</h2>
             </div>
         </div>
@@ -170,7 +170,7 @@
             </div>
 
             <div class="kpi-content">
-                <span>Relokasi Berjalan</span>
+                <span>Relocations In Progress</span>
                 <h2 id="erKpiOnGoing">0</h2>
             </div>
         </div>
@@ -210,7 +210,7 @@
                 <div>
                     <h3>Equipment per NOP</h3>
 
-                    <p>Distribusi seluruh equipment (RU vs BBP) per NOP, baik Safe maupun Not Safe to Reloc.</p>
+                    <p>Distribution of all equipment (RU vs BBP) per NOP, both Safe and Not Safe to Reloc.</p>
                 </div>
             </div>
 
@@ -247,9 +247,9 @@
 
             <div class="card-header">
                 <div>
-                    <h3>Status Relokasi</h3>
+                    <h3>Relocation Status</h3>
 
-                    <p>Perbandingan status assignment &amp; progress relokasi untuk seluruh equipment.</p>
+                    <p>Comparison of assignment status &amp; relocation progress for all equipment.</p>
                 </div>
             </div>
 
@@ -295,7 +295,7 @@
             <div>
                 <h3>Equipment by Type — RU</h3>
 
-                <p>Top 10 tipe equipment RU (seluruh status, Safe &amp; Not Safe).</p>
+                <p>Top 10 RU equipment types (all statuses, Safe &amp; Not Safe).</p>
             </div>
         </div>
 
@@ -334,7 +334,7 @@
             <div>
                 <h3>Equipment by Type — BBP</h3>
 
-                <p>Top 10 tipe equipment BBP (seluruh status, Safe &amp; Not Safe).</p>
+                <p>Top 10 BBP equipment types (all statuses, Safe &amp; Not Safe).</p>
             </div>
         </div>
 
@@ -375,7 +375,7 @@
                 <span class="section-eyebrow">EQUIPMENT RELOCATION</span>
 
                 <h3 id="erTableTitle">
-                    Semua Equipment (Safe &amp; Not Safe)
+                    All Equipment (Safe &amp; Not Safe)
                 </h3>
 
                 <p id="erTableDescription">
@@ -395,7 +395,7 @@
                     <input
                         type="text"
                         id="erSearch"
-                        placeholder="Cari Site ID, Tipe Equipment, atau Serial Number..."
+                        placeholder="Search Site ID, Equipment Type, or Serial Number..."
                     >
                 </div>
 
@@ -467,7 +467,7 @@
 
                 <thead>
                     <tr>
-                        <th>Aksi</th>
+                        <th>Actions</th>
                         <th>Site ID</th>
                         <th>NOP</th>
                         <th>Tipe RU/BBP</th>
@@ -553,7 +553,7 @@
                     type="button"
                     class="global-filter-close"
                     id="erCloseFilterBtn"
-                    aria-label="Tutup filter"
+                    aria-label="Close filter"
                 >
                     <svg class="er-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19"/></svg>
                 </button>
@@ -567,15 +567,15 @@
                 <div class="global-filter-group">
                     <label class="global-filter-label" for="erFilterNop">NOP</label>
                     <select id="erFilterNop" class="global-filter-select">
-                        <option value="All">Semua NOP</option>
+                        <option value="All">All NOP</option>
                     </select>
                 </div>
 
                 <!-- EQUIPMENT GROUP -->
                 <div class="global-filter-group">
-                    <label class="global-filter-label" for="erFilterGroup">Kategori Equipment</label>
+                    <label class="global-filter-label" for="erFilterGroup">Equipment Category</label>
                     <select id="erFilterGroup" class="global-filter-select">
-                        <option value="All">Semua Kategori</option>
+                        <option value="All">All Categories</option>
                         <option value="RU">RU (Radio Unit)</option>
                         <option value="BBP">BBP (Baseband)</option>
                     </select>
@@ -583,9 +583,9 @@
 
                 <!-- EQUIPMENT TYPE -->
                 <div class="global-filter-group">
-                    <label class="global-filter-label" for="erFilterType">Tipe Equipment</label>
+                    <label class="global-filter-label" for="erFilterType">Equipment Type</label>
                     <select id="erFilterType" class="global-filter-select">
-                        <option value="All">Semua Tipe</option>
+                        <option value="All">All Types</option>
                     </select>
                 </div>
 
@@ -595,7 +595,7 @@
                 <div class="global-filter-group">
                     <label class="global-filter-label" for="erFilterSafe">Safe to Reloc</label>
                     <select id="erFilterSafe" class="global-filter-select">
-                        <option value="All">Semua Eligibility</option>
+                        <option value="All">All Eligibility</option>
                         <option value="SAFE">SAFE</option>
                         <option value="NOT SAFE">NOT SAFE</option>
                     </select>
@@ -603,9 +603,9 @@
 
                 <!-- STATUS (RELOCATION PROGRESS) -->
                 <div class="global-filter-group">
-                    <label class="global-filter-label" for="erFilterStatus">Status Progress</label>
+                    <label class="global-filter-label" for="erFilterStatus">Progress Status</label>
                     <select id="erFilterStatus" class="global-filter-select">
-                        <option value="All">Semua Status</option>
+                        <option value="All">All Statuses</option>
                         <option value="Belum Diisi">Belum Diisi</option>
                         <option value="NOT YET">Not Yet</option>
                         <option value="ON GOING">On Going</option>
@@ -617,7 +617,7 @@
                 <div class="global-filter-group">
                     <label class="global-filter-label" for="erFilterPic">PIC</label>
                     <select id="erFilterPic" class="global-filter-select">
-                        <option value="All">Semua PIC</option>
+                        <option value="All">All PIC</option>
                         <option value="NOP BOGOR">NOP BOGOR</option>
                         <option value="NOP BEKASI">NOP BEKASI</option>
                         <option value="NOP KARAWANG">NOP KARAWANG</option>

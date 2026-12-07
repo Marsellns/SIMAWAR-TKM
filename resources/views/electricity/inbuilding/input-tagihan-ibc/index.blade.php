@@ -1,14 +1,14 @@
 @extends('layouts.app')
 
-@section('title', ($showForm ? 'Input Data Tagihan IBC' : 'Daftar Tagihan Listrik IBC Tersimpan').' — SIMAWAR')
+@section('title', ($showForm ? 'Input IBC Bill Data' : 'Saved IBC Electricity Bills').' — SIMAWAR')
 
 @section('content')
     {{-- Header --}}
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
         <div>
-            <h1 class="h4 {{ $showForm ? 'mb-1' : 'mb-0' }}">{{ $showForm ? 'Input Data Tagihan IBC' : 'Daftar Tagihan Listrik IBC Tersimpan' }}</h1>
+            <h1 class="h4 {{ $showForm ? 'mb-1' : 'mb-0' }}">{{ $showForm ? 'Input IBC Bill Data' : 'Saved IBC Electricity Bills' }}</h1>
             @if ($showForm)
-                <p class="text-body-secondary mb-0 small">Total Tagihan dan Total Payment dihitung otomatis dari isian form.</p>
+                <p class="text-body-secondary mb-0 small">Total Tagihan and Total Payment are calculated automatically from the form entries.</p>
             @endif
         </div>
         <div class="d-flex flex-wrap gap-2">
@@ -17,10 +17,10 @@
                 Master Listrik Inbuilding
             </a>
             @if ($showForm)
-                <a href="{{ route('electricity.inbuilding.input-tagihan-ibc.index') }}" class="btn btn-outline-secondary btn-sm">Daftar Tagihan Tersimpan</a>
+                <a href="{{ route('electricity.inbuilding.input-tagihan-ibc.index') }}" class="btn btn-outline-secondary btn-sm">Saved Bills</a>
             @else
                 @role('admin')
-                <a href="{{ route('electricity.inbuilding.input-tagihan-ibc.create') }}" class="btn btn-brand btn-sm">Input Data Tagihan IBC</a>
+                <a href="{{ route('electricity.inbuilding.input-tagihan-ibc.create') }}" class="btn btn-brand btn-sm">Input IBC Bill Data</a>
                 @endrole
             @endif
         </div>
@@ -33,8 +33,8 @@
     {{-- Form Input Card --}}
     <div class="card mb-4">
         <div class="card-header d-flex justify-content-between align-items-center">
-            <span class="fw-semibold">{{ $editRecord ? 'Edit Data Tagihan Listrik IBC' : 'Form Input Manual Tagihan Listrik IBC' }}</span>
-            <span class="small text-secondary">* Wajib diisi</span>
+            <span class="fw-semibold">{{ $editRecord ? 'Edit IBC Electricity Bill Data' : 'Manual Input Form for IBC Electricity Bills' }}</span>
+            <span class="small text-secondary">* Required</span>
         </div>
         <div class="card-body">
             <form id="formInputTagihanIbc">
@@ -42,12 +42,12 @@
 
                 {{-- 1. IDENTITAS TIPE, SITE & PERIODE --}}
                 <div class="detail-block mb-3">
-                    <div class="section-title mb-2">1. Identitas Tipe, Site & Periode Tagihan</div>
+                    <div class="section-title mb-2">1. Type, Site & Bill Period Identity</div>
                     <div class="row g-3">
                         <div class="col-md-4">
                             <label for="type" class="form-label small fw-semibold">TYPE (13 Pilihan) <span class="text-danger">*</span></label>
                             <select name="type" id="type" class="form-select form-select-sm" required>
-                                <option value="" selected disabled>-- Pilih Type --</option>
+                                <option value="" selected disabled>-- Select Type --</option>
                                 @foreach ($types as $t)
                                     <option value="{{ $t }}">{{ $t }}</option>
                                 @endforeach
@@ -55,7 +55,7 @@
                         </div>
                         <div class="col-md-4">
                             <label for="site_id" class="form-label small fw-semibold">Site ID <span class="text-danger">*</span></label>
-                            <input type="text" name="site_id" id="site_id" list="siteIdList" class="form-control form-control-sm" required placeholder="Contoh: BKS008">
+                            <input type="text" name="site_id" id="site_id" list="siteIdList" class="form-control form-control-sm" required placeholder="Example: BKS008">
                             <datalist id="siteIdList">
                                 @foreach ($sites as $sId => $sName)
                                     <option value="{{ $sId }}">{{ $sName }}</option>
@@ -65,7 +65,7 @@
                         <div class="col-md-4">
                             <label for="periode" class="form-label small fw-semibold">Periode Tagihan <span class="text-danger">*</span></label>
                             <select name="periode" id="periode" class="form-select form-select-sm" required>
-                                <option value="" selected disabled>-- Pilih Periode --</option>
+                                <option value="" selected disabled>-- Select Period --</option>
                                 @foreach ($periods as $p)
                                     <option value="{{ $p['code'] }}">{{ $p['label'] }} ({{ $p['code'] }})</option>
                                 @endforeach
@@ -76,11 +76,11 @@
 
                 {{-- 2. FAKTUR PAJAK, BAST & METERAN --}}
                 <div class="detail-block mb-3">
-                    <div class="section-title mb-2">2. Faktur Pajak, BAST & Meteran Listrik</div>
+                    <div class="section-title mb-2">2. Tax Invoice, BAST & Electricity Meter</div>
                     <div class="row g-3">
                         <div class="col-md-3">
                             <label for="no_faktur_pajak" class="form-label small fw-semibold">No. Faktur Pajak</label>
-                            <input type="text" name="no_faktur_pajak" id="no_faktur_pajak" class="form-control form-control-sm" placeholder="Contoh: 010.000-24.00000001">
+                            <input type="text" name="no_faktur_pajak" id="no_faktur_pajak" class="form-control form-control-sm" placeholder="Example: 010.000-24.00000001">
                         </div>
                         <div class="col-md-3">
                             <label for="tgl_faktur_pajak" class="form-label small fw-semibold">Tgl. Faktur Pajak</label>
@@ -88,7 +88,7 @@
                         </div>
                         <div class="col-md-3">
                             <label for="no_bast" class="form-label small fw-semibold">No. BAST</label>
-                            <input type="text" name="no_bast" id="no_bast" class="form-control form-control-sm" placeholder="Nomor BAST">
+                            <input type="text" name="no_bast" id="no_bast" class="form-control form-control-sm" placeholder="BAST Number">
                         </div>
                         <div class="col-md-3">
                             <label for="tgl_bast" class="form-label small fw-semibold">Tgl. BAST</label>
@@ -104,8 +104,8 @@
                         </div>
                         <div class="col-md-3">
                             <label for="no_invoice_bm" class="form-label small fw-semibold">No. Invoice BM</label>
-                            <input type="text" name="no_invoice_bm" id="no_invoice_bm" class="form-control form-control-sm" placeholder="Nomor Invoice BM">
-                            <small class="text-muted">Isi invoice untuk menambah/koreksi invoice tertentu. Kosong berarti total tagihan site pada periode ini.</small>
+                            <input type="text" name="no_invoice_bm" id="no_invoice_bm" class="form-control form-control-sm" placeholder="BM Invoice Number">
+                            <small class="text-muted">Fill in the invoice to add or correct a specific invoice. Empty means the total site bill for this period.</small>
                         </div>
                         <div class="col-md-3">
                             <label for="tgl_bayar_to_bm" class="form-label small fw-semibold">Tgl. Bayar to BM</label>
@@ -116,7 +116,7 @@
 
                 {{-- 3. KOMPONEN TAGIHAN & KALKULASI TOTAL TAGIHAN (F) --}}
                 <div class="detail-block mb-3">
-                    <div class="section-title mb-2">3. Komponen Biaya Tagihan (Kalkulasi Otomatis Total Tagihan F)</div>
+                    <div class="section-title mb-2">3. Bill Cost Components (Automatic Total Tagihan F Calculation)</div>
                     <div class="row g-3 align-items-end">
                         <div class="col-md-3">
                             <label for="dpp_ppn_b" class="form-label small fw-semibold">DPP PPN (B)</label>
@@ -161,7 +161,7 @@
 
                 {{-- 4. PAJAK & KALKULASI TOTAL PAYMENT (K) --}}
                 <div class="detail-block mb-4">
-                    <div class="section-title mb-2">4. Pajak, Pemotongan & Total Payment (K)</div>
+                    <div class="section-title mb-2">4. Tax, Deductions & Total Payment (K)</div>
                     <div class="row g-3 align-items-end">
                         <div class="col-md-3">
                             <label for="gross_up_g" class="form-label small fw-semibold">Gross Up (G)</label>
@@ -193,7 +193,7 @@
                         </div>
                         <div class="col-md-6">
                             <label for="no_invoice_rpj" class="form-label small fw-semibold">No. Invoice RPJ</label>
-                            <input type="text" name="no_invoice_rpj" id="no_invoice_rpj" class="form-control form-control-sm" placeholder="Nomor Invoice RPJ">
+                            <input type="text" name="no_invoice_rpj" id="no_invoice_rpj" class="form-control form-control-sm" placeholder="RPJ Invoice Number">
                         </div>
                         {{-- Calculated Total Payment (K) --}}
                         <div class="col-12 mt-2">
@@ -214,7 +214,7 @@
                     <button type="submit" class="btn btn-brand btn-sm d-flex align-items-center gap-1" id="btnSubmitForm">
                         <span class="spinner-border spinner-border-sm d-none" id="submitSpinner"></span>
                         <svg id="submitIcon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M15.854.146a.5.5 0 0 1 .11.54l-5.8 14.5a.5.5 0 0 1-.928.026L6.5 10.5 1.787 7.764a.5.5 0 0 1 .026-.928L16.313.036a.5.5 0 0 1 .541.11M6.71 9.79l2.84 4.025 4.606-11.516zm-1.04-1.04L1.87 6.45l11.516-4.606z"/></svg>
-                        {{ $editRecord ? 'Perbarui Tagihan IBC' : 'Simpan Tagihan IBC' }}
+                        {{ $editRecord ? 'Update IBC Bill' : 'Save IBC Bill' }}
                     </button>
                 </div>
             </form>
@@ -225,8 +225,8 @@
     {{-- Tabel Data Tagihan IBC Tersimpan --}}
     <div class="card">
         <div class="card-header d-flex justify-content-between align-items-center">
-            <span class="fw-semibold">Daftar Tagihan Listrik IBC Tersimpan</span>
-            <span class="small text-secondary">Data ter-update secara otomatis</span>
+            <span class="fw-semibold">Saved IBC Electricity Bills</span>
+            <span class="small text-secondary">Data updates automatically</span>
         </div>
         <div class="card-body">
             <table id="tagihan-ibc-table" class="display align-middle text-nowrap" style="width:100%">
@@ -242,7 +242,7 @@
                         <th>Total Payment (K)</th>
                         <th>Invoice BM</th>
                         <th>Tgl Bayar</th>
-                        <th class="text-center" style="min-width: 140px;">Aksi</th>
+                        <th class="text-center" style="min-width: 140px;">Actions</th>
                     </tr>
                 </thead>
             </table>
@@ -254,14 +254,14 @@
         <div class="modal-dialog modal-lg modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Rincian Tagihan Listrik IBC</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                    <h5 class="modal-title">IBC Electricity Bill Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body" id="modalDetailBody">
-                    <div class="text-center py-4 text-secondary">Memuat data rincian...</div>
+                    <div class="text-center py-4 text-secondary">Loading detail data...</div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
                 </div>
             </div>
         </div>
@@ -364,7 +364,7 @@ $(function () {
             success: function (res) {
                 $('#alert-container').html(`
                     <div class="alert alert-success alert-dismissible fade show" role="alert">
-                        <strong>Berhasil!</strong> ${res.message}
+                        <strong>Success!</strong> ${res.message}
                         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>
                 `);
@@ -388,7 +388,7 @@ $(function () {
 
                 $('#alert-container').html(`
                     <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                        <strong>Gagal Menyimpan:</strong><br>${msg}
+                        <strong>Failed to Save:</strong><br>${msg}
                         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>
                 `);
@@ -421,7 +421,7 @@ $(function () {
 
     $(document).on('click', '.btn-detail-tagihan, #tagihan-ibc-table tbody td.clickable-detail', function () {
         const id = $(this).data('id') || table.row($(this).closest('tr')).data().id;
-        $('#modalDetailBody').html('<div class="text-center py-4 text-secondary">Memuat data rincian...</div>');
+        $('#modalDetailBody').html('<div class="text-center py-4 text-secondary">Loading detail data...</div>');
         modalDetail.show();
 
         $.ajax({
@@ -431,19 +431,19 @@ $(function () {
                 const html = `
                 <div class="detail-block">
                     <table class="table table-bordered table-sm mb-3">
-                        <tr><td colspan="4" class="section-title">Identitas & Periode Tagihan</td></tr>
+                        <tr><td colspan="4" class="section-title">Identity & Bill Period</td></tr>
                         <tr>
                             <th>TYPE</th><td><span class="badge text-bg-secondary">${esc(d.type)}</span></td>
                             <th>Site ID</th><td><span class="badge text-bg-light border">${esc(d.site_id)}</span></td>
                         </tr>
                         <tr>
                             <th>Periode</th><td><strong>${esc(d.periode)}</strong></td>
-                            <th>Tgl Input</th><td>${esc(d.created_at)}</td>
+                            <th>Input Date</th><td>${esc(d.created_at)}</td>
                         </tr>
                     </table>
 
                     <table class="table table-bordered table-sm mb-3">
-                        <tr><td colspan="4" class="section-title">Dokumen Faktur, BAST & Meteran</td></tr>
+                        <tr><td colspan="4" class="section-title">Invoice, BAST & Meter Documents</td></tr>
                         <tr>
                             <th>No. Faktur Pajak</th><td>${esc(d.no_faktur_pajak)}</td>
                             <th>Tgl. Faktur Pajak</th><td>${esc(d.tgl_faktur_pajak)}</td>
@@ -463,7 +463,7 @@ $(function () {
                     </table>
 
                     <table class="table table-bordered table-sm mb-0">
-                        <tr><td colspan="4" class="section-title">Komponen Biaya & Hasil Kalkulasi</td></tr>
+                        <tr><td colspan="4" class="section-title">Cost Components & Calculation Results</td></tr>
                         <tr>
                             <th>DPP PPN (B)</th><td class="text-end">${esc(d.dpp_ppn_b)}</td>
                             <th>PPJ/PJU (C)</th><td class="text-end">${esc(d.ppj_pju_c)}</td>
@@ -491,7 +491,7 @@ $(function () {
                 $('#modalDetailBody').html(html);
             },
             error: function () {
-                $('#modalDetailBody').html('<div class="alert alert-danger mb-0">Gagal memuat rincian data.</div>');
+                $('#modalDetailBody').html('<div class="alert alert-danger mb-0">Failed to load detail data.</div>');
             }
         });
     });
@@ -501,7 +501,7 @@ $(function () {
         const id = $(this).data('id');
         const site = $(this).data('site');
 
-        if (!confirm(`Apakah Anda yakin ingin menghapus data tagihan IBC site ${site}?`)) {
+        if (!confirm(`Are you sure you want to delete the IBC bill data for site ${site}?`)) {
             return;
         }
 
@@ -519,7 +519,7 @@ $(function () {
                 table.ajax.reload(null, false);
             },
             error: function () {
-                alert('Gagal menghapus data.');
+                alert('Failed to delete data.');
             }
         });
     });

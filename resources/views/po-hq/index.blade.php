@@ -8,7 +8,7 @@
         <div class="d-flex flex-wrap gap-2">
             @include('operations.actions', ['dataset' => 'po-hq', 'entryLabel' => 'Upload Excel'])
         @role('admin')
-            <a href="{{ route('po-hq.create') }}" class="btn btn-brand btn-sm">+ Tambah PO</a>
+            <a href="{{ route('po-hq.create') }}" class="btn btn-brand btn-sm">+ Add PO</a>
         @endrole
         </div>
     </div>
@@ -20,7 +20,7 @@
                     <tr>
                         <th>No</th>
                         @role('admin')
-                            <th>Aksi</th>
+                            <th>Actions</th>
                         @endrole
                         <th>PO Number</th>
                         <th>Agreement Number</th>
@@ -40,18 +40,18 @@
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Detail PO <span id="detail-po-number"></span></h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                    <h5 class="modal-title">PO Details <span id="detail-po-number"></span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
                     <table class="table table-bordered align-middle mb-0">
                         <tbody id="detail-body">
-                            <tr><td colspan="2" class="text-center text-body-secondary">Memuat...</td></tr>
+                            <tr><td colspan="2" class="text-center text-body-secondary">Loading...</td></tr>
                         </tbody>
                     </table>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
                 </div>
             </div>
         </div>
@@ -112,13 +112,13 @@ $(function () {
         const row = table.row(this).data();
         if (!row || !row.id) return;
 
-        $('#detail-body').html('<tr><td colspan="2" class="text-center text-body-secondary">Memuat...</td></tr>');
+        $('#detail-body').html('<tr><td colspan="2" class="text-center text-body-secondary">Loading...</td></tr>');
         $('#detail-po-number').text('');
         detailModal.show(this);
 
         fetch(`${detailBaseUrl}/${row.id}`, { headers: { 'Accept': 'application/json' } })
             .then((res) => {
-                if (!res.ok) throw new Error('Gagal memuat detail PO.');
+                if (!res.ok) throw new Error('Failed to load PO details.');
                 return res.json();
             })
             .then(({ data }) => {
@@ -131,8 +131,8 @@ $(function () {
                     <tr><th>Capex/Opex</th><td>${esc(data.expense_type)}</td></tr>
                     <tr><th>Status</th><td>${esc(data.status)}</td></tr>
                     <tr><th>Location</th><td>${esc(data.location)}</td></tr>
-                    <tr><th>Dibuat</th><td>${esc(data.created_at)}</td></tr>
-                    <tr><th>Diperbarui</th><td>${esc(data.updated_at)}</td></tr>
+                    <tr><th>Created</th><td>${esc(data.created_at)}</td></tr>
+                    <tr><th>Updated</th><td>${esc(data.updated_at)}</td></tr>
                 `);
             })
             .catch((err) => {

@@ -366,12 +366,12 @@ class CombatSiteController extends Controller
         $combat->update($data);
 
         if ($request->expectsJson()) {
-            return response()->json(['message' => "Combat site {$combat->site_code} berhasil diperbarui."]);
+            return response()->json(['message' => "Combat site {$combat->site_code} updated successfully."]);
         }
 
         return redirect()
             ->route('infrastruktur.combat.index')
-            ->with('success', "Combat site {$combat->site_code} berhasil diperbarui.");
+            ->with('success', "Combat site {$combat->site_code} updated successfully.");
     }
 
     /**
@@ -384,7 +384,7 @@ class CombatSiteController extends Controller
 
         return redirect()
             ->route('infrastruktur.combat.index')
-            ->with('success', "Combat site {$siteCode} berhasil dihapus.");
+            ->with('success', "Combat site {$siteCode} deleted successfully.");
     }
 
     /**

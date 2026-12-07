@@ -27,7 +27,7 @@ class ModuleDashboardTest extends TestCase
 
         $response = $this->actingAs($this->userWithRole('viewer'))->get(route('po-monitoring.dashboard'))
             ->assertOk()->assertSee('simaster.modules.po-monitoring.pages.po-dashboard-page', false)
-            ->assertViewHas('stats', ['PO HQ' => 3, 'PO Varcost' => 3, 'Dokumen Presales' => 2]);
+            ->assertViewHas('stats', ['PO HQ' => 3, 'PO Varcost' => 3, 'Presales Documents' => 2]);
         $charts = $response->viewData('charts');
         $this->assertSame(['column', 'pie', 'bar', 'pie'], array_column($charts, 'type'));
         $this->assertSame([3, 3, 2], array_column($charts[0]['data'], 'y'));
@@ -89,7 +89,7 @@ class ModuleDashboardTest extends TestCase
             ['name' => 'MLA', 'y' => 3], ['name' => 'Non MLA', 'y' => 1], ['name' => 'Belum diisi', 'y' => 2],
         ], $charts['mla']);
         $this->assertSame([['name' => 'TBG', 'y' => 6]], $response->viewData('classifications')['owners']);
-        $response->assertSee('Cari site owner')->assertSee('Cari coverage')
+        $response->assertSee('Search site owner')->assertSee('Search coverage')
             ->assertSee('NOP per Site Class')->assertSee('Status MLA &amp; Non MLA', false)
             ->assertSee('feasibility-category-card', false);
     }

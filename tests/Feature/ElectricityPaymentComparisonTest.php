@@ -63,7 +63,7 @@ class ElectricityPaymentComparisonTest extends TestCase
         $this->assertCount(1, $result['series']);
         $this->assertSame(0, $result['series'][0]['points'][0]['paid_sites']);
         $this->assertSame(0.0, $result['series'][0]['points'][0]['percentage']);
-        $this->assertStringContainsString('belum menyimpan NOP', implode(' ', $result['notes']));
+        $this->assertStringContainsString('does not store NOP yet', implode(' ', $result['notes']));
         $ibc = $service->summary(2026, 2, null, 'inbuilding');
         $this->assertSame('inbuilding', $ibc['series'][0]['key']);
         $this->assertTrue($ibc['series'][0]['points'][0]['available']);

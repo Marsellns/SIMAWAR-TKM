@@ -28,7 +28,7 @@ class ElectricityDashboardTest extends TestCase
             ->assertSee('electricity-panel-overview')
             ->assertSee('electricity-panel-sites')
             ->assertSee('electricity-panel-anomalies')
-            ->assertSee('Tren Biaya Listrik Bulanan')
+            ->assertSee('Monthly Electricity Cost Trend')
             ->assertSee('electricity\/dashboard-data', false);
     }
 

@@ -4,6 +4,8 @@ namespace App\Filament\Modules\Accounts;
 
 use App\Filament\Modules\ReportModulePlugin;
 use App\Filament\Pages\AccountApprovals;
+use App\Filament\Pages\ActivityLog;
+use App\Filament\Pages\ImportHistory;
 use App\Filament\Pages\UserManagement;
 
 class AccountsPlugin extends ReportModulePlugin
@@ -18,6 +20,8 @@ class AccountsPlugin extends ReportModulePlugin
         return [
             AccountApprovals::class,
             UserManagement::class,
+            ActivityLog::class,
+            ImportHistory::class,
             Pages\NotificationsPage::class,
             Pages\SiteLossNotificationsPage::class,
         ];

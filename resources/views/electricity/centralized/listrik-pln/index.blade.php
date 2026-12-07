@@ -9,7 +9,7 @@
             @include('operations.actions', ['dataset' => 'listrik-pln'])
         <a href="{{ route('electricity.centralized.upload-flagging') }}" class="btn btn-outline-brand btn-sm">
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16" class="me-1"><path d="M.5 9.9a.5.5 0 0 1 .5.1v2.5A1.5 1.5 0 0 0 2.5 14h11a1.5 1.5 0 0 0 1.5-1.5V10a.5.5 0 0 1 1 0v2.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 0 12.5V10a.5.5 0 0 1 .5-.1"/><path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708z"/></svg>
-            Upload Data Flagging
+            Upload Flagging Data
         </a>
         </div>
     </div>
@@ -26,19 +26,19 @@
                 </select>
             </div>
             <div class="d-flex align-items-center gap-2">
-                <label for="filter-year" class="form-label mb-0 small fw-semibold text-nowrap">Pilih Tahun:</label>
+                <label for="filter-year" class="form-label mb-0 small fw-semibold text-nowrap">Select Year:</label>
                 <select id="filter-year" class="form-select form-select-sm" style="min-width: 105px;">
-                    <option value="">Semua Tahun</option>
+                    <option value="">All Years</option>
                     @foreach ($years as $year)
                         <option value="{{ $year }}" @selected(isset($selectedTahun) && $selectedTahun == $year)>{{ $year }}</option>
                     @endforeach
                 </select>
             </div>
             <div class="d-flex align-items-center gap-2">
-                <label for="filter-month" class="form-label mb-0 small fw-semibold text-nowrap">Pilih Bulan:</label>
+                <label for="filter-month" class="form-label mb-0 small fw-semibold text-nowrap">Select Month:</label>
                 <select id="filter-month" class="form-select form-select-sm" style="min-width: 135px;">
-                    <option value="">Semua Bulan</option>
-                    @foreach ([1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April', 5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus', 9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'] as $month => $monthName)
+                    <option value="">All Months</option>
+                    @foreach ([1 => 'January', 2 => 'February', 3 => 'March', 4 => 'April', 5 => 'May', 6 => 'June', 7 => 'July', 8 => 'August', 9 => 'September', 10 => 'October', 11 => 'November', 12 => 'December'] as $month => $monthName)
                         <option value="{{ $month }}" @selected(isset($selectedBulan) && $selectedBulan == $month)>{{ $monthName }}</option>
                     @endforeach
                 </select>
@@ -46,7 +46,7 @@
             <div class="d-flex align-items-center gap-2">
                 <label for="filter-nop" class="form-label mb-0 small fw-semibold text-nowrap">NOP:</label>
                 <select id="filter-nop" class="form-select form-select-sm" style="min-width: 170px;">
-                    <option value="">Semua NOP</option>
+                    <option value="">All NOP</option>
                     @foreach ($nops as $nop)
                         <option value="{{ $nop }}" @selected(isset($selectedNop) && $selectedNop === $nop)>NOP {{ $nop }}</option>
                     @endforeach
@@ -66,7 +66,7 @@
                     <tr>
                         <th>No</th>
                         @role('admin')
-                            <th>Aksi</th>
+                            <th>Actions</th>
                         @endrole
                         <th>ID Pelanggan</th>
                         <th>Site ID</th>
@@ -90,20 +90,20 @@
         </div>
     </div>
 
-    {{-- Modal Detail Listrik PLN (Pop-up saat baris tabel diklik) --}}
+    {{-- Listrik PLN Detail Modal (pop-up when a table row is clicked) --}}
     <div class="modal fade" id="detailModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-xl modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title">Detail Listrik PLN — <span id="detail-title" class="fw-bold"></span></h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body" id="detail-body">
-                    <div class="text-center text-body-secondary py-4">Memuat data...</div>
+                    <div class="text-center text-body-secondary py-4">Loading data...</div>
                 </div>
                 <div class="modal-footer">
                     <div id="detail-actions" class="me-auto d-flex gap-2"></div>
-                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
                 </div>
             </div>
         </div>
@@ -209,7 +209,7 @@ $(function () {
         return `
         <div class="detail-block">
             <table class="table table-bordered table-sm mb-3">
-                <tr><td colspan="4" class="section-title">Informasi Site & Pelanggan PLN</td></tr>
+                <tr><td colspan="4" class="section-title">Site & PLN Customer Information</td></tr>
                 <tr>
                     <th>ID Pelanggan</th><td><span class="fw-bold">${esc(d.id_pelanggan)}</span></td>
                     <th>Status Aktif Site</th><td>${statusBadge}</td>
@@ -222,12 +222,12 @@ $(function () {
                     <th>Nama Pelanggan</th><td colspan="3">${esc(d.nama_pelanggan)}</td>
                 </tr>
                 <tr>
-                    <th>Alamat Lengkap</th><td colspan="3">${esc(alamatFull)}</td>
+                    <th>Full Address</th><td colspan="3">${esc(alamatFull)}</td>
                 </tr>
             </table>
 
             <table class="table table-bordered table-sm mb-3">
-                <tr><td colspan="4" class="section-title">Spesifikasi Daya & Layanan PLN</td></tr>
+                <tr><td colspan="4" class="section-title">PLN Power & Service Specifications</td></tr>
                 <tr>
                     <th>Daya (VA)</th><td><span class="fw-semibold">${esc(d.daya_va)} VA</span></td>
                     <th>Phasa</th><td>${esc(d.phasa)}</td>
@@ -284,18 +284,18 @@ $(function () {
             let actionsHtml = `
                 <a href="${spUrl}" class="btn btn-outline-primary btn-sm d-inline-flex align-items-center">
                     <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16" class="me-1"><path d="M14 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h12zM2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2H2z"/><path d="M3 4h10v2H3V4zm0 4h10v2H3V8zm0 4h7v2H3v-2z"/></svg>
-                    Status Pembayaran
+                    Payment Status
                 </a>
                 <a href="${grUrl}" class="btn btn-outline-danger btn-sm d-inline-flex align-items-center">
                     <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16" class="me-1"><path d="M0 0h1v15h15v1H0V0Zm10 3.5a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-1 0V4.707l-4.146 4.147a.5.5 0 0 1-.708 0L7 6.707l-3.646 3.647a.5.5 0 0 1-.708-.708l4-4a.5.5 0 0 1 .708 0L9.5 7.793 13.293 4H10.5a.5.5 0 0 1-.5-.5Z"/></svg>
-                    Grafik Tagihan
+                    Bill Chart
                 </a>
             `;
 
             if (isAdmin) {
                 actionsHtml += `
                     <a href="${editUrl}" class="btn btn-warning btn-sm">Edit Data</a>
-                    <a href="${boramUrl}" class="btn btn-outline-brand btn-sm">+ Tambah Boram</a>
+                    <a href="${boramUrl}" class="btn btn-outline-brand btn-sm">+ Add Boram</a>
                 `;
             }
 

@@ -34,12 +34,12 @@ class ElectricityPaymentDetailTest extends TestCase
         $point = app(ElectricityPaymentComparisonService::class)->summary(2026, 1, null, 'inbuilding')['series'][0]['points'][0];
         $sites = $this->detail('inbuilding')->assertOk()->assertJsonCount(1, 'sites')
             ->assertJsonPath('total', $point['paid_sites'])->assertJsonPath('records_count', 2)
-            ->assertJsonPath('sites.0.site_id', 'I-1')->assertJsonPath('sites.0.membership', 'Master aktif');
+            ->assertJsonPath('sites.0.site_id', 'I-1')->assertJsonPath('sites.0.membership', 'Active master');
         $this->assertEquals(500, $sites->json('amount'));
         $amount = $this->detail('inbuilding', 'amount')->assertOk()->assertJsonCount(3, 'sites');
         $this->assertEquals($point['amount'], $amount->json('amount'));
         $this->assertEquals($point['amount'], collect($amount->json('sites'))->sum('amount'));
-        $this->assertSame('Di luar master aktif', collect($amount->json('sites'))->firstWhere('site_id', 'I-OFF')['membership']);
+        $this->assertSame('Outside active master', collect($amount->json('sites'))->firstWhere('site_id', 'I-OFF')['membership']);
         $this->detail('inbuilding', 'billing')->assertOk()->assertJsonPath('records_count', 5);
         $this->detail('inbuilding', 'sites', ['nop' => 'BEKASI'])->assertUnprocessable();
         $this->detail('inbuilding', 'amount', ['bulan' => 2])->assertOk()->assertJsonPath('total', 0)->assertJsonCount(0, 'sites');

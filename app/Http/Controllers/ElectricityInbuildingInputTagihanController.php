@@ -32,9 +32,9 @@ class ElectricityInbuildingInputTagihanController extends Controller
 
         // Include stored periods and the next operational year.
         $namaBulan = [
-            1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
-            5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
-            9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
+            1 => 'January', 2 => 'February', 3 => 'March', 4 => 'April',
+            5 => 'May', 6 => 'June', 7 => 'July', 8 => 'August',
+            9 => 'September', 10 => 'October', 11 => 'November', 12 => 'December',
         ];
 
         $periods = [];
@@ -74,8 +74,8 @@ class ElectricityInbuildingInputTagihanController extends Controller
                     <a href="' . route('electricity.inbuilding.input-tagihan-ibc.edit', $row) . '" class="btn btn-outline-primary btn-sm" title="Edit Data">
                         Edit
                     </a>
-                    <button type="button" class="btn btn-outline-danger btn-sm btn-delete-tagihan" data-id="' . $row->id . '" data-site="' . e($row->site_id) . '" title="Hapus Data">
-                        Hapus
+                    <button type="button" class="btn btn-outline-danger btn-sm btn-delete-tagihan" data-id="' . $row->id . '" data-site="' . e($row->site_id) . '" title="Delete Data">
+                        Delete
                     </button>
                 </div>';
             })
@@ -93,7 +93,7 @@ class ElectricityInbuildingInputTagihanController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => "Data Tagihan IBC untuk Site {$record->site_id} (Periode: {$record->periode}) berhasil disimpan.",
+            'message' => "IBC bill data for Site {$record->site_id} (Period: {$record->periode}) saved successfully.",
             'data'    => $record,
         ]);
     }
@@ -107,7 +107,7 @@ class ElectricityInbuildingInputTagihanController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => "Data Tagihan IBC untuk Site {$inputUploadTagihanIbc->site_id} berhasil diperbarui.",
+            'message' => "IBC bill data for Site {$inputUploadTagihanIbc->site_id} updated successfully.",
         ]);
     }
 
@@ -118,7 +118,7 @@ class ElectricityInbuildingInputTagihanController extends Controller
             ->whereRaw("COALESCE(TRIM(no_invoice_bm),'') = ?", [trim($data['no_invoice_bm'] ?? '')])
             ->when($except !== null, fn ($query) => $query->where('id', '!=', $except))->exists();
         if ($exists) {
-            throw \Illuminate\Validation\ValidationException::withMessages(['no_invoice_bm' => 'Tagihan dengan site, periode, tipe, dan invoice yang sama sudah ada. Gunakan Edit untuk mengoreksi.']);
+            throw \Illuminate\Validation\ValidationException::withMessages(['no_invoice_bm' => 'A bill with the same site, period, type, and invoice already exists. Use Edit to correct it.']);
         }
     }
 
@@ -193,7 +193,7 @@ class ElectricityInbuildingInputTagihanController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => "Data Tagihan IBC untuk site {$siteId} berhasil dihapus.",
+            'message' => "IBC bill data for site {$siteId} deleted successfully.",
         ]);
     }
 }

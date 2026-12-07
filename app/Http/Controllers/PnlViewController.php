@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Exports\Concerns\HasReadableWorksheetLayout;
 use App\Exports\PnlExport;
 use App\Imports\SimawarPnLImport;
+use App\Models\ImportRun;
 use App\Models\Site;
 use App\Models\SiteMonthlyMetric;
 use App\Models\SiteOwner;
@@ -85,33 +86,35 @@ class PnlViewController extends Controller
         $validated = $request->validate([
             'pnl_file' => ['required', 'file', 'mimes:xlsx,xls', 'max:51200'],
         ], [
-            'pnl_file.required' => 'Silakan pilih file Excel PnL terlebih dahulu.',
-            'pnl_file.mimes' => 'File harus berformat .xlsx atau .xls.',
+            'pnl_file.required' => 'Please select a PnL Excel file first.',
+            'pnl_file.mimes' => 'The file must be in .xlsx or .xls format.',
             'pnl_file.max' => 'Ukuran file maksimal 50 MB.',
         ]);
 
         $import = new SimawarPnLImport();
+        $run = ImportRun::begin('Profit & Loss', $validated['pnl_file']);
         try {
             DB::transaction(function () use ($import, $validated): void {
                 Excel::import($import, $validated['pnl_file']);
-                if ($import->getStats()['processed_rows'] === 0) throw new \RuntimeException('File tidak berisi data site yang valid.');
+                if ($import->getStats()['processed_rows'] === 0) throw new \RuntimeException('The file does not contain valid site data.');
             });
         } catch (\Throwable $e) {
             report($e);
-            return back()->withErrors(['pnl_file' => 'File PnL gagal diproses. Periksa header dan isi template.']);
+            $run?->fail($e);
+            return back()->withErrors(['pnl_file' => 'The PnL file failed to process. Check the headers and the template contents.']);
         }
 
         app(SiteStatusSummaryService::class)->invalidateCache();
 
         $stats = $import->getStats();
+        $message = sprintf(
+            'Upload successful. %s site rows processed and %s monthly metrics updated.',
+            number_format($stats['processed_rows']),
+            number_format($stats['metrics_upserted'])
+        );
+        $run?->succeed($stats['processed_rows'], $stats['skipped_rows'], $message);
 
-        return redirect()
-            ->route('pnl.index')
-            ->with('success', sprintf(
-                'Upload berhasil. %s baris site diproses dan %s metrik bulanan diperbarui.',
-                number_format($stats['processed_rows']),
-                number_format($stats['metrics_upserted'])
-            ));
+        return redirect()->route('pnl.index')->with('success', $message);
     }
 
     public function downloadTemplate(): BinaryFileResponse
@@ -433,7 +436,7 @@ class PnlViewController extends Controller
         abort_unless(
             $bulanInput === 'all' || (ctype_digit($bulanInput) && (int) $bulanInput >= 1 && (int) $bulanInput <= 12),
             422,
-            'Bulan tidak valid.'
+            'Invalid month.'
         );
         $bulan = $bulanInput === 'all' ? null : (int) $bulanInput;
         $nop = trim((string) ($validated['nop'] ?? ''));
@@ -532,7 +535,7 @@ class PnlViewController extends Controller
     {
         $site = is_numeric($id) ? Site::find($id) : Site::where('site_id', $id)->first();
         if (!$site) {
-            return response()->json(['message' => 'Site tidak ditemukan.'], 404);
+            return response()->json(['message' => 'Site not found.'], 404);
         }
 
         $metrics = SiteMonthlyMetric::query()
@@ -543,8 +546,8 @@ class PnlViewController extends Controller
 
         $bulanNamaShort = [
             1 => 'Jan', 2 => 'Feb', 3 => 'Mar', 4 => 'Apr',
-            5 => 'Mei', 6 => 'Jun', 7 => 'Jul', 8 => 'Agu',
-            9 => 'Sep', 10 => 'Okt', 11 => 'Nov', 12 => 'Des'
+            5 => 'May', 6 => 'Jun', 7 => 'Jul', 8 => 'Aug',
+            9 => 'Sep', 10 => 'Oct', 11 => 'Nov', 12 => 'Dec'
         ];
 
         $history = [];
@@ -644,9 +647,9 @@ class PnlViewController extends Controller
     private function getAvailablePeriods(): array
     {
         $bulanNama = [
-            1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
-            5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
-            9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'
+            1 => 'January', 2 => 'February', 3 => 'March', 4 => 'April',
+            5 => 'May', 6 => 'June', 7 => 'July', 8 => 'August',
+            9 => 'September', 10 => 'October', 11 => 'November', 12 => 'December'
         ];
 
         return SiteMonthlyMetric::query()

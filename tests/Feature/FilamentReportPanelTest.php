@@ -139,7 +139,7 @@ class FilamentReportPanelTest extends TestCase
             ->assertDontSee('Notifikasi rahasia akun lain')->assertDontSee('old-installation.ngrok-free.app')
             ->assertSee(route('notifications.read', $own))
             ->assertSee('simaster-notification-card-link')
-            ->assertDontSee('Lihat data')
+            ->assertDontSee('View data')
             ->assertDontSee('Download Excel')
             ->call('markNotificationAsRead', $foreign->id)
             ->call('markAllNotificationsAsRead');

@@ -26,7 +26,7 @@ class UserApprovalController extends Controller
 
     public function approve(User $user): RedirectResponse
     {
-        abort_unless($user->account_status === 'pending', 422, 'Akun tidak sedang menunggu persetujuan.');
+        abort_unless($user->account_status === 'pending', 422, 'The account is not awaiting approval.');
 
         DB::transaction(function () use ($user): void {
             $user->update([
@@ -38,15 +38,15 @@ class UserApprovalController extends Controller
             $this->notifications->forApprovedUser($user);
         });
 
-        return back()->with('status', 'Akun ' . $user->email . ' berhasil disetujui.');
+        return back()->with('status', 'Account ' . $user->email . ' approved successfully.');
     }
 
     public function reject(User $user): RedirectResponse
     {
-        abort_unless($user->account_status === 'pending', 422, 'Akun tidak sedang menunggu persetujuan.');
+        abort_unless($user->account_status === 'pending', 422, 'The account is not awaiting approval.');
 
         $user->update(['account_status' => 'rejected']);
 
-        return back()->with('status', 'Permintaan akun ' . $user->email . ' ditolak.');
+        return back()->with('status', 'Account request for ' . $user->email . ' rejected.');
     }
 }

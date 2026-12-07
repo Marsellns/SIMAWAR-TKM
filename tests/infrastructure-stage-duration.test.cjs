@@ -11,26 +11,26 @@ const { forStage } = context.infrastructureStageDuration;
 
 test('source date formatting converts only date columns', () => {
     const { formatSourceDate } = context.infrastructureStageDuration;
-    assert.equal(formatSourceDate('start_sewa', 45420), '08 Mei 2024');
+    assert.equal(formatSourceDate('start_sewa', 45420), '08 May 2024');
     assert.equal(formatSourceDate('tgl_pks_ke_legal', '45834'), '26 Jun 2025');
-    assert.equal(formatSourceDate('invoice_date', '2026-10-23'), '23 Okt 2026');
+    assert.equal(formatSourceDate('invoice_date', '2026-10-23'), '23 Oct 2026');
     assert.equal(formatSourceDate('date_on_air', 'NY'), 'NY');
     assert.equal(formatSourceDate('pr_date_year', 2026), 2026);
     assert.equal(formatSourceDate('masa_sewa', 5), 5);
 });
 
 test('completed calendar months follow the next recorded stage or today', () => {
-    const stages = [['BAK', '2026-05-22'], ['PKS/BAK ke Owner', '2026-07-10'], ['PKS ke Legal', null]];
+    const stages = [['BAK', '2026-05-22'], ['PKS/BAK to Owner', '2026-07-10'], ['PKS to Legal', null]];
     const bak = forStage(stages, 0, { asOf: '2026-10-23' });
-    assert.equal(bak.label, '1 bulan');
+    assert.equal(bak.label, '1 month');
     assert.equal(bak.ongoing, false);
     const owner = forStage(stages, 1, { asOf: '2026-10-23' });
-    assert.equal(owner.label, '3 bulan');
+    assert.equal(owner.label, '3 months');
     assert.equal(owner.ongoing, true);
 });
 
 test('short stages use days and completed or invalid stages have no running duration', () => {
-    assert.equal(forStage([['BAK', '2026-05-22'], ['PKS', '2026-05-29']], 0).label, '7 hari');
+    assert.equal(forStage([['BAK', '2026-05-22'], ['PKS', '2026-05-29']], 0).label, '7 days');
     assert.equal(forStage([['Paid', '2026-07-10']], 0, { terminal: true }), null);
     assert.equal(forStage([['BAK', '2026-07-10']], 0, { asOf: '2026-05-22' }), null);
     assert.equal(forStage([['BAK', null]], 0, { asOf: '2026-10-23' }), null);
@@ -39,7 +39,7 @@ test('short stages use days and completed or invalid stages have no running dura
 test('Excel serials and manual date strings calculate the same duration', () => {
     const startSerial = (Date.UTC(2026, 4, 22) - Date.UTC(1899, 11, 30)) / 86400000;
     const stages = [['BAK', startSerial], ['PKS', '10/07/2026']];
-    assert.equal(forStage(stages, 0).label, '1 bulan');
+    assert.equal(forStage(stages, 0).label, '1 month');
 });
 
 test('Combat timeline reads manual BAK and PKS/BAK owner dates', () => {
@@ -55,15 +55,15 @@ test('Combat timeline reads manual BAK and PKS/BAK owner dates', () => {
     const html = combat.renderTimeline({
         source_details: { tanggal_bak: '2026-05-22', tgl_pks_bak_ke_owner: '2026-07-10' },
     });
-    assert.match(html, /<strong>BAK<\/strong><span>22 Mei 2026<\/span><span class="combat-detail-duration">1 bulan<\/span>/);
-    assert.match(html, /<strong>PKS\/BAK ke Owner<\/strong><span>10 Jul 2026<\/span>/);
+    assert.match(html, /<strong>BAK<\/strong><span>22 May 2026<\/span><span class="combat-detail-duration">1 month<\/span>/);
+    assert.match(html, /<strong>PKS\/BAK to Owner<\/strong><span>10 Jul 2026<\/span>/);
     assert.doesNotMatch(html, /duration-end|title="Sampai /);
 
     const serial = date => (Date.parse(date) - Date.UTC(1899, 11, 30)) / 86400000;
     const excelHtml = combat.renderTimeline({
         source_details: { tanggal_bak: serial('2026-05-22'), tgl_pks_bak_ke_owner: serial('2026-07-10') },
     });
-    assert.match(excelHtml, /<strong>BAK<\/strong><span>22 Mei 2026<\/span><span class="combat-detail-duration">1 bulan<\/span>/);
+    assert.match(excelHtml, /<strong>BAK<\/strong><span>22 May 2026<\/span><span class="combat-detail-duration">1 month<\/span>/);
     assert.doesNotMatch(excelHtml, /duration-end|title="Sampai /);
 });
 
@@ -85,10 +85,10 @@ test('Combat extra source fields omit duplicate aging and format legacy period d
         tgl_pks_ke_legal: '45834', date_on_air: 'NY', masa_sewa: '1 tahun',
         catatan_sumber: 'Tetap terlihat',
     } });
-    assert.match(html, /<dt>new period awal<\/dt><dd>01 Agu 2026<\/dd>/);
+    assert.match(html, /<dt>new period awal<\/dt><dd>01 Aug 2026<\/dd>/);
     assert.match(html, /<dt>new period akhir<\/dt><dd>31 Jul 2031<\/dd>/);
-    assert.match(html, /<dt>start sewa<\/dt><dd>08 Mei 2024<\/dd>/);
-    assert.match(html, /<dt>end sewa<\/dt><dd>07 Mei 2025<\/dd>/);
+    assert.match(html, /<dt>start sewa<\/dt><dd>08 May 2024<\/dd>/);
+    assert.match(html, /<dt>end sewa<\/dt><dd>07 May 2025<\/dd>/);
     assert.match(html, /<dt>tanggal bak<\/dt><dd>13 Jun 2025<\/dd>/);
     assert.match(html, /<dt>tgl pks ke legal<\/dt><dd>26 Jun 2025<\/dd>/);
     assert.match(html, /<dt>date on air<\/dt><dd>NY<\/dd>/);

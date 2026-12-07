@@ -315,12 +315,12 @@ class SewaLahanRenewalController extends Controller
         $sewaLahan->update($data);
 
         if ($request->expectsJson()) {
-            return response()->json(['message' => "Sewa Lahan site {$sewaLahan->site_code} berhasil diperbarui."]);
+            return response()->json(['message' => "Sewa Lahan site {$sewaLahan->site_code} updated successfully."]);
         }
 
         return redirect()
             ->route('infrastruktur.sewa-lahan.index')
-            ->with('success', "Sewa Lahan site {$sewaLahan->site_code} berhasil diperbarui.");
+            ->with('success', "Sewa Lahan site {$sewaLahan->site_code} updated successfully.");
     }
 
     /**
@@ -333,7 +333,7 @@ class SewaLahanRenewalController extends Controller
 
         return redirect()
             ->route('infrastruktur.sewa-lahan.index')
-            ->with('success', "Sewa Lahan site {$siteCode} berhasil dihapus.");
+            ->with('success', "Sewa Lahan site {$siteCode} deleted successfully.");
     }
 
     /**

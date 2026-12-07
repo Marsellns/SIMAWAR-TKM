@@ -15,7 +15,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     if (!chartAvailable) {
         console.warn(
-            "EQUIPMENT RELOCATION: Chart.js tidak ditemukan. KPI/table/filter tetap dijalankan tanpa chart."
+            "EQUIPMENT RELOCATION: Chart.js was not found. KPI/table/filter keep running without charts."
         );
     }
 
@@ -24,14 +24,14 @@ document.addEventListener("DOMContentLoaded", async function () {
         if (loadState) loadState.textContent = "";
     } catch (error) {
         if (loadState) {
-            loadState.textContent = "Gagal memuat inventaris Equipment Relocation: " + error.message;
+            loadState.textContent = "Failed to load the Equipment Relocation inventory: " + error.message;
             loadState.classList.add("error");
         }
         return;
     }
 
     if (!chartAvailable && loadState) {
-        loadState.textContent += " Diagram belum tersedia karena pustaka grafik gagal dimuat.";
+        loadState.textContent += " Charts are not available because the chart library failed to load.";
     }
 
     /* =========================================================
@@ -1589,7 +1589,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         if (!canvas) {
 
             console.warn(
-                `Equipment Relocation: canvas #${canvasId} tidak ditemukan.`
+                `Equipment Relocation: canvas #${canvasId} was not found.`
             );
 
             return null;
@@ -2000,7 +2000,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                     type="button"
                     class="er-action-btn er-edit-btn"
                     data-uniq="${escapeHtml(item.uniq_key)}"
-                    title="Isi / Edit Data"
+                    title="Fill In / Edit Data"
                 >
                     <svg class="er-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16-1 5 5-1L19 9l-4-4L4 16Z"/><path d="m13 7 4 4"/></svg>
                 </button>
@@ -2012,7 +2012,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                                 type="button"
                                 class="er-action-btn er-delete-btn"
                                 data-uniq="${escapeHtml(item.uniq_key)}"
-                                title="Hapus Data"
+                                title="Delete Data"
                             >
                                 <svg class="er-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 3h6l1 4H8l1-4ZM7 7l1 14h8l1-14M10 11v6M14 11v6"/></svg>
                             </button>
@@ -2186,7 +2186,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             };
             cell.tabIndex = 0;
             cell.setAttribute("role", "button");
-            cell.setAttribute("aria-label", "Lihat detail equipment");
+            cell.setAttribute("aria-label", "View equipment details");
             cell.addEventListener("click", openDetail);
             cell.addEventListener("keydown", event => {
                 if (event.key === "Enter" || event.key === " ") {
@@ -2303,7 +2303,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             if (!data.length) {
 
                 els.tableResultInfo.textContent =
-                    "Tidak ada data yang sesuai.";
+                    "No matching data.";
             }
 
             else {
@@ -2323,7 +2323,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
 
                 els.tableResultInfo.textContent =
-                    `Menampilkan ${start}–${end} dari ${fmt(data.length)} equipment`;
+                    `Showing ${start}–${end} of ${fmt(data.length)} equipment`;
             }
         }
     }
@@ -2417,22 +2417,22 @@ document.addEventListener("DOMContentLoaded", async function () {
         const titleMap = {
 
             "All Data":
-                "Semua Equipment (Safe &amp; Not Safe)",
+                "All Equipment (Safe &amp; Not Safe)",
 
             "SafeToReloc":
                 "Equipment Safe to Reloc",
 
             "Belum Diisi":
-                "Equipment Belum Diisi Data Relokasi",
+                "Equipment Without Relocation Data",
 
             "NOT YET":
-                "Relokasi Belum Berjalan (Not Yet)",
+                "Relocation Not Started (Not Yet)",
 
             "ON GOING":
-                "Relokasi Sedang Berjalan (On Going)",
+                "Relocation In Progress (On Going)",
 
             "DONE":
-                "Relokasi Selesai (Done)"
+                "Relocation Completed (Done)"
         };
 
 
@@ -2446,7 +2446,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         ) {
 
             label =
-                `Equipment di ${drilldownCategory.slice(4)}`;
+                `Equipment in ${drilldownCategory.slice(4)}`;
         }
 
         else if (
@@ -2461,7 +2461,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 );
 
             label =
-                `Equipment ${typeGroup} - Tipe ${type}`;
+                `Equipment ${typeGroup} - Type ${type}`;
         }
 
         else {
@@ -2470,7 +2470,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 titleMap[
                     drilldownCategory
                 ] ||
-                "Semua Equipment";
+                "All Equipment";
         }
 
 
@@ -2486,9 +2486,9 @@ document.addEventListener("DOMContentLoaded", async function () {
             els.tableDescription.textContent =
                 drilldownCategory === "All Data"
 
-                    ? "Menampilkan seluruh equipment (RU & BBP), baik Safe maupun Not Safe to Reloc."
+                    ? "Showing all equipment (RU & BBP), both Safe and Not Safe to Reloc."
 
-                    : `Menampilkan data untuk ${label
+                    : `Showing data for ${label
                         .replace(
                             /&amp;/g,
                             "&"
@@ -2576,7 +2576,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             allData.map(
                 i => i.nop
             ),
-            "Semua NOP"
+            "All NOP"
         );
 
 
@@ -2586,7 +2586,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 i =>
                     i.equipment_type
             ),
-            "Semua Tipe"
+            "All Types"
         );
     }
 
@@ -2952,7 +2952,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 <select id="${id}">
 
                     <option value="">
-                        - Belum diisi -
+                        - Not filled in -
                     </option>
 
                     ${fieldOptions
@@ -2993,7 +2993,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     const API_URLS = window.__equipmentRelocationUrls || {};
 
     async function persistRelocation(url, method, payload) {
-        if (!url) throw new Error("Endpoint penyimpanan tidak tersedia.");
+        if (!url) throw new Error("The save endpoint is not available.");
 
         const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
         const response = await fetch(url, {
@@ -3042,7 +3042,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             if (itemIndex === -1) {
 
                 throw new Error(
-                    "Equipment tidak ditemukan."
+                    "Equipment not found."
                 );
             }
 
@@ -3147,7 +3147,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             if (itemIndex === -1) {
 
                 throw new Error(
-                    "Equipment tidak ditemukan."
+                    "Equipment not found."
                 );
             }
 
@@ -3244,7 +3244,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             <div class="er-modal" role="dialog" aria-modal="true">
                 <div class="er-modal-header"><div><h2>Detail Equipment Relocation</h2><p>${escapeHtml(item.site_id || "-")} · ${escapeHtml(item.nop || "-")}</p></div><button type="button" class="er-modal-close" data-close>&times;</button></div>
                 <div class="er-modal-body"><div class="er-readonly-grid">${fields.map(([label, value]) => readonlyField(label, value)).join("")}</div></div>
-                <div class="er-modal-footer"><button type="button" class="btn-secondary" data-close>Tutup</button></div>
+                <div class="er-modal-footer"><button type="button" class="btn-secondary" data-close>Close</button></div>
             </div>`;
         document.body.appendChild(overlay);
         overlay.querySelectorAll("[data-close]").forEach(btn => btn.addEventListener("click", () => closeModal(overlayId)));
@@ -3289,9 +3289,9 @@ document.addEventListener("DOMContentLoaded", async function () {
                             ${
                                 item.has_data
                                     ? "Edit"
-                                    : "Isi"
+                                    : "Fill In"
                             }
-                            Data Relokasi
+                            Relocation Data
                         </h2>
 
                         <p>
@@ -3324,7 +3324,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 <div class="er-modal-body">
 
                     <p class="er-modal-section-title">
-                        Data Equipment
+                        Equipment Data
                         (Inventory - Read Only)
                     </p>
 
@@ -3347,7 +3347,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                         )}
 
                         ${readonlyField(
-                            "Tipe Equipment",
+                            "Equipment Type",
                             item.equipment_type
                         )}
 
@@ -3363,7 +3363,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
 
                     <p class="er-modal-section-title">
-                        Data Relokasi
+                        Relocation Data
                         (Diisi oleh NOP / BBP - Opsional)
                     </p>
 
@@ -3394,7 +3394,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                                 value="${escapeHtml(
                                     item.site_target_source || ""
                                 )}"
-                                placeholder="mis. Site tujuan / sumber"
+                                placeholder="e.g. Target / source site"
                             >
 
                         </div>
@@ -3424,7 +3424,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
                             <textarea
                                 id="erRemark"
-                                placeholder="Catatan tambahan..."
+                                placeholder="Additional notes..."
                             >${escapeHtml(
                                 item.remark || ""
                             )}</textarea>
@@ -3435,7 +3435,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
 
                     <p class="er-form-hint">
-                        Semua kolom di atas opsional dan bisa diisi bertahap.
+                        All the fields above are optional and can be filled in gradually.
                     </p>
 
                 </div>
@@ -3448,7 +3448,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                         class="btn-secondary"
                         data-close
                     >
-                        Batal
+                        Cancel
                     </button>
 
                     <button
@@ -3456,7 +3456,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                         class="btn-primary"
                         id="erSaveBtn"
                     >
-                        Simpan
+                        Save
                     </button>
 
                 </div>
@@ -3581,7 +3581,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                     <div>
 
                         <h2>
-                            Hapus Data Relokasi
+                            Delete Relocation Data
                         </h2>
 
                         <p>
@@ -3618,15 +3618,15 @@ document.addEventListener("DOMContentLoaded", async function () {
                             font-size:14px;
                         "
                     >
-                        Yakin ingin menghapus data relokasi
-                        untuk equipment ini?
+                        Are you sure you want to delete the relocation data
+                        for this equipment?
 
-                        Equipment
+                        The equipment
                         <strong>
-                            tidak akan terhapus
+                            will not be deleted
                         </strong>
-                        dari inventory dan akan kembali
-                        berstatus
+                        from the inventory and will return to
+                        the status
                         <em>
                             Belum Diisi
                         </em>.
@@ -3642,7 +3642,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                         class="btn-secondary"
                         data-close
                     >
-                        Batal
+                        Cancel
                     </button>
 
                     <button
@@ -3650,7 +3650,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                         class="btn-primary danger"
                         id="erDeleteConfirm"
                     >
-                        Hapus
+                        Delete
                     </button>
 
                 </div>

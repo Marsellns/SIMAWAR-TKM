@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Exports\Concerns\HasReadableWorksheetLayout;
 use App\Imports\OperationalDatasetImport;
+use App\Models\ImportRun;
 use App\Support\OperationalDatasets;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -29,29 +30,35 @@ final class OperationalDataEntryController extends Controller
     {
         OperationalDatasets::save($dataset, $request->all(), true, $request->user()->name);
 
-        return redirect()->route(OperationalDatasets::DEFINITIONS[$dataset][2])->with('success', 'Data berhasil ditambahkan. Ringkasan mengikuti data yang tersimpan.');
+        return redirect()->route(OperationalDatasets::DEFINITIONS[$dataset][2])->with('success', 'Data added successfully. The summary follows the saved data.');
     }
 
     public function upload(Request $request, string $dataset)
     {
         $request->validate(['dataset_file' => ['required', 'file', 'mimes:xlsx,xls,csv', 'max:51200']]);
         $import = new OperationalDatasetImport($dataset, $request->user()->name);
+        $run = ImportRun::begin(OperationalDatasets::DEFINITIONS[$dataset][1], $request->file('dataset_file'));
         try {
             DB::transaction(function () use ($import, $request): void {
                 Excel::import($import, $request->file('dataset_file'));
                 if ($import->processed === 0) {
-                    throw ValidationException::withMessages(['dataset_file' => 'File tidak berisi data.']);
+                    throw ValidationException::withMessages(['dataset_file' => 'The file contains no data.']);
                 }
             });
         } catch (ValidationException $exception) {
+            $run?->fail($exception);
             throw $exception;
         } catch (\Throwable $exception) {
             report($exception);
+            $run?->fail($exception);
 
-            return back()->withErrors(['dataset_file' => 'File gagal diproses. Periksa header dan isi template.']);
+            return back()->withErrors(['dataset_file' => 'The file failed to process. Check the headers and the template contents.']);
         }
 
-        return redirect()->route(OperationalDatasets::DEFINITIONS[$dataset][2])->with('success', $import->processed.' baris disimpan. Data lain tetap tersedia.');
+        $message = $import->processed.' rows saved. Other data is kept.';
+        $run?->succeed($import->processed, null, $message);
+
+        return redirect()->route(OperationalDatasets::DEFINITIONS[$dataset][2])->with('success', $message);
     }
 
     public function template(string $dataset)

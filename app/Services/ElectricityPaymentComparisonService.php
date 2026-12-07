@@ -9,7 +9,7 @@ class ElectricityPaymentComparisonService
 {
     private const MONTHS = ['jan', 'feb', 'mar', 'apr', 'mei', 'jun', 'jul', 'ags', 'sep', 'okt', 'nov', 'des'];
 
-    private const LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    private const LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
     private const PAID = "LOWER(TRIM(COALESCE(status, ''))) IN ('done', 'paid', 'lunas', 'terbayar')";
 
@@ -19,14 +19,14 @@ class ElectricityPaymentComparisonService
         $nop = $nop === null || trim($nop) === '' || strcasecmp($nop, 'all') === 0
             ? null : strtoupper(preg_replace('/^NOP[\s-]+/i', '', trim($nop)));
         $series = [];
-        $notes = ['Persentase adalah site dengan data pembayaran dibagi populasi snapshot/master, bukan konfirmasi pelunasan semua rekening. Bulan tanpa sumber pembayaran ditampilkan sebagai belum tersedia.'];
+        $notes = ['The percentage is the number of sites with payment data divided by the snapshot/master population, not confirmation that every account was settled. Months without a payment source are shown as not available.'];
         if ($scope !== 'inbuilding') {
             $series[] = $this->macro($year, $months, $nop);
         }
         if ($scope !== 'centralized' && $nop === null) {
             $series[] = $this->inbuilding($year, $months);
         } elseif ($nop !== null) {
-            $notes[] = 'Filter NOP berlaku untuk Site Makro. Inbuilding tidak ditampilkan karena master Inbuilding belum menyimpan NOP.';
+            $notes[] = 'The NOP filter applies to Macro Sites. Inbuilding is not shown because the Inbuilding master does not store NOP yet.';
         }
 
         return [
@@ -69,7 +69,7 @@ class ElectricityPaymentComparisonService
                 (float) ($row->amount ?? $all->{$column.'_amount'} ?? 0));
         }
 
-        return ['key' => 'macro', 'name' => 'Site Makro', 'source' => 'Flagging Listrik All', 'population_label' => 'Site pada snapshot Listrik All', 'points' => $points];
+        return ['key' => 'macro', 'name' => 'Macro Sites', 'source' => 'Flagging Listrik All', 'population_label' => 'Sites in the Listrik All snapshot', 'points' => $points];
     }
 
     private function inbuilding(int $year, array $months): array
@@ -90,8 +90,8 @@ class ElectricityPaymentComparisonService
                 (float) ($row->amount ?? 0)) + ['unmatched_sites' => (int) ($row->unmatched_sites ?? 0)];
         }
 
-        return ['key' => 'inbuilding', 'name' => 'Site Inbuilding', 'source' => 'Payment IBC berstatus Done/Paid/Lunas/Terbayar',
-            'population_label' => 'Site aktif pada master Inbuilding saat ini', 'points' => $points];
+        return ['key' => 'inbuilding', 'name' => 'Inbuilding Sites', 'source' => 'Payment IBC with Done/Paid/Lunas/Terbayar status',
+            'population_label' => 'Active sites in the current Inbuilding master', 'points' => $points];
     }
 
     private function point(bool $available, int $paid, int $population, float $amount): array
@@ -128,8 +128,8 @@ class ElectricityPaymentComparisonService
     {
         $nop = $nop === null || trim($nop) === '' || strcasecmp($nop, 'all') === 0
             ? null : strtoupper(preg_replace('/^NOP[\s-]+/i', '', trim($nop)));
-        abort_if($source === 'inbuilding' && $nop !== null, 422, 'Master Inbuilding belum menyimpan NOP.');
-        $membership = "'Pada snapshot'";
+        abort_if($source === 'inbuilding' && $nop !== null, 422, 'The Inbuilding master does not store NOP yet.');
+        $membership = "'In snapshot'";
         $siteColumn = 'site_id';
         if ($metric === 'billing') {
             $table = $source === 'macro' ? 'payment_pln_effective' : 'payment_ibc_effective';
@@ -138,8 +138,8 @@ class ElectricityPaymentComparisonService
             if ($source === 'macro') {
                 $query = $this->filterNop($query, $nop);
             }
-            $sourceLabel = $source === 'macro' ? 'Seluruh tagihan Payment PLN' : 'Seluruh tagihan Payment IBC';
-            $membership = "'Semua status tagihan'";
+            $sourceLabel = $source === 'macro' ? 'All Payment PLN bills' : 'All Payment IBC bills';
+            $membership = "'All bill statuses'";
         } elseif ($source === 'macro') {
             $query = $this->macroSnapshot($year, [$month], $nop);
             if ((clone $query)->exists()) {
@@ -159,8 +159,8 @@ class ElectricityPaymentComparisonService
             if ($metric === 'sites') {
                 $query->whereNotNull('master.site_id')->where('jumlah_tagihan', '>', 0);
             }
-            $membership = "CASE WHEN MAX(master.site_id) IS NULL THEN 'Di luar master aktif' ELSE 'Master aktif' END";
-            $sourceLabel = 'Payment IBC berstatus Done/Paid/Lunas/Terbayar';
+            $membership = "CASE WHEN MAX(master.site_id) IS NULL THEN 'Outside active master' ELSE 'Active master' END";
+            $sourceLabel = 'Payment IBC with Done/Paid/Lunas/Terbayar status';
         }
         if ($metric === 'sites') {
             $query->whereNotNull($siteColumn);
@@ -173,10 +173,10 @@ class ElectricityPaymentComparisonService
         $items = $rows->orderBy('site_id')->forPage($page, 100)->get();
 
         return [
-            'source' => $sourceLabel, 'name' => $source === 'macro' ? 'Site Makro' : 'Site Inbuilding',
+            'source' => $sourceLabel, 'name' => $source === 'macro' ? 'Macro Sites' : 'Inbuilding Sites',
             'tahun' => $year, 'bulan' => $month, 'metric' => $metric,
-            'note' => $metric === 'billing' ? 'Seluruh status tagihan, termasuk Pending. Nominal ini berbeda dari flagging pembayaran.'
-                : ($source === 'inbuilding' && $metric === 'amount' ? 'Nominal mencakup pembayaran di luar master aktif; site tersebut tidak masuk cakupan site.' : 'Site dengan data pembayaran positif pada snapshot/master aktif. Satu baris per site; jumlah transaksi tetap ditampilkan.'),
+            'note' => $metric === 'billing' ? 'All bill statuses, including Pending. This amount differs from payment flagging.'
+                : ($source === 'inbuilding' && $metric === 'amount' ? 'The amount includes payments outside the active master; those sites are not part of the site coverage.' : 'Sites with positive payment data in the snapshot/active master. One row per site; the number of transactions is still shown.'),
             'total' => (int) $totals->sites, 'amount' => round((float) $totals->amount, 2), 'records_count' => (int) $totals->records_count,
             'page' => $page, 'last_page' => $lastPage, 'sites' => $items,
         ];

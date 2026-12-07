@@ -144,7 +144,7 @@ class DashboardMasterController extends Controller
             ->sortBy(fn (array $period) => [$period['tahun'], $period['bulan']])
             ->values()
             ->all();
-        abort_if($availablePeriods === [], 404, 'Data dashboard belum tersedia.');
+        abort_if($availablePeriods === [], 404, 'Dashboard data is not available yet.');
 
         $availableNops = DB::table('site_owners')
             ->whereNotNull('nop')
@@ -163,7 +163,7 @@ class DashboardMasterController extends Controller
         if ($nop !== null) {
             $canonicalNop = collect($availableNops)
                 ->first(fn (string $availableNop) => strcasecmp($availableNop, $nop) === 0);
-            abort_if($canonicalNop === null, 422, 'NOP tidak valid.');
+            abort_if($canonicalNop === null, 422, 'Invalid NOP.');
             $nop = $canonicalNop;
         }
         $electricityNop = $nop === null ? null : $this->normalizedElectricityNop($nop);
@@ -172,7 +172,7 @@ class DashboardMasterController extends Controller
         abort_unless(
             $bulanInput === null || $allMonths || filter_var($bulanInput, FILTER_VALIDATE_INT) !== false,
             422,
-            'Bulan tidak valid.'
+            'Invalid month.'
         );
 
         $availableYears = collect($availablePeriods)
@@ -206,7 +206,7 @@ class DashboardMasterController extends Controller
                     fn (array $period) => $period['tahun'] === $tahun && $period['bulan'] === $bulan
                 ),
                 422,
-                'Bulan yang dipilih tidak memiliki data dashboard.'
+                'The selected month has no dashboard data.'
             );
         }
 
@@ -311,8 +311,8 @@ class DashboardMasterController extends Controller
 
         $bulanNamaShort = [
             1 => 'Jan', 2 => 'Feb', 3 => 'Mar', 4 => 'Apr',
-            5 => 'Mei', 6 => 'Jun', 7 => 'Jul', 8 => 'Agu',
-            9 => 'Sep', 10 => 'Okt', 11 => 'Nov', 12 => 'Des'
+            5 => 'May', 6 => 'Jun', 7 => 'Jul', 8 => 'Aug',
+            9 => 'Sep', 10 => 'Oct', 11 => 'Nov', 12 => 'Dec'
         ];
 
         foreach ($pnlMonthly as $m) {
@@ -467,7 +467,7 @@ class DashboardMasterController extends Controller
             'total_daya_va' => $plnTotalDaya,
         ];
 
-        $plnMonthsLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        $plnMonthsLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
         $plnMonths = $bulan === null ? range(1, 12) : [$bulan];
         $plnLabels = [];
         $plnValues = [];
@@ -494,7 +494,7 @@ class DashboardMasterController extends Controller
             ->selectRaw('expense_type, count(*) as total')
             ->groupBy('expense_type')
             ->get()
-            ->map(fn($row) => ['name' => $row->expense_type ?: 'Lainnya', 'y' => (int)$row->total])
+            ->map(fn($row) => ['name' => $row->expense_type ?: 'Others', 'y' => (int)$row->total])
             ->toArray();
 
         // --- 6. Distribusi Site Owner sesuai NOP terpilih ---
@@ -526,8 +526,8 @@ class DashboardMasterController extends Controller
         $anomaliDistribution = [
             ['name' => 'Anomali Tagihan PLN', 'y' => $anomaliPlnCount, 'color' => '#EF4444'],
             ['name' => 'Anomali Inbuilding', 'y' => $anomaliIbcCount, 'color' => '#F59E0B'],
-            ['name' => 'Anomali PnL Site', 'y' => $anomaliPnlCount, 'color' => '#3B82F6'],
-            ['name' => 'Data Valid / Normal', 'y' => $normalPlnCount + $normalIbcCount + $normalPnlCount, 'color' => '#10B981'],
+            ['name' => 'PnL Site Anomalies', 'y' => $anomaliPnlCount, 'color' => '#3B82F6'],
+            ['name' => 'Valid / Normal Data', 'y' => $normalPlnCount + $normalIbcCount + $normalPnlCount, 'color' => '#10B981'],
         ];
 
         $pnlTotal = max(1, (int) ($pnlStatusSummary['profit'] ?? 0) + (int) ($pnlStatusSummary['loss'] ?? 0) + (int) ($pnlStatusSummary['inactive'] ?? 0));
@@ -671,7 +671,7 @@ class DashboardMasterController extends Controller
 
     private function buildElectricityPaymentSummary(int $tahun, ?int $bulan, ?string $nop): array
     {
-        $labels = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        $labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
         $months = $bulan === null ? range(1, 12) : [$bulan];
         $nopSiteIds = $nop === null
             ? null
@@ -811,7 +811,7 @@ class DashboardMasterController extends Controller
     private function electricityAllSummary(int $tahun, ?string $nop): array
     {
         $months = ['jan', 'feb', 'mar', 'apr', 'mei', 'jun', 'jul', 'ags', 'sep', 'okt', 'nov', 'des'];
-        $labels = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        $labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
         $query = ListrikAll::query()
             ->where('tahun', $tahun)
             ->when($nop !== null, function ($query) use ($nop) {

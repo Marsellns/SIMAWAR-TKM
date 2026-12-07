@@ -90,17 +90,17 @@
     {{-- Header with dashboard navigation tabs --}}
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3 page-hero">
         <div>
-            <h1 class="h4 mb-0">Grafik Dashboard</h1>
+            <h1 class="h4 mb-0">Dashboard Charts</h1>
         </div>
 
         {{-- Main dashboard navigation tabs --}}
         <div class="d-flex align-items-center gap-2 flex-wrap">
-            <div class="enterprise-tabs-nav">
-                <button type="button" class="enterprise-tab-btn active" data-tab="overview">
+            <div class="enterprise-tabs-nav" role="tablist" aria-label="Dashboard views">
+                <button type="button" class="enterprise-tab-btn active" data-tab="overview" role="tab" id="tab-btn-overview" aria-selected="true" aria-controls="tab-content-overview">
                     <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 16 16"><path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5v3A1.5 1.5 0 0 1 5.5 7h-3A1.5 1.5 0 0 1 1 5.5v-3zm8 0A1.5 1.5 0 0 1 10.5 1h3A1.5 1.5 0 0 1 15 2.5v3A1.5 1.5 0 0 1 13.5 7h-3A1.5 1.5 0 0 1 9 5.5v-3zm-8 8A1.5 1.5 0 0 1 2.5 9h3A1.5 1.5 0 0 1 7 10.5v3A1.5 1.5 0 0 1 5.5 15h-3A1.5 1.5 0 0 1 1 13.5v-3zm8 0A1.5 1.5 0 0 1 10.5 9h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 13.5v-3z"/></svg>
                     System Overview
                 </button>
-                <button type="button" class="enterprise-tab-btn" data-tab="analytics">
+                <button type="button" class="enterprise-tab-btn" data-tab="analytics" role="tab" id="tab-btn-analytics" aria-selected="false" aria-controls="tab-content-analytics" tabindex="-1">
                     <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 16 16"><path d="M0 0h1v15h15v1H0V0Zm10 3.5a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-1 0V4.707l-4.146 4.147a.5.5 0 0 1-.708 0L7 6.707l-4.146 4.147a.5.5 0 0 1-.708-.708l4.5-4.5a.5.5 0 0 1 .708 0L9.5 7.793l3.646-3.647H10.5a.5.5 0 0 1-.5-.5Z"/></svg>
                     Detailed Analytics &amp; Reports
                 </button>
@@ -117,15 +117,15 @@
                 <div class="d-flex align-items-center gap-2">
                     <span class="badge text-bg-light border text-secondary fw-semibold">
                         <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="me-1" viewBox="0 0 16 16"><path d="M1.5 1.5A.5.5 0 0 1 2 1h12a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.128.334L10 8.692V13.5a.5.5 0 0 1-.342.474l-3 1A.5.5 0 0 1 6 14.5V8.692L1.628 3.834A.5.5 0 0 1 1.5 3.5v-2z"/></svg>
-                        Filter Finansial &amp; Operasional:
+                        Financial &amp; Operational Filter:
                     </span>
                 </div>
                 <div class="d-flex align-items-center gap-2">
-                    <label for="dashboard-year" class="form-label mb-0 small text-body-secondary">Tahun</label>
+                    <label for="dashboard-year" class="form-label mb-0 small text-body-secondary">Year</label>
                     <select id="dashboard-year" class="form-select form-select-sm" style="min-width: 100px; border-radius: 8px;" disabled></select>
                 </div>
                 <div class="d-flex align-items-center gap-2">
-                    <label for="dashboard-month" class="form-label mb-0 small text-body-secondary">Bulan</label>
+                    <label for="dashboard-month" class="form-label mb-0 small text-body-secondary">Month</label>
                     <select id="dashboard-month" class="form-select form-select-sm" style="min-width: 130px; border-radius: 8px;" disabled></select>
                 </div>
                 <div class="d-flex align-items-center gap-2">
@@ -139,7 +139,7 @@
     {{-- =========================================================================
          TAB 1: SYSTEM OVERVIEW (SCREEN 1)
          ========================================================================= --}}
-    <div id="tab-content-overview" class="dashboard-tab-panel">
+    <div id="tab-content-overview" class="dashboard-tab-panel" role="tabpanel" aria-labelledby="tab-btn-overview">
         {{-- Top 4 KPI Cards --}}
         <div class="row g-3 mb-4">
             {{-- Card 1: P&L sites --}}
@@ -153,7 +153,7 @@
             {{-- Card 2: PLN customers --}}
             <div class="col-xl-3 col-md-6">
                 <div class="enterprise-kpi kpi-clickable" id="kpi-card-pln" role="button" tabindex="0">
-                    <div class="module-kpi-title"><img src="{{ asset('assets/modules/electricity.svg') }}" alt="" width="35" height="35"><span>Pelanggan PLN</span></div>
+                    <div class="module-kpi-title"><img src="{{ asset('assets/modules/electricity.svg') }}" alt="" width="35" height="35"><span>PLN Customers</span></div>
                     <div class="stat-number fs-3 mb-1" id="kpi-pln-pelanggan">{{ number_format($listrikCount) }}</div>
                 </div>
             </div>
@@ -161,7 +161,7 @@
             {{-- Card 3: Sewa Lahan and Combat sites --}}
             <div class="col-xl-3 col-md-6">
                 <div class="enterprise-kpi kpi-clickable" id="kpi-card-infra" role="button" tabindex="0">
-                    <div class="module-kpi-title"><img src="{{ asset('assets/modules/infrastructure.svg') }}" alt="" width="35" height="35"><span>Site Sewa Lahan &amp; Combat</span></div>
+                    <div class="module-kpi-title"><img src="{{ asset('assets/modules/infrastructure.svg') }}" alt="" width="35" height="35"><span>Sewa Lahan &amp; Combat Sites</span></div>
                     <div class="stat-number fs-3 mb-1" id="kpi-infra-count">{{ number_format($infraTotal) }}</div>
                 </div>
             </div>
@@ -183,7 +183,7 @@
                     <div class="enterprise-card-header">
                         <div>
                             <h2 class="enterprise-card-title">Data &amp; Financial Growth</h2>
-                            <span class="text-body-secondary small" id="growth-chart-caption">Satuan: Miliar Rp</span>
+                            <span class="text-body-secondary small" id="growth-chart-caption">Unit: Billion Rp</span>
                         </div>
                     </div>
                     <div class="enterprise-card-body">
@@ -204,7 +204,7 @@
 
                         {{-- User / Module Access Distribution Breakdown --}}
                         <div class="border-top pt-3 mt-2">
-                            <div class="small fw-bold text-body-secondary text-uppercase mb-2 tracking-wider">Komposisi Data per Modul</div>
+                            <div class="small fw-bold text-body-secondary text-uppercase mb-2 tracking-wider">Data Composition per Module</div>
 
                             <a href="{{ route('pnl.index') }}" class="text-decoration-none d-block access-link-item mb-2">
                                 <div class="access-row mb-1">
@@ -257,7 +257,7 @@
                 <div class="enterprise-card chart-card">
                     <div class="enterprise-card-header">
                         <div>
-                            <h2 class="enterprise-card-title">Distribusi Site Owner</h2>
+                            <h2 class="enterprise-card-title">Site Owner Distribution</h2>
                             <span class="text-body-secondary small" id="site-owner-caption"></span>
                         </div>
                         <a href="{{ route('data-potensi.site-owner.export-excel') }}"
@@ -272,8 +272,8 @@
                             <div class="site-owner-chart-area">
                                 <div id="chart-site-owner" style="width: 100%; height: 320px;"></div>
                             </div>
-                            <aside class="site-owner-legend-panel mt-3 pt-3 border-top" aria-label="Keterangan warna Site Owner">
-                                <div class="small fw-semibold mb-2">Daftar Kontribusi Site Owner</div>
+                            <aside class="site-owner-legend-panel mt-3 pt-3 border-top" aria-label="Site Owner color legend">
+                                <div class="small fw-semibold mb-2">Site Owner Contribution List</div>
                                 <div id="site-owner-legend" class="site-owner-legend"></div>
                             </aside>
                         </div>
@@ -284,8 +284,8 @@
                             <div class="enterprise-card chart-card mb-4">
                                 <div class="enterprise-card-header">
                                     <div>
-                                        <h2 class="enterprise-card-title">Cakupan Data Pembayaran Listrik — Makro dan Inbuilding</h2>
-                                        <span class="text-body-secondary small" id="electricity-payment-caption">Site dengan flagging pembayaran per bulan</span>
+                                        <h2 class="enterprise-card-title">Electricity Payment Data Coverage — Macro and Inbuilding</h2>
+                                        <span class="text-body-secondary small" id="electricity-payment-caption">Sites with payment flagging per month</span>
                                     </div>
                                 </div>
                                 <div class="enterprise-card-body">
@@ -298,8 +298,8 @@
                                     <div class="enterprise-card chart-card">
                                         <div class="enterprise-card-header">
                                             <div>
-                                                <h2 class="enterprise-card-title">Tren Nominal Pembayaran Listrik — Makro dan Inbuilding</h2>
-                                                <span class="text-body-secondary small" id="electricity-all-caption">Nilai flagging pembayaran dari dataset Listrik All</span>
+                                                <h2 class="enterprise-card-title">Electricity Payment Amount Trend — Macro and Inbuilding</h2>
+                                                <span class="text-body-secondary small" id="electricity-all-caption">Payment flagging values from the Listrik All dataset</span>
                                             </div>
                                             <span class="badge text-bg-light border small">Listrik All dan Payment IBC</span>
                                         </div>
@@ -319,7 +319,7 @@
     {{-- =========================================================================
          TAB 2: DETAILED ANALYTICS & REPORTS (SCREEN 2)
          ========================================================================= --}}
-    <div id="tab-content-analytics" class="dashboard-tab-panel d-none">
+    <div id="tab-content-analytics" class="dashboard-tab-panel d-none" role="tabpanel" aria-labelledby="tab-btn-analytics">
         {{-- Row 1: Financial Performance + Storage / Resource Allocation --}}
         <div class="row g-3 mb-4">
             {{-- Financial Combination Chart --}}
@@ -328,7 +328,7 @@
                     <div class="enterprise-card-header">
                         <div>
                             <h2 class="enterprise-card-title">Financial Performance</h2>
-                            <span class="text-body-secondary small">Revenue dan Cost ditampilkan sebagai batang; Net PnL menunjukkan hasil bersih di sekitar garis nol</span>
+                            <span class="text-body-secondary small">Revenue and Cost are shown as bars; Net PnL shows the net result around the zero line</span>
                         </div>
                     </div>
                     <div class="enterprise-card-body">
@@ -387,8 +387,8 @@
             <div class="modal-content">
                 <div class="modal-header border-bottom pb-2">
                     <div>
-                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle small mb-1">Detail Site Kontributor</span>
-                        <h5 class="modal-title" id="drawer-title">Daftar Site</h5>
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle small mb-1">Contributing Site Details</span>
+                        <h5 class="modal-title" id="drawer-title">Site List</h5>
                     </div>
                     <div class="d-flex align-items-center gap-2">
                         <a href="{{ route('data-potensi.site-owner.export-excel') }}"
@@ -397,14 +397,14 @@
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M.5 9.9a.5.5 0 0 1 .5.1v2.5A1.5 1.5 0 0 0 2.5 14h11a1.5 1.5 0 0 0 1.5-1.5V10a.5.5 0 0 1 1 0v2.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 0 12.5V10a.5.5 0 0 1 .5-.1"/><path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708z"/></svg>
                             Excel
                         </a>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                 </div>
                 <div class="px-3 pt-3">
                     <div class="position-relative">
                         <input type="text" class="form-control form-control-sm" id="drawer-search"
-                               placeholder="Cari Site ID, Nama Site, atau Alamat..." autocomplete="off">
-                        <button type="button" class="btn btn-sm position-absolute top-50 end-0 translate-middle-y border-0 text-body-secondary d-none" id="drawer-search-clear" style="margin-right: 4px;" title="Hapus pencarian">&times;</button>
+                               placeholder="Search Site ID, Site Name, or Address..." autocomplete="off">
+                        <button type="button" class="btn btn-sm position-absolute top-50 end-0 translate-middle-y border-0 text-body-secondary d-none" id="drawer-search-clear" style="margin-right: 4px;" title="Clear search" aria-label="Clear search">&times;</button>
                     </div>
                 </div>
                 <div class="modal-body d-flex flex-column pt-2">
@@ -419,7 +419,7 @@
                                 </tr>
                             </thead>
                             <tbody id="drawer-tbody">
-                                <tr><td colspan="3" class="text-center py-4 text-body-secondary">Memuat data site...</td></tr>
+                                <tr><td colspan="3" class="text-center py-4 text-body-secondary">Loading site data...</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -433,17 +433,17 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <div>
-                        <h5 class="modal-title" id="electricity-payment-title">Site Listrik Belum Terbayar</h5>
+                        <h5 class="modal-title" id="electricity-payment-title">Unpaid Electricity Sites</h5>
                         <div class="small text-body-secondary" id="electricity-payment-detail-summary"></div>
                     </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
                     <div class="table-responsive">
                         <table class="table table-sm table-hover align-middle">
                             <thead><tr><th>Site ID</th><th>Nama Site</th><th>ID Pelanggan</th><th>NOP</th><th>Status</th></tr></thead>
                             <tbody id="electricity-payment-detail-body">
-                                <tr><td colspan="5" class="text-center text-body-secondary">Memuat data...</td></tr>
+                                <tr><td colspan="5" class="text-center text-body-secondary">Loading data...</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -482,8 +482,8 @@ $(function () {
     };
 
     const monthNames = [
-        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'
     ];
 
     let availablePeriods = [];
@@ -528,14 +528,36 @@ $(function () {
         };
     }
 
+    // Navigasi keyboard tab (panah kiri/kanan, Home, End) sesuai pola WAI-ARIA tabs.
+    $('.enterprise-tabs-nav').on('keydown', '.enterprise-tab-btn', function (event) {
+        const tabs = $('.enterprise-tab-btn').toArray();
+        const index = tabs.indexOf(this);
+        let next = null;
+        if (event.key === 'ArrowRight') next = tabs[(index + 1) % tabs.length];
+        else if (event.key === 'ArrowLeft') next = tabs[(index - 1 + tabs.length) % tabs.length];
+        else if (event.key === 'Home') next = tabs[0];
+        else if (event.key === 'End') next = tabs[tabs.length - 1];
+        if (!next) return;
+        event.preventDefault();
+        next.focus();
+        next.click();
+    });
+
+    // Kartu KPI berperan sebagai tombol: aktifkan juga dengan Enter / Spasi.
+    $(document).on('keydown', '.kpi-clickable[role="button"]', function (event) {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        this.click();
+    });
+
     // Tab Navigation Logic (2 Tabs: overview & analytics)
     $('.enterprise-tab-btn').on('click', function () {
         const tab = $(this).data('tab');
         if (tab === currentTab) return;
         currentTab = tab;
 
-        $('.enterprise-tab-btn').removeClass('active');
-        $(this).addClass('active');
+        $('.enterprise-tab-btn').removeClass('active').attr({ 'aria-selected': 'false', tabindex: '-1' });
+        $(this).addClass('active').attr({ 'aria-selected': 'true', tabindex: '0' });
 
         $('.dashboard-tab-panel').addClass('d-none');
         $(`#tab-content-${tab}`).removeClass('d-none');
@@ -605,7 +627,7 @@ $(function () {
                     const label = point.name || this.key || this.x || point.series.name;
 
                     return `<b>${label}</b><br><span style="color:${point.color}">●</span> ${point.series.name}: ` +
-                        `<b>${value.toLocaleString('id-ID')}</b><br>Persentase total: <b>${percentage}</b>`;
+                        `<b>${value.toLocaleString('id-ID')}</b><br>Percentage of total: <b>${percentage}</b>`;
                 }
             }
         });
@@ -674,7 +696,7 @@ $(function () {
                 lineColor: theme.gridLine
             },
             yAxis: {
-                title: { text: 'Miliar Rupiah (Rp)', style: { color: theme.text, fontSize: '11px' } },
+                title: { text: 'Billion Rupiah (Rp)', style: { color: theme.text, fontSize: '11px' } },
                 gridLineColor: theme.gridLine,
                 labels: { style: { color: theme.text, fontSize: '11px' } },
                 plotLines: [{
@@ -815,7 +837,7 @@ $(function () {
                 lineColor: theme.gridLine
             },
             yAxis: {
-                title: { text: 'Jumlah Site ID', style: { color: theme.text, fontSize: '11px' } },
+                title: { text: 'Number of Site IDs', style: { color: theme.text, fontSize: '11px' } },
                 gridLineColor: theme.gridLine,
                 labels: { style: { color: theme.text, fontSize: '11px' } }
             },
@@ -873,9 +895,9 @@ $(function () {
         const dataAvailable = data.data_available || [];
 
         const selectedNop = cachedChartData?.filters?.nop || '';
-        const filterLabel = selectedNop ? ` — NOP: ${selectedNop}` : ' — Semua NOP';
+        const filterLabel = selectedNop ? ` — NOP: ${selectedNop}` : ' — All NOP';
         $('#electricity-payment-caption').text(
-            `Site dengan flagging pembayaran / site pada snapshot${filterLabel} — ${labels[0] || 'Tidak ada periode'}${labels.length > 1 ? ` sampai ${labels[labels.length - 1]}` : ''}. Bulan tanpa data tidak dihitung sebagai 0%.`
+            `Sites with payment flagging / sites in the snapshot${filterLabel} — ${labels[0] || 'No period'}${labels.length > 1 ? ` to ${labels[labels.length - 1]}` : ''}. Months without data are not counted as 0%.`
         );
 
         upsertChart('electricityPayment', 'chart-electricity-payment', {
@@ -896,7 +918,7 @@ $(function () {
                 max: 120,
                 endOnTick: false,
                 tickPositions: [0, 25, 50, 75, 100],
-                title: { text: 'Cakupan pada Snapshot (%)', style: { color: theme.text, fontSize: '11px' } },
+                title: { text: 'Snapshot Coverage (%)', style: { color: theme.text, fontSize: '11px' } },
                 labels: { format: '{value}%', style: { color: theme.text, fontSize: '11px' } },
                 gridLineColor: theme.gridLine
             },
@@ -905,11 +927,11 @@ $(function () {
                 formatter: function () {
                     const i = this.point.index;
                     return `<b>${labels[i]}</b><br>` +
-                        `Site dengan flagging: <b>${Number(paidCounts[i] || 0).toLocaleString('id-ID')}</b><br>` +
-                        `Site pada snapshot: <b>${Number(activeSites[i] || 0).toLocaleString('id-ID')}</b><br>` +
-                        `Persentase: <b>${dataAvailable[i] ? `${Number(percentages[i] || 0).toLocaleString('id-ID')}%` : 'Belum tersedia'}</b><br>` +
-                        `Total biaya: <b>Rp ${Number(costs[i] || 0).toLocaleString('id-ID')}</b>` +
-                        (!dataAvailable[i] ? '<br><span class="text-warning">Data pembayaran belum tersedia</span>' : '');
+                        `Sites with flagging: <b>${Number(paidCounts[i] || 0).toLocaleString('id-ID')}</b><br>` +
+                        `Sites in snapshot: <b>${Number(activeSites[i] || 0).toLocaleString('id-ID')}</b><br>` +
+                        `Percentage: <b>${dataAvailable[i] ? `${Number(percentages[i] || 0).toLocaleString('id-ID')}%` : 'Not available yet'}</b><br>` +
+                        `Total cost: <b>Rp ${Number(costs[i] || 0).toLocaleString('id-ID')}</b>` +
+                        (!dataAvailable[i] ? '<br><span class="text-warning">Payment data not available yet</span>' : '');
                 }
             },
             plotOptions: {
@@ -950,7 +972,7 @@ $(function () {
                 }
             },
             series: [{
-                name: 'Cakupan Flagging',
+                name: 'Flagging Coverage',
                 data: percentages.map((value, index) => ({
                     y: dataAvailable[index] ? Number(value) || 0 : null,
                     color: !dataAvailable[index]
@@ -969,7 +991,7 @@ $(function () {
         const barColors = palette.distinctColors(costs.length);
 
         $('#electricity-all-caption').text(
-            `Nilai flagging pembayaran dari ${Number(data.site_count || 0).toLocaleString('id-ID')} site — ${year}. Inquiry tidak dihitung sebagai pembayaran.`
+            `Payment flagging values from ${Number(data.site_count || 0).toLocaleString('id-ID')} sites — ${year}. Inquiry is not counted as a payment.`
         );
 
         upsertChart('electricityAll', 'chart-electricity-all', {
@@ -982,7 +1004,7 @@ $(function () {
             },
             yAxis: {
                 min: 0,
-                title: { text: 'Total Biaya (Rp)', style: { color: theme.text, fontSize: '11px' } },
+                title: { text: 'Total Cost (Rp)', style: { color: theme.text, fontSize: '11px' } },
                 labels: {
                     formatter: function () {
                         return `Rp ${(this.value / 1000000000).toLocaleString('id-ID')} M`;
@@ -997,13 +1019,13 @@ $(function () {
                     const i = this.point.index;
                     const percentage = window.SimasterChartMetrics.format(window.SimasterChartMetrics.highcharts(this.point));
                     return `<b>${labels[i]} ${year}</b><br>` +
-                        `Total biaya: <b>Rp ${Number(costs[i] || 0).toLocaleString('id-ID')}</b><br>` +
-                        `Site memiliki tagihan: <b>${Number(siteCounts[i] || 0).toLocaleString('id-ID')}</b><br>` +
-                        `Persentase total biaya: <b>${percentage}</b>`;
+                        `Total cost: <b>Rp ${Number(costs[i] || 0).toLocaleString('id-ID')}</b><br>` +
+                        `Sites with bills: <b>${Number(siteCounts[i] || 0).toLocaleString('id-ID')}</b><br>` +
+                        `Percentage of total cost: <b>${percentage}</b>`;
                 }
             },
             series: [{
-                name: 'Total Biaya Listrik',
+                name: 'Total Electricity Cost',
                 data: costs.map((value, index) => ({
                     y: Number(value) || 0,
                     color: barColors[index]
@@ -1016,9 +1038,9 @@ $(function () {
         const requestId = ++paymentDetailRequestId;
         if (paymentDetailRequest) paymentDetailRequest.abort();
         const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('electricityPaymentModal'));
-        $('#electricity-payment-title').text(`Site Tanpa Flagging Pembayaran — ${monthNames[month - 1]} ${year}`);
-        $('#electricity-payment-detail-summary').text('Memuat site pada snapshot yang belum memiliki nilai flagging pembayaran...');
-        $('#electricity-payment-detail-body').html('<tr><td colspan="5" class="text-center text-body-secondary">Memuat data...</td></tr>');
+        $('#electricity-payment-title').text(`Sites Without Payment Flagging — ${monthNames[month - 1]} ${year}`);
+        $('#electricity-payment-detail-summary').text('Loading snapshot sites that have no payment flagging value yet...');
+        $('#electricity-payment-detail-body').html('<tr><td colspan="5" class="text-center text-body-secondary">Loading data...</td></tr>');
         modal.show();
 
         paymentDetailRequest = $.ajax({
@@ -1035,23 +1057,23 @@ $(function () {
                         <td>${escapeHtml(site.site_name)}</td>
                         <td>${escapeHtml(site.id_pelanggan)}</td>
                         <td>${escapeHtml(site.nop)}</td>
-                        <td><span class="badge text-bg-warning">Belum ada flagging</span></td>
+                        <td><span class="badge text-bg-warning">No flagging yet</span></td>
                     </tr>
                 `).join('');
                 $('#electricity-payment-detail-summary').text(
-                    `${Number(res.total || 0).toLocaleString('id-ID')} site pada snapshot belum memiliki flagging pembayaran` +
-                    (res.limited ? ' (ditampilkan maksimal 5.000 site)' : '')
+                    `${Number(res.total || 0).toLocaleString('id-ID')} sites in the snapshot have no payment flagging yet` +
+                    (res.limited ? ' (showing up to 5,000 sites)' : '')
                 );
                 $('#electricity-payment-detail-body').html(
-                    rows || '<tr><td colspan="5" class="text-center text-success">Semua site pada snapshot memiliki flagging pembayaran.</td></tr>'
+                    rows || '<tr><td colspan="5" class="text-center text-success">All sites in the snapshot have payment flagging.</td></tr>'
                 );
             })
             .fail(function (xhr) {
                 if (requestId !== paymentDetailRequestId || xhr.statusText === 'abort') return;
                 $('#electricity-payment-detail-summary').text(xhr.statusText === 'timeout'
-                    ? 'Server terlalu lama merespons. Tutup rincian, lalu klik bulan untuk mencoba lagi.'
-                    : 'Gagal mengambil detail pembayaran. Tutup rincian, lalu coba lagi.');
-                $('#electricity-payment-detail-body').html('<tr><td colspan="5" class="text-center text-danger">Data tidak dapat dimuat.</td></tr>');
+                    ? 'The server took too long to respond. Close the details, then click the month to try again.'
+                    : 'Failed to fetch the payment details. Close the details, then try again.');
+                $('#electricity-payment-detail-body').html('<tr><td colspan="5" class="text-center text-danger">Data could not be loaded.</td></tr>');
             })
             .always(function () {
                 if (requestId === paymentDetailRequestId) paymentDetailRequest = null;
@@ -1085,7 +1107,7 @@ $(function () {
                 lineColor: theme.gridLine
             },
             yAxis: {
-                title: { text: 'Miliar Rupiah (Rp)', style: { color: theme.text, fontSize: '11px' } },
+                title: { text: 'Billion Rupiah (Rp)', style: { color: theme.text, fontSize: '11px' } },
                 gridLineColor: theme.gridLine,
                 labels: { style: { color: theme.text, fontSize: '11px' } },
                 plotLines: [{
@@ -1225,7 +1247,7 @@ $(function () {
                 lineColor: theme.gridLine
             },
             yAxis: {
-                title: { text: 'Tagihan PLN (Rp Miliar)', style: { color: theme.text, fontSize: '11px' } },
+                title: { text: 'PLN Bills (Rp Billion)', style: { color: theme.text, fontSize: '11px' } },
                 gridLineColor: theme.gridLine,
                 labels: { style: { color: theme.text, fontSize: '11px' } }
             },
@@ -1234,7 +1256,7 @@ $(function () {
                 formatter: function () {
                     const index = this.point.index;
                     return `<b>${labels[index]}</b><br>` +
-                        `Total tagihan: <b>Rp ${Number(amounts[index] || 0).toLocaleString('id-ID')}</b><br>` +
+                        `Total bill: <b>Rp ${Number(amounts[index] || 0).toLocaleString('id-ID')}</b><br>` +
                         `Site: <b>${Number(siteCounts[index] || 0).toLocaleString('id-ID')}</b><br>` +
                         `Rekening: <b>${Number(recordCounts[index] || 0).toLocaleString('id-ID')}</b>`;
                 }
@@ -1259,7 +1281,7 @@ $(function () {
                 }
             },
             series: [{
-                name: 'Tagihan Listrik',
+                name: 'Electricity Bill',
                 data: dataWithPeak
             }]
         });
@@ -1316,7 +1338,7 @@ $(function () {
     function renderElectricityComparison(data, theme) {
         const renderer = window.SimasterElectricityComparison;
         $('#electricity-payment-caption').text(renderer.caption(data));
-        $('#electricity-all-caption').text('Nominal pembayaran per bulan. Inquiry PLN dan transaksi IBC Pending tidak dihitung sebagai pembayaran. Bulan tanpa sumber ditandai belum tersedia.');
+        $('#electricity-all-caption').text('Payment amount per month. PLN Inquiry and Pending IBC transactions are not counted as payments. Months without a source are marked as not available yet.');
         const openDetail = function (key, period, metric) {
             if (!period) return;
             window.SimasterElectricityDetail.open(key, period, metric, cachedChartData?.filters?.nop || '');
@@ -1380,7 +1402,7 @@ $(function () {
             .sort((a, b) => a - b);
 
         const $month = $('#dashboard-month').empty();
-        $month.append($('<option>').val('all').text('Semua bulan'));
+        $month.append($('<option>').val('all').text('All months'));
         months.forEach(b => {
             $month.append($('<option>').val(b).text(monthNames[b - 1]));
         });
@@ -1410,7 +1432,7 @@ $(function () {
 
         selectedPeriod.bulan = populateMonthOptions(selectedPeriod.tahun, selectedPeriod.bulan);
         const $nop = $('#dashboard-nop').empty();
-        $nop.append($('<option>').val('').text('Semua NOP'));
+        $nop.append($('<option>').val('').text('All NOP'));
         (filters.nops || []).forEach(nop => $nop.append($('<option>').val(nop).text(nop)));
         $nop.val(selectedPeriod.nop);
 
@@ -1443,7 +1465,7 @@ $(function () {
             },
             error: function (xhr) {
                 if (requestId !== chartRequestId || xhr.statusText === 'abort' || chartCacheKey(selectedPeriod) !== key) return;
-                const message = xhr.responseJSON?.message || 'Data dashboard tidak dapat dimuat.';
+                const message = xhr.responseJSON?.message || 'Dashboard data could not be loaded.';
                 cachedChartData = null;
                 $('#electricity-payment-caption').text(message);
             },
@@ -1537,7 +1559,7 @@ $(function () {
                 renderDrawerRows(currentDrawerItems);
             },
             error: function () {
-                $('#drawer-tbody').html('<tr><td colspan="3" class="text-center py-4 text-danger">Gagal memuat data site.</td></tr>');
+                $('#drawer-tbody').html('<tr><td colspan="3" class="text-center py-4 text-danger">Failed to load site data.</td></tr>');
             }
         });
     }
@@ -1545,8 +1567,8 @@ $(function () {
     function renderDrawerRows(items) {
         const $tbody = $('#drawer-tbody').empty();
         if (items.length === 0) {
-            $tbody.html('<tr><td colspan="3" class="text-center py-4 text-body-secondary">Tidak ada data site yang sesuai.</td></tr>');
-            $('#drawer-count-info').text('0 site ditemukan');
+            $tbody.html('<tr><td colspan="3" class="text-center py-4 text-body-secondary">No matching site data.</td></tr>');
+            $('#drawer-count-info').text('0 sites found');
             return;
         }
 

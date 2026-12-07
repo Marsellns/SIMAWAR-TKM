@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Exports\Concerns\HasReadableWorksheetLayout;
 use App\Exports\AnomaliTagihanPlnExport;
 use App\Imports\Electricity\CentralizedAnomaliImport;
+use App\Models\ImportRun;
 use App\Models\Read\AnomaliTagihanPln;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -41,9 +42,9 @@ class ElectricityCentralizedAnomaliController extends Controller
         }, 'template-anomali-tagihan-centralized.xlsx');
     }
     private const BULAN_NAMA = [
-        1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
-        5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
-        9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
+        1 => 'January', 2 => 'February', 3 => 'March', 4 => 'April',
+        5 => 'May', 6 => 'June', 7 => 'July', 8 => 'August',
+        9 => 'September', 10 => 'October', 11 => 'November', 12 => 'December',
     ];
 
     public function index(): View
@@ -99,15 +100,19 @@ class ElectricityCentralizedAnomaliController extends Controller
     {
         $request->validate(['anomali_file' => ['required', 'file', 'mimes:xls,xlsx', 'max:51200']]);
 
+        $run = ImportRun::begin('Anomali Tagihan PLN', $request->file('anomali_file'));
         try {
             DB::transaction(function () use ($request): void {
                 Excel::import(new CentralizedAnomaliImport(), $request->file('anomali_file'));
             });
         } catch (\Throwable $e) {
             report($e);
-            return back()->withErrors(['anomali_file' => 'File Anomali Tagihan gagal diproses. Periksa format file atau hubungi administrator.']);
+            $run?->fail($e);
+            return back()->withErrors(['anomali_file' => 'The Anomali Tagihan file failed to process. Check the file format or contact the administrator.']);
         }
 
-        return back()->with('success', 'Upload Anomali Tagihan berhasil dan data website telah diperbarui.');
+        $run?->succeed();
+
+        return back()->with('success', 'Anomali Tagihan upload succeeded and the website data has been updated.');
     }
 }

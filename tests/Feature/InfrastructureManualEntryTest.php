@@ -151,7 +151,7 @@ class InfrastructureManualEntryTest extends TestCase
         }
         $this->actingAs($this->admin());
         foreach (InfrastructureManualEntry::DATASETS as $dataset => $definition) {
-            $this->get(route('infrastruktur.'.$dataset.'.index'))->assertOk()->assertSee('Tambah Manual')
+            $this->get(route('infrastruktur.'.$dataset.'.index'))->assertOk()->assertSee('Add Manually')
                 ->assertSee('Upload Excel')->assertSee('data-infrastructure-manual-form', false)
                 ->assertSee(route('infrastruktur.manual.store', $dataset), false);
         }
@@ -168,7 +168,7 @@ class InfrastructureManualEntryTest extends TestCase
         // JSON session serialization must reload the same cookie on redirect,
         // just as a browser does, rather than starting another session ID.
         $page = $this->withCookie(config('session.cookie'), session()->getId())->get($url);
-        $page->assertOk()->assertSee('data-reopen="true"', false)->assertSee('Do not lose this')->assertSee('Data belum tersimpan');
+        $page->assertOk()->assertSee('data-reopen="true"', false)->assertSee('Do not lose this')->assertSee('Data has not been saved');
     }
 
     public function test_bapss_pdf_remains_private_and_audit_fields_cannot_be_spoofed(): void

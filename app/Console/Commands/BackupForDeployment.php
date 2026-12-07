@@ -3,15 +3,22 @@
 namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Symfony\Component\Process\Process;
 use ZipArchive;
 
 class BackupForDeployment extends Command
 {
-    protected $signature = 'simaster:backup';
+    protected $signature = 'simaster:backup
+        {--scheduled : Simpan di storage/app/backups/scheduled (folder yang dirotasi)}
+        {--keep-days= : Bersama --scheduled, hapus backup terjadwal yang lebih tua dari N hari}';
 
     protected $description = 'Cadangkan MySQL dan dokumen ke ZIP privat untuk pemindahan atau pemulihan';
+
+    /** Backup folder names are `Ymd-His-<6 hex>`; nothing else is ever pruned. */
+    private const FOLDER_PATTERN = '/^(\d{8}-\d{6})-[0-9a-f]{6}$/';
 
     public function handle(): int
     {
@@ -21,7 +28,15 @@ class BackupForDeployment extends Command
             return self::FAILURE;
         }
 
-        $directory = storage_path('app/backups/'.now()->format('Ymd-His').'-'.bin2hex(random_bytes(3)));
+        $scheduled = (bool) $this->option('scheduled');
+        $keepDays = $this->option('keep-days');
+        if ($keepDays !== null && (! $scheduled || ! ctype_digit((string) $keepDays) || (int) $keepDays < 1)) {
+            $this->error('--keep-days harus bilangan bulat ≥ 1 dan hanya berlaku bersama --scheduled.');
+            return self::FAILURE;
+        }
+
+        $root = storage_path($scheduled ? 'app/backups/scheduled' : 'app/backups');
+        $directory = $root.'/'.now()->format('Ymd-His').'-'.bin2hex(random_bytes(3));
         if (! mkdir($directory, 0700, true)) {
             $this->error('Tidak dapat membuat direktori backup.');
             return self::FAILURE;
@@ -118,10 +133,42 @@ class BackupForDeployment extends Command
             $this->info('Backup terverifikasi: '.$zipPath);
             $this->line('SHA-256: '.hash_file('sha256', $zipPath));
             $this->line('Dokumen: '.$files.'. Simpan arsip ini di luar document root. APP_KEY harus dipindahkan terpisah.');
+            if ($keepDays !== null) {
+                $removed = self::pruneScheduledBackups($root, (int) $keepDays, basename($directory));
+                $this->line('Rotasi: '.$removed.' backup terjadwal lebih dari '.$keepDays.' hari dihapus.');
+            }
             return self::SUCCESS;
         } catch (\Throwable $exception) {
+            // A scheduled run must not leave half-written archives behind
+            // every night; manual runs keep them for troubleshooting.
+            if ($scheduled && is_dir($directory)) {
+                File::deleteDirectory($directory);
+            }
             $this->error('Backup gagal: '.$exception->getMessage());
             return self::FAILURE;
         }
+    }
+
+    /**
+     * Delete scheduled backups older than the retention window. Only folders
+     * whose names match the backup pattern inside the scheduled root are
+     * considered, and the archive created by this run is always kept.
+     */
+    public static function pruneScheduledBackups(string $root, int $keepDays, string $current): int
+    {
+        $cutoff = now()->subDays($keepDays);
+        $removed = 0;
+        foreach (File::directories($root) as $path) {
+            $name = basename($path);
+            if ($name === $current || ! preg_match(self::FOLDER_PATTERN, $name, $match)) {
+                continue;
+            }
+            $createdAt = Carbon::createFromFormat('Ymd-His', $match[1]);
+            if ($createdAt !== false && $createdAt->lt($cutoff) && File::deleteDirectory($path)) {
+                $removed++;
+            }
+        }
+
+        return $removed;
     }
 }

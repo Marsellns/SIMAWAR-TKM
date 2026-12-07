@@ -14,9 +14,9 @@ use Yajra\DataTables\Facades\DataTables;
 class ElectricityStatusPembayaranController extends Controller
 {
     private const BULAN_NAMA = [
-        1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
-        5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
-        9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
+        1 => 'January', 2 => 'February', 3 => 'March', 4 => 'April',
+        5 => 'May', 6 => 'June', 7 => 'July', 8 => 'August',
+        9 => 'September', 10 => 'October', 11 => 'November', 12 => 'December',
     ];
 
     /**
@@ -100,7 +100,7 @@ class ElectricityStatusPembayaranController extends Controller
 
         return redirect()
             ->route('electricity.centralized.listrik-pln.status-pembayaran.index', $listrikPln)
-            ->with('success', 'Status Pembayaran berhasil disimpan.');
+            ->with('success', 'Payment status saved successfully.');
     }
 
     /**
@@ -124,7 +124,7 @@ class ElectricityStatusPembayaranController extends Controller
 
         return redirect()
             ->route('electricity.centralized.listrik-pln.status-pembayaran.index', $statusPembayaran->listrik_pln_id)
-            ->with('success', 'Status Pembayaran berhasil diperbarui.');
+            ->with('success', 'Payment status updated successfully.');
     }
 
     /**
@@ -137,6 +137,6 @@ class ElectricityStatusPembayaranController extends Controller
 
         return redirect()
             ->route('electricity.centralized.listrik-pln.status-pembayaran.index', $listrikPlnId)
-            ->with('success', 'Data Status Pembayaran berhasil dihapus.');
+            ->with('success', 'Payment status data deleted successfully.');
     }
 }

@@ -4,7 +4,7 @@
         if (!modal) return;
         const form = modal.querySelector('[data-infrastructure-manual-form]');
         const submit = form.querySelector('[data-manual-submit]');
-        const resetSubmit = () => { submit.disabled = false; submit.textContent = 'Simpan Site'; };
+        const resetSubmit = () => { submit.disabled = false; submit.textContent = 'Save Site'; };
         form.addEventListener('submit', event => {
             if (submit.disabled) { event.preventDefault(); return; }
             submit.disabled = true;

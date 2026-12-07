@@ -4,9 +4,22 @@ namespace App\Models;
 
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class DocumentCirculation extends Model
 {
+    use LogsActivity;
+
+    /** Audit trail: perubahan status/tahap dokumen Presales. */
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logOnly(['document_title', 'document_number', 'file_name', 'status', 'current_step', 'rejected_reason'])
+            ->logOnlyDirty()
+            ->dontSubmitEmptyLogs();
+    }
+
     /** Time zone used whenever an audit timestamp is shown to a user. */
     public const DISPLAY_TIMEZONE = 'Asia/Jakarta';
 
@@ -53,7 +66,7 @@ class DocumentCirculation extends Model
 
     public function currentStepName(): string
     {
-        return self::STEPS[$this->current_step] ?? 'Selesai';
+        return self::STEPS[$this->current_step] ?? 'Completed';
     }
 
     /**

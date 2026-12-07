@@ -8,7 +8,7 @@
     </div>
 
     {{-- Toolbar --}}
-    <div class="card mb-3" data-simaster-filter-panel="Pengaturan Daftar File PDF">
+    <div class="card mb-3" data-simaster-filter-panel="PDF File List Settings">
         <div class="card-body py-2 d-flex flex-wrap align-items-center gap-3">
             <div class="d-flex align-items-center gap-2">
                 <label for="page-size" class="form-label mb-0 small fw-semibold text-nowrap">Show:</label>
@@ -36,7 +36,7 @@
                     <th>File</th>
                     <th>Update By</th>
                     <th>Update Time</th>
-                    @role('admin') <th>Aksi</th> @endrole
+                    @role('admin') <th>Actions</th> @endrole
                 </tr></thead>
             </table>
         </div>

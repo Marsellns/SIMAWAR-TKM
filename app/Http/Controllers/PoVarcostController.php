@@ -72,7 +72,7 @@ class PoVarcostController extends Controller
             'update_at' => now(),
         ]);
 
-        return response()->json(['message' => 'Data PO Varcost berhasil ditambahkan.', 'data' => $po]);
+        return response()->json(['message' => 'PO Varcost data added successfully.', 'data' => $po]);
     }
 
     public function update(PoVarcostRequest $request, PoVarcost $po_varcost): JsonResponse
@@ -83,14 +83,14 @@ class PoVarcostController extends Controller
             'update_at' => now(),
         ]);
 
-        return response()->json(['message' => 'Data PO Varcost berhasil diperbarui.', 'data' => $po_varcost->fresh()]);
+        return response()->json(['message' => 'PO Varcost data updated successfully.', 'data' => $po_varcost->fresh()]);
     }
 
     public function destroy(PoVarcost $po_varcost): JsonResponse
     {
         $po_varcost->delete();
 
-        return response()->json(['message' => 'Data PO Varcost berhasil dihapus.']);
+        return response()->json(['message' => 'PO Varcost data deleted successfully.']);
     }
 
     public function exportExcel(Request $request)

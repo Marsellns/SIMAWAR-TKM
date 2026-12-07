@@ -21,7 +21,7 @@ class EnsureAccountApproved
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-        $message = 'Akun belum disetujui atau akses akun telah dinonaktifkan.';
+        $message = 'The account has not been approved or its access has been deactivated.';
 
         return $request->expectsJson()
             ? response()->json(['message' => $message], 403)

@@ -41,12 +41,12 @@ class UpdatePoHqRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'po_number.required' => 'PO Number wajib diisi.',
-            'po_number.unique' => 'PO Number sudah dipakai baris lain.',
-            'vendor_name.required' => 'Vendor Name wajib diisi.',
-            'expense_type.in' => 'Tipe biaya harus Capex atau Opex.',
-            'status.required' => 'Status wajib dipilih.',
-            'status.in' => 'Status tidak dikenal.',
+            'po_number.required' => 'PO Number is required.',
+            'po_number.unique' => 'PO Number is already used by another row.',
+            'vendor_name.required' => 'Vendor Name is required.',
+            'expense_type.in' => 'Expense type must be either Capex or Opex.',
+            'status.required' => 'Status is required.',
+            'status.in' => 'Unknown status.',
         ];
     }
 }

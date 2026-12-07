@@ -54,19 +54,19 @@ class AccountApprovals extends Page implements HasTable
         return $table
             ->query(User::query()->where('account_status', 'pending'))
             ->columns([
-                TextColumn::make('name')->label('Nama')->searchable()->sortable(),
+                TextColumn::make('name')->label('Name')->searchable()->sortable(),
                 TextColumn::make('email')->label('Email / Login ID')->searchable(),
-                TextColumn::make('requested_role')->label('Role Diminta')->badge(),
-                TextColumn::make('created_at')->label('Dibuat')->dateTime('d/m/Y H:i')->sortable(),
+                TextColumn::make('requested_role')->label('Requested Role')->badge(),
+                TextColumn::make('created_at')->label('Created')->dateTime('d/m/Y H:i')->sortable(),
             ])
             ->defaultSort('created_at', 'desc')
             ->recordActions([
-                Action::make('approve')->label('Setujui')->color('success')->requiresConfirmation()
+                Action::make('approve')->label('Approve')->color('success')->requiresConfirmation()
                     ->action(fn (User $record) => $this->decide($record, true)),
-                Action::make('reject')->label('Tolak')->color('danger')->requiresConfirmation()
+                Action::make('reject')->label('Reject')->color('danger')->requiresConfirmation()
                     ->action(fn (User $record) => $this->decide($record, false)),
             ])
-            ->emptyStateHeading('Tidak ada permintaan akun yang menunggu persetujuan');
+            ->emptyStateHeading('No account requests awaiting approval');
     }
 
     private function decide(User $record, bool $approve): void
@@ -77,6 +77,6 @@ class AccountApprovals extends Page implements HasTable
             $controller = app(UserApprovalController::class);
             $approve ? $controller->approve($user) : $controller->reject($user);
         });
-        Notification::make()->title($approve ? 'Akun berhasil disetujui' : 'Permintaan akun ditolak')->success()->send();
+        Notification::make()->title($approve ? 'Account approved successfully' : 'Account request rejected')->success()->send();
     }
 }
