@@ -56,3 +56,22 @@ if (config('backup.schedule_enabled')) {
         $backup->emailOutputOnFailure((string) config('backup.failure_email'));
     }
 }
+
+// Laporan eksekutif PDF: mingguan (Senin) dan bulanan (tanggal 1), 07.00 WIB.
+Schedule::command('reports:send-executive', ['weekly'])
+    ->weeklyOn(1, '07:00')
+    ->timezone((string) config('notifications.timezone', 'Asia/Jakarta'))
+    ->name('executive-report-weekly')
+    ->withoutOverlapping();
+Schedule::command('reports:send-executive', ['monthly'])
+    ->monthlyOn(1, '07:00')
+    ->timezone((string) config('notifications.timezone', 'Asia/Jakarta'))
+    ->name('executive-report-monthly')
+    ->withoutOverlapping();
+
+// File upload yang dipreview tetapi tidak pernah dikonfirmasi/dibatalkan.
+Schedule::call(fn () => \App\Support\PendingImport::prune())
+    ->dailyAt('02:00')
+    ->timezone((string) config('notifications.timezone', 'Asia/Jakarta'))
+    ->name('prune-pending-imports')
+    ->withoutOverlapping();

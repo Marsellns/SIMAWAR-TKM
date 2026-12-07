@@ -75,6 +75,16 @@ class ReportPanelProvider extends PanelProvider
                     ->icon('heroicon-o-arrow-up-tray')
                     ->url(fn () => ImportHistory::getUrl())
                     ->visible(fn () => ImportHistory::canAccess()),
+                Action::make('executiveReportWeekly')
+                    ->label('Executive Report — Weekly (PDF)')
+                    ->icon('heroicon-o-document-chart-bar')
+                    ->url(fn () => route('reports.executive', 'weekly'))
+                    ->visible(fn () => ImportHistory::canAccess()),
+                Action::make('executiveReportMonthly')
+                    ->label('Executive Report — Monthly (PDF)')
+                    ->icon('heroicon-o-document-chart-bar')
+                    ->url(fn () => route('reports.executive', 'monthly'))
+                    ->visible(fn () => ImportHistory::canAccess()),
             ])
             ->navigation(fn (NavigationBuilder $builder) => $builder->groups(ModuleNavigation::groups()))
             ->renderHook('panels::head.end', fn () => view('filament.partials.report-assets'))

@@ -24,7 +24,7 @@ abstract class ModuleReportPage extends OperationalReport
     public static function routeMatchScore(Route $route, array $query = []): ?int
     {
         $routeName = $route->getName();
-        if ($routeName === 'operations.create') {
+        if (in_array($routeName, ['operations.create', 'operations.preview.show'], true)) {
             $dataset = $route->parameter('dataset');
             $routeName = OperationalDatasets::DEFINITIONS[$dataset][2] ?? null;
             if ($routeName === null) {

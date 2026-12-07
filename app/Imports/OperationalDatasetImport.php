@@ -12,7 +12,16 @@ use PhpOffice\PhpSpreadsheet\Shared\Date;
 
 final class OperationalDatasetImport implements ToCollection, WithChunkReading, WithHeadingRow
 {
+    /** Rows kept per outcome for the upload preview; counts are always complete. */
+    public const SAMPLE_LIMIT = 100;
+
     public int $processed = 0;
+
+    /** @var array{created: int, updated: int, unchanged: int} */
+    public array $counts = ['created' => 0, 'updated' => 0, 'unchanged' => 0];
+
+    /** @var array{created: list<array>, updated: list<array>} */
+    public array $samples = ['created' => [], 'updated' => []];
 
     private array $seen = [];
 
@@ -58,11 +67,43 @@ final class OperationalDatasetImport implements ToCollection, WithChunkReading, 
             }
             $this->seen[$key] = true;
             try {
-                OperationalDatasets::save($this->dataset, $data, false, $this->actor);
+                $result = OperationalDatasets::save($this->dataset, $data, false, $this->actor);
             } catch (ValidationException $exception) {
                 throw ValidationException::withMessages(['dataset_file' => 'Baris '.($this->processed + 2).': '.implode(' ', $exception->validator->errors()->all())]);
             }
+            $this->record($result, $this->processed + 2, $identity);
             $this->processed++;
         }
+    }
+
+    /** @param array{action: string, changes: array} $result */
+    private function record(array $result, int $row, array $identity): void
+    {
+        $action = $result['action'];
+        $this->counts[$action]++;
+        if (! isset($this->samples[$action]) || count($this->samples[$action]) >= self::SAMPLE_LIMIT) {
+            return;
+        }
+        $this->samples[$action][] = [
+            'row' => $row,
+            'identity' => implode(' / ', array_filter($identity, fn (string $part): bool => $part !== '')),
+            'changes' => array_map(
+                fn (array $pair): array => [self::display($pair[0]), self::display($pair[1])],
+                $result['changes']
+            ),
+        ];
+    }
+
+    private static function display(mixed $value): string
+    {
+        $text = match (true) {
+            $value === null || $value === '' => '(empty)',
+            is_bool($value) => $value ? '1' : '0',
+            $value instanceof \DateTimeInterface => $value->format('Y-m-d'),
+            is_scalar($value) => (string) $value,
+            default => json_encode($value, JSON_UNESCAPED_UNICODE) ?: '-',
+        };
+
+        return mb_strimwidth($text, 0, 120, '…', 'UTF-8');
     }
 }

@@ -150,6 +150,20 @@ class InfrastructureSiteAlertService
     }
 
     /**
+     * Lease warning counts per category, without the site rows; used by the
+     * executive report so it matches the daily alerts exactly.
+     *
+     * @return array<string, array{label: string, warning_count: int, total_count: int, status_counts: array<string, int>}>
+     */
+    public function overview(): array
+    {
+        return array_map(
+            static fn (array $summary): array => array_diff_key($summary, ['alert_rows' => true, 'url' => true]),
+            $this->summaries()
+        );
+    }
+
+    /**
      * @return array<string, array{label: string, warning_count: int, total_count: int, status_counts: array<string, int>, url: string, alert_rows: Collection}>
      */
     private function summaries(): array
