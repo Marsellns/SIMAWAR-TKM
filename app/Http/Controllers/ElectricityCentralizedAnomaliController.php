@@ -59,7 +59,10 @@ class ElectricityCentralizedAnomaliController extends Controller
             $years = [(int)date('Y'), (int)date('Y') - 1];
         }
 
-        return view('electricity.centralized.anomali.index', compact('years'));
+        return view('electricity.centralized.anomali.index', [
+            'years' => $years,
+            'patternAnomalies' => app(\App\Services\PatternAnomalyService::class)->detect('pln'),
+        ]);
     }
 
     public function data(Request $request): JsonResponse

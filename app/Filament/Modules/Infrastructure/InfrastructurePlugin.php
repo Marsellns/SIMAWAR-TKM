@@ -19,6 +19,7 @@ class InfrastructurePlugin extends ReportModulePlugin
             Pages\SiteTelkomselPage::class,
             Pages\SiteTpPage::class,
             Pages\CombatPage::class,
+            Pages\SiteMapPage::class,
             Pages\RecurringIpasPage::class,
             Pages\RecurringTagihanIpasPage::class,
             Pages\JaknetPage::class,

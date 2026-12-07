@@ -34,6 +34,13 @@ foreach (['daily_at' => '08:00', 'evening_at' => '17:00'] as $slot => $defaultTi
         ->timezone((string) config('notifications.timezone', 'Asia/Jakarta'))
         ->name('scheduled-notifications-'.$slot)
         ->withoutOverlapping();
+
+    // Ringkasan Telegram pada slot yang sama (tidak berjalan bila belum dikonfigurasi).
+    Schedule::command('notifications:send-telegram')
+        ->dailyAt((string) config('notifications.'.$slot, $defaultTime))
+        ->timezone((string) config('notifications.timezone', 'Asia/Jakarta'))
+        ->name('telegram-digest-'.$slot)
+        ->withoutOverlapping();
 }
 
 // SLA approval Presales: pengingat ke manager tahap aktif, eskalasi ke admin.

@@ -159,6 +159,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/', [InfrastructureDashboardController::class, 'index'])->name('index');
         Route::get('/dashboard-data', [InfrastructureDashboardController::class, 'data'])->name('dashboard.data');
         Route::get('/dashboard-details', [InfrastructureDashboardController::class, 'details'])->name('dashboard.details');
+        Route::get('/site-map', [\App\Http\Controllers\SiteMapController::class, 'index'])->name('site-map.index');
+        Route::get('/site-map/data', [\App\Http\Controllers\SiteMapController::class, 'data'])->name('site-map.data');
         Route::get('/site-image', [InfrastructureSiteImageController::class, 'show'])->name('site-image.show');
         Route::post('/site-image', [InfrastructureSiteImageController::class, 'store'])->name('site-image.store')->middleware('role:admin');
         Route::delete('/site-image', [InfrastructureSiteImageController::class, 'destroy'])->name('site-image.destroy')->middleware('role:admin');
