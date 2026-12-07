@@ -93,9 +93,15 @@ class PresalesApprovalReminderTest extends TestCase
         $this->assertSame(1, $sq->fresh()->notifications()->count());
         $this->assertSame(1, $admin->fresh()->notifications()->count());
 
-        // The next business day reminds again while the document still waits.
-        $this->assertSame(['reminded' => 1, 'escalated' => 1], $service->sendApprovalReminders($now->addDay()));
+        // On Tuesday the SQ document is reminded again, the NOS document is
+        // escalated again, and the Friday upload now reaches two business
+        // days (Monday, Tuesday), so Manager NOP is reminded for the first time.
+        $this->assertSame(['reminded' => 2, 'escalated' => 1], $service->sendApprovalReminders($now->addDay()));
         $this->assertSame(2, $sq->fresh()->notifications()->count());
+        $this->assertSame(2, $nos->fresh()->notifications()->count());
+        $nopReminder = $nop->fresh()->notifications()->sole();
+        $this->assertSame($fresh->id, $nopReminder->data['document_id']);
+        $this->assertSame(2, $nopReminder->data['waiting_business_days']);
     }
 
     public function test_reminders_are_scheduled_on_weekday_mornings_only(): void

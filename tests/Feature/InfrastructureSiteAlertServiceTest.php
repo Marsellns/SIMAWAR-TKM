@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
+use Spatie\Activitylog\ActivityLogStatus;
 use Symfony\Component\Mime\Email;
 use Tests\Concerns\ReadsEmailAttachments;
 use Tests\TestCase;
@@ -39,6 +40,10 @@ class InfrastructureSiteAlertServiceTest extends TestCase
         ]);
         DB::purge('notification_testing');
         DB::setDefaultConnection('notification_testing');
+
+        // The minimal in-memory schema has no activity_log table; auditing is
+        // not under test here, so model audit logging is switched off.
+        app(ActivityLogStatus::class)->disable();
 
         $this->createTestSchema();
     }
