@@ -14,6 +14,11 @@ updates:
       timezone: Asia/Jakarta
     versioning-strategy: lockfile-only
     open-pull-requests-limit: 5
+    ignore:
+      # Without this, Dependabot targets the newest major (e.g. Filament 5),
+      # which lockfile-only cannot install, and skips the 4.x security patches.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       composer-minor-patch:
         update-types: [minor, patch]
@@ -29,6 +34,11 @@ updates:
       timezone: Asia/Jakarta
     versioning-strategy: lockfile-only
     open-pull-requests-limit: 5
+    ignore:
+      # Without this, Dependabot targets the newest major (e.g. Filament 5),
+      # which lockfile-only cannot install, and skips the 4.x security patches.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       npm-minor-patch:
         update-types: [minor, patch]
