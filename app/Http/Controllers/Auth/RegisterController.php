@@ -17,7 +17,7 @@ class RegisterController extends Controller
     public function showRegistrationForm(): View
     {
         return view('auth.register', [
-            'roles' => $this->roleOptions(),
+            'roles' => self::requestableRoles(),
         ]);
     }
 
@@ -27,7 +27,7 @@ class RegisterController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'confirmed', Password::min(12)->mixedCase()->numbers()->symbols()],
-            'requested_role' => ['required', Rule::in(array_keys($this->roleOptions()))],
+            'requested_role' => ['required', Rule::in(array_keys(self::requestableRoles()))],
         ]);
 
         $user = User::create([
@@ -41,11 +41,17 @@ class RegisterController extends Controller
         return redirect()->route('login')->with('status', 'Your access request has been sent and is awaiting admin approval.');
     }
 
-    private function roleOptions(): array
+    /**
+     * Roles a public visitor may request. Admin is deliberately absent:
+     * administrator access is only granted by an existing admin from
+     * Kelola Pengguna, never through self-registration plus one approval.
+     *
+     * @return array<string, string>
+     */
+    public static function requestableRoles(): array
     {
         return [
             'viewer' => 'Viewer (requires approval)',
-            'admin' => 'Admin (full access, requires approval)',
             'manager_nop' => 'Manager NOP (Presales approval)',
             'manager_sq' => 'Manager SQ (Presales approval)',
             'manager_nos' => 'Manager NOS (Presales approval)',
