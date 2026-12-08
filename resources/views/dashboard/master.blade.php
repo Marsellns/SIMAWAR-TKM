@@ -604,7 +604,7 @@ $(function () {
                     const percentage = window.SimasterChartMetrics.format(window.SimasterChartMetrics.highcharts(point));
                     const label = point.name || this.key || this.x || point.series.name;
 
-                    return `<b>${label}</b><br><span style="color:${point.color}">●</span> ${point.series.name}: ` +
+                    return `<b>${escapeAttr(label)}</b><br><span style="color:${escapeAttr(point.color)}">●</span> ${escapeAttr(point.series.name)}: ` +
                         `<b>${value.toLocaleString('id-ID')}</b><br>Persentase total: <b>${percentage}</b>`;
                 }
             }
@@ -848,9 +848,9 @@ $(function () {
         const $legend = $('#site-owner-legend').empty();
         items.slice(0, 8).forEach(item => {
             $legend.append(`
-                <div class="d-flex justify-content-between align-items-center small py-1 px-2 rounded border-bottom site-owner-legend-row" data-owner="${item.name}">
-                    <span class="text-truncate me-2" style="max-width: 220px;">${item.name}</span>
-                    <span class="fw-bold">${item.total.toLocaleString('id-ID')} <span class="text-secondary fw-normal">(${item.percentage}%)</span></span>
+                <div class="d-flex justify-content-between align-items-center small py-1 px-2 rounded border-bottom site-owner-legend-row" data-owner="${escapeAttr(item.name)}">
+                    <span class="text-truncate me-2" style="max-width: 220px;">${escapeAttr(item.name)}</span>
+                    <span class="fw-bold">${escapeAttr(Number(item.total).toLocaleString('id-ID'))} <span class="text-secondary fw-normal">(${escapeAttr(item.percentage)}%)</span></span>
                 </div>
             `);
         });
@@ -904,7 +904,7 @@ $(function () {
             tooltip: {
                 formatter: function () {
                     const i = this.point.index;
-                    return `<b>${labels[i]}</b><br>` +
+                    return `<b>${escapeAttr(labels[i])}</b><br>` +
                         `Site dengan flagging: <b>${Number(paidCounts[i] || 0).toLocaleString('id-ID')}</b><br>` +
                         `Site pada snapshot: <b>${Number(activeSites[i] || 0).toLocaleString('id-ID')}</b><br>` +
                         `Persentase: <b>${dataAvailable[i] ? `${Number(percentages[i] || 0).toLocaleString('id-ID')}%` : 'Belum tersedia'}</b><br>` +
@@ -996,7 +996,7 @@ $(function () {
                 formatter: function () {
                     const i = this.point.index;
                     const percentage = window.SimasterChartMetrics.format(window.SimasterChartMetrics.highcharts(this.point));
-                    return `<b>${labels[i]} ${year}</b><br>` +
+                    return `<b>${escapeAttr(labels[i])} ${escapeAttr(year)}</b><br>` +
                         `Total biaya: <b>Rp ${Number(costs[i] || 0).toLocaleString('id-ID')}</b><br>` +
                         `Site memiliki tagihan: <b>${Number(siteCounts[i] || 0).toLocaleString('id-ID')}</b><br>` +
                         `Persentase total biaya: <b>${percentage}</b>`;
@@ -1063,6 +1063,15 @@ $(function () {
         if (paymentDetailRequest) paymentDetailRequest.abort();
         paymentDetailRequest = null;
     });
+
+    // Site data comes from Excel uploads, so treat it as untrusted. Unlike
+    // escapeHtml() (jQuery text()->html()), this also escapes quotes and is
+    // safe inside quoted attributes such as data-owner="..." and title="...".
+    function escapeAttr(value) {
+        return String(value ?? '').replace(/[&<>"']/g, character => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+        })[character]);
+    }
 
     function escapeHtml(value) {
         return $('<div>').text(value == null || value === '' ? '-' : String(value)).html();
@@ -1233,7 +1242,7 @@ $(function () {
             tooltip: {
                 formatter: function () {
                     const index = this.point.index;
-                    return `<b>${labels[index]}</b><br>` +
+                    return `<b>${escapeAttr(labels[index])}</b><br>` +
                         `Total tagihan: <b>Rp ${Number(amounts[index] || 0).toLocaleString('id-ID')}</b><br>` +
                         `Site: <b>${Number(siteCounts[index] || 0).toLocaleString('id-ID')}</b><br>` +
                         `Rekening: <b>${Number(recordCounts[index] || 0).toLocaleString('id-ID')}</b>`;
@@ -1554,9 +1563,9 @@ $(function () {
         items.forEach(site => {
             $tbody.append(`
                 <tr>
-                    <td class="fw-bold">${site.site_id || '—'}</td>
-                    <td class="text-truncate" style="max-width: 170px;" title="${site.site_name || ''}">${site.site_name || '—'}</td>
-                    <td class="text-wrap" style="min-width: 260px;">${site.alamat || '—'}</td>
+                    <td class="fw-bold">${escapeAttr(site.site_id || '—')}</td>
+                    <td class="text-truncate" style="max-width: 170px;" title="${escapeAttr(site.site_name || '')}">${escapeAttr(site.site_name || '—')}</td>
+                    <td class="text-wrap" style="min-width: 260px;">${escapeAttr(site.alamat || '—')}</td>
                 </tr>
             `);
         });

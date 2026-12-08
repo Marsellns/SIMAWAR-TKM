@@ -21,12 +21,17 @@ class SecurityHeaders
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation='.($siteMapPage ? '(self)' : '()'));
         $response->headers->remove('X-Powered-By');
 
+        // img-src lists the hosts pages actually load images from (map tiles,
+        // CDN stylesheet images, Filament's default avatars) instead of any
+        // https: origin, so injected markup cannot leak data through image
+        // requests to arbitrary hosts. 'unsafe-eval' stays: Filament's
+        // Alpine.js evaluates expressions with new Function().
         $csp = "default-src 'self'; " .
             "base-uri 'self'; " .
             "form-action 'self'; " .
             "frame-ancestors 'self'; " .
             "object-src 'none'; " .
-            "img-src 'self' data: blob: https:; " .
+            "img-src 'self' data: blob: https://tile.openstreetmap.org https://cdn.jsdelivr.net https://cdn.datatables.net https://code.highcharts.com https://ui-avatars.com; " .
             "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://code.jquery.com https://code.highcharts.com https://cdn.datatables.net; " .
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdn.datatables.net; " .
             "font-src 'self' data: https://fonts.gstatic.com; " .
