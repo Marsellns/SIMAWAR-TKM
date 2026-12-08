@@ -67,7 +67,7 @@ class PoHqController extends Controller
 
         return redirect()
             ->route('po-hq.index')
-            ->with('success', "PO {$po->po_number} berhasil dibuat.");
+            ->with('success', "PO {$po->po_number} created successfully.");
     }
 
     public function edit(PoHq $po_hq): View
@@ -83,7 +83,7 @@ class PoHqController extends Controller
 
         return redirect()
             ->route('po-hq.index')
-            ->with('success', "PO {$po_hq->po_number} berhasil diperbarui.");
+            ->with('success', "PO {$po_hq->po_number} updated successfully.");
     }
 
     public function destroy(PoHq $po_hq): RedirectResponse
@@ -95,6 +95,6 @@ class PoHqController extends Controller
 
         return redirect()
             ->route('po-hq.index')
-            ->with('success', "PO {$poNumber} berhasil dihapus.");
+            ->with('success', "PO {$poNumber} deleted successfully.");
     }
 }

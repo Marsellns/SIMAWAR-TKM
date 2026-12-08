@@ -11,12 +11,12 @@
     <div class="card mb-3" data-simaster-filter-panel="Filter Search All Resource">
         <div class="card-body py-2 d-flex flex-wrap align-items-center gap-3">
             <div class="d-flex align-items-center gap-2">
-                <label for="period-filter" class="form-label mb-0 small fw-semibold text-nowrap">Periode P&amp;L:</label>
+                <label for="period-filter" class="form-label mb-0 small fw-semibold text-nowrap">P&amp;L Period:</label>
                 <select id="period-filter" class="form-select form-select-sm" style="width:auto">
                     @forelse ($periods as $period)
                         <option value="{{ sprintf('%04d-%02d', $period->tahun, $period->bulan) }}">{{ sprintf('%02d/%04d', $period->bulan, $period->tahun) }}</option>
                     @empty
-                        <option value="">Belum ada data P&amp;L</option>
+                        <option value="">No P&amp;L data yet</option>
                     @endforelse
                 </select>
             </div>
@@ -51,7 +51,7 @@
 
     <div class="card">
         <div class="card-body">
-            <p class="small text-muted">Revenue, cost, dan profit berasal dari data P&amp;L bulanan pada periode terpilih. Data yang tidak tersedia atau ditandai anomali ditampilkan sebagai “-”. Baris merepresentasikan resource DAPOT/ANT; satu site dapat memiliki beberapa resource.</p>
+            <p class="small text-muted">Revenue, cost, and profit come from the monthly P&amp;L data for the selected period. Data that is unavailable or marked as an anomaly is shown as “-”. Rows represent DAPOT/ANT resources; one site can have several resources.</p>
             <table id="search-resource-table" class="display align-middle text-nowrap" style="width:100%; cursor:pointer">
                 <thead><tr>
                     <th>No</th><th>Site ID</th><th>DAPOT–Site Name</th><th>DAPOT–Class</th>
@@ -69,7 +69,7 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title">Detail Search Resource: <span id="search-resource-detail-title"></span></h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
                     <table class="table table-bordered align-middle mb-0"><tbody id="search-resource-detail-body"></tbody></table>
@@ -148,7 +148,7 @@ $(function () {
         $('#search-resource-detail-title').text(data.site_id || 'Detail Resource');
         $('#search-resource-site-360').attr('href', @json(route('data-potensi.site-360.index')) + '?site=' + encodeURIComponent(data.site_id));
         const rows = [
-            ['Periode P&L', data.periode],
+            ['P&L Period', data.periode],
             ['DAPOT–ID Pel', data.id_pel], ['ANT–Site', data.ant_site],
             ['ANT–RTP', data.ant_rtp], ['ANT–Type', data.ant_type],
             ['ANT–Tgl Update', data.ant_tgl_update], ['ANT–Alamat', data.ant_alamat],

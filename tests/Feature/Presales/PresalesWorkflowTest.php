@@ -41,7 +41,7 @@ class PresalesWorkflowTest extends TestCase
         $this->actingAs($admin)->get(route('presales.index'))
             ->assertOk()->assertSee('Dokumen Presales Uji');
         $this->actingAs($admin)->get(route('presales.show', $document))
-            ->assertOk()->assertSee('Riwayat waktu')->assertSee('WIB');
+            ->assertOk()->assertSee('Time & action history')->assertSee('WIB');
 
         foreach (['manager_nop', 'manager_sq', 'manager_nos', 'manager_nbae'] as $role) {
             $manager = $this->userWithRole($role);

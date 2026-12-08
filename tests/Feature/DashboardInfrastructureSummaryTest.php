@@ -31,7 +31,7 @@ class DashboardInfrastructureSummaryTest extends TestCase
         $response = $this->actingAs($this->userWithRole('viewer'))
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('Site Sewa Lahan &amp; Combat', false)
+            ->assertSee('Sewa Lahan &amp; Combat Sites', false)
             ->assertViewHas('infraTotal', 5);
 
         $this->assertSame(5, $response->viewData('moduleDataComposition')['infrastructure']['count']);

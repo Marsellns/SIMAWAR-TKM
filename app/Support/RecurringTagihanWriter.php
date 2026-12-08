@@ -41,11 +41,11 @@ final class RecurringTagihanWriter
                 }
                 $matches = $query->limit(2)->get();
                 if ($matches->count() > 1) {
-                    throw ValidationException::withMessages(['dataset_file' => 'Ada beberapa kontrak untuk termin ini. Gunakan tombol Rincian CSV agar Recurring ID sumber tetap disertakan.']);
+                    throw ValidationException::withMessages(['dataset_file' => 'There are several contracts for this term. Use the Detail CSV button so the source Recurring ID is still included.']);
                 }
                 $existing = $matches->first();
                 if ($existing && $rejectExisting) {
-                    throw ValidationException::withMessages(['site_code' => 'Site dengan identitas kontrak/periode yang sama sudah ada. Periksa data yang sudah tersimpan.'])
+                    throw ValidationException::withMessages(['site_code' => 'A site with the same contract/period identity already exists. Check the saved data.'])
                         ->errorBag('infrastructureManual');
                 }
                 $record['updated_at'] = now();

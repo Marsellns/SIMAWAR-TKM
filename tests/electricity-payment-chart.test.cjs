@@ -24,8 +24,8 @@ test('payment chart keeps missing periods empty while retaining a real zero paym
         data_available: [true, true, false],
     }, { text: 'white', gridLine: 'gray' });
     assert.deepEqual(Array.from(chart.series[0].data, point => point.y), [50, 0, null]);
-    assert.match(caption, /site pada snapshot/);
-    assert.match(caption, /tanpa data tidak dihitung sebagai 0%/);
+    assert.match(caption, /sites in the snapshot/);
+    assert.match(caption, /Months without data are not counted as 0%/);
 });
 
 test('payment count labels remain complete above the columns with room for a full year', () => {
@@ -90,8 +90,8 @@ test('payment detail discards stale responses and finishes loading on timeout or
     requests[0].resolve({ total: 99, sites: [{ site_id: 'STALE' }] });
     assert.doesNotMatch(content.get('#electricity-payment-detail-body'), /STALE/);
     requests[1].reject({ statusText: 'timeout' });
-    assert.match(content.get('#electricity-payment-detail-summary'), /terlalu lama/);
-    assert.doesNotMatch(content.get('#electricity-payment-detail-body'), /Memuat data/);
+    assert.match(content.get('#electricity-payment-detail-summary'), /too long to respond/);
+    assert.doesNotMatch(content.get('#electricity-payment-detail-body'), /Loading data/);
     requests[1].finish();
     assert.equal(context.paymentDetailRequest, null);
 

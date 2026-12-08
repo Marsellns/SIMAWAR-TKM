@@ -9,7 +9,7 @@
     </div>
 
     {{-- Toolbar --}}
-    <div class="card mb-3" data-simaster-filter-panel="Pengaturan Data Recurring ANT &amp; IPAS">
+    <div class="card mb-3" data-simaster-filter-panel="Recurring ANT &amp; IPAS Data Settings">
         <div class="card-body py-2 d-flex flex-wrap align-items-center gap-3">
             <div class="d-flex align-items-center gap-2">
                 <label for="page-size" class="form-label mb-0 small fw-semibold text-nowrap">Show:</label>
@@ -47,12 +47,12 @@
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Detail Recurring <span id="detail-title"></span></h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                    <h5 class="modal-title">Recurring Details <span id="detail-title"></span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body" id="detail-body"></div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
                 </div>
             </div>
         </div>
@@ -98,12 +98,12 @@ $(function () {
 
     function esc(v) { return $('<div>').text(v == null || v === '' ? '-' : String(v)).html(); }
     function fmtMoney(v) { return v == null || v === '' ? '-' : new Intl.NumberFormat('id-ID').format(v); }
-    function fmtDate(v) { if (!v) return '-'; const d = new Date(v); return isNaN(d) ? esc(v) : d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }); }
+    function fmtDate(v) { if (!v) return '-'; const d = new Date(v); return isNaN(d) ? esc(v) : d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }); }
 
     function renderDetail(d) {
         return `<div class="detail-block">
             <table class="table table-bordered table-sm">
-                <tr><td colspan="4" class="section-title">Detail Contract</td></tr>
+                <tr><td colspan="4" class="section-title">Contract Details</td></tr>
                 <tr><th>Contract Description</th><td colspan="3">${esc(d.contract_description)}</td></tr>
                 <tr><th>Source ID</th><td>${esc(d.source_id)}</td><th>SOW ID</th><td>${esc(d.sow_id)}</td></tr>
                 <tr><th>SOW Detail</th><td colspan="3">${esc(d.sow_detail)}</td></tr>

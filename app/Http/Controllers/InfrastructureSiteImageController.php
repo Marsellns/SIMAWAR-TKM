@@ -51,11 +51,11 @@ class InfrastructureSiteImageController extends Controller
             'image/jpeg' => 'jpg',
             'image/png' => 'png',
             'image/webp' => 'webp',
-            default => throw ValidationException::withMessages(['photo' => 'Gunakan gambar JPG, PNG, atau WebP.']),
+            default => throw ValidationException::withMessages(['photo' => 'Use a JPG, PNG, or WebP image.']),
         };
         $disk = Storage::disk('private');
         $stored = $photo->storeAs(self::DIRECTORY, basename($this->path($siteCode, $extension)), 'private');
-        abort_unless($stored, 500, 'Foto site tidak dapat disimpan.');
+        abort_unless($stored, 500, 'The site photo could not be saved.');
 
         foreach (self::EXTENSIONS as $otherExtension) {
             if ($otherExtension !== $extension) {
@@ -75,7 +75,7 @@ class InfrastructureSiteImageController extends Controller
             $disk->delete($this->path($siteCode, $extension));
         }
 
-        return response()->json(['message' => 'Foto site dihapus.']);
+        return response()->json(['message' => 'Site photo deleted.']);
     }
 
     private function siteCode(Request $request): string
@@ -91,7 +91,7 @@ class InfrastructureSiteImageController extends Controller
             SewaLahanRenewal::query()->where('site_code', $siteCode)->exists()
                 || CombatSite::query()->where('site_code', $siteCode)->exists(),
             404,
-            'Site tidak ditemukan.'
+            'Site not found.'
         );
     }
 

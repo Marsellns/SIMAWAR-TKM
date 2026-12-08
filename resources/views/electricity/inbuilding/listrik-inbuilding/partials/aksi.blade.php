@@ -6,11 +6,11 @@
         Edit
     </button>
 
-    <form action="{{ route('electricity.inbuilding.listrik-inbuilding.destroy', $item) }}" method="POST" class="d-inline" onsubmit="return confirm('Apakah Anda yakin ingin menghapus data Listrik Inbuilding site {{ $item->site_id }}?');">
+    <form action="{{ route('electricity.inbuilding.listrik-inbuilding.destroy', $item) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete the Listrik Inbuilding data for site {{ $item->site_id }}?');">
         @csrf
         @method('DELETE')
-        <button type="submit" class="btn btn-outline-danger btn-sm" title="Hapus Data">
-            Hapus
+        <button type="submit" class="btn btn-outline-danger btn-sm" title="Delete Data">
+            Delete
         </button>
     </form>
 </div>

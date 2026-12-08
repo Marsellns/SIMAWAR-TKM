@@ -68,7 +68,7 @@ class UploadPreviewTest extends TestCase
 
         $this->post(route('operations.preview.confirm', ['dataset' => 'site-owner', 'token' => $token]))
             ->assertRedirect(route('data-potensi.site-owner.index'))
-            ->assertSessionHas('success', '3 baris disimpan. Data lain tetap tersedia.');
+            ->assertSessionHas('success', '3 rows saved. Other data is kept.');
 
         $this->assertDatabaseHas('site_owners', ['site_code' => 'KEEP', 'nop' => 'BEKASI']);
         $this->assertDatabaseHas('site_owners', ['site_code' => 'NEW1', 'site_name' => 'New Site']);

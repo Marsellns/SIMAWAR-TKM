@@ -55,7 +55,7 @@
                 const $badge = $('<span>', {
                     class: 'badge simaster-filter-badge text-truncate',
                     style: 'max-width: 220px;',
-                    text: 'Memuat...',
+                    text: 'Loading...',
                 });
 
                 const $caret = $('<span class="small opacity-75 ms-auto">▾</span>');
@@ -86,12 +86,12 @@
                     }).on('error', function () {
                         $(this).replaceWith(fallbackFunnelSvg);
                     }),
-                    $('<strong>', { class: 'small', text: hasNop ? 'Filter Periode & NOP' : 'Filter Periode' })
+                    $('<strong>', { class: 'small', text: hasNop ? 'Period & NOP Filter' : 'Period Filter' })
                 );
                 const $closeBtn = $('<button>', {
                     type: 'button',
                     class: 'btn-close btn-close-sm simaster-period-close',
-                    'aria-label': 'Tutup',
+                    'aria-label': 'Close',
                 }).on('click', function () {
                     $pickerMenu.removeClass('show');
                     $pickerButton.attr('aria-expanded', 'false');
@@ -101,15 +101,15 @@
                 // Section: Tahun
                 const $yearSection = $('<div>', { class: 'mb-2' });
                 const $yearRow = $('<div>', { class: 'd-flex align-items-center justify-content-between' });
-                $yearRow.append($('<span>', { class: 'small fw-semibold text-secondary', text: 'Tahun:' }));
+                $yearRow.append($('<span>', { class: 'small fw-semibold text-secondary', text: 'Year:' }));
 
                 const $yearStepper = $('<div>', { class: 'd-flex align-items-center gap-1' });
                 const $previousYear = $('<button>', {
                     type: 'button',
                     class: 'btn btn-outline-secondary btn-sm simaster-year-btn',
                     text: '‹',
-                    title: 'Tahun sebelumnya',
-                    'aria-label': 'Tahun sebelumnya',
+                    title: 'Previous year',
+                    'aria-label': 'Previous year',
                 });
                 const $yearText = $('<input>', {
                     id: pickerId + '-year',
@@ -117,16 +117,16 @@
                     type: 'number',
                     min: 2000,
                     max: 2100,
-                    title: 'Ketik tahun',
-                    'aria-label': 'Tahun',
+                    title: 'Type a year',
+                    'aria-label': 'Year',
                     style: 'width: 80px; padding: 2px 4px;',
                 });
                 const $nextYear = $('<button>', {
                     type: 'button',
                     class: 'btn btn-outline-secondary btn-sm simaster-year-btn',
                     text: '›',
-                    title: 'Tahun berikutnya',
-                    'aria-label': 'Tahun berikutnya',
+                    title: 'Next year',
+                    'aria-label': 'Next year',
                 });
                 $yearStepper.append($previousYear, $yearText, $nextYear);
                 $yearRow.append($yearStepper);
@@ -135,7 +135,7 @@
                 // Section: Bulan
                 const $monthSection = $('<div>', { class: 'mb-2' });
                 const $monthHeader = $('<div>', { class: 'd-flex align-items-center justify-content-between mb-1' });
-                $monthHeader.append($('<span>', { class: 'small fw-semibold text-secondary', text: 'Bulan:' }));
+                $monthHeader.append($('<span>', { class: 'small fw-semibold text-secondary', text: 'Month:' }));
 
                 const $allMonths = $('<label>', {
                     class: 'form-check-label small d-flex align-items-center gap-1 text-primary mb-0',
@@ -146,7 +146,7 @@
                     class: 'form-check-input mt-0 simaster-all-months',
                     type: 'checkbox',
                 });
-                $allMonths.append($allMonthsInput, $('<span>', { class: 'fw-semibold', text: 'Semua bulan' }));
+                $allMonths.append($allMonthsInput, $('<span>', { class: 'fw-semibold', text: 'All months' }));
                 $monthHeader.append($allMonths);
 
                 const $monthGrid = $('<div>', {
@@ -155,8 +155,8 @@
                 });
                 const months = [
                     [1, 'Jan'], [2, 'Feb'], [3, 'Mar'], [4, 'Apr'],
-                    [5, 'Mei'], [6, 'Jun'], [7, 'Jul'], [8, 'Ags'],
-                    [9, 'Sep'], [10, 'Okt'], [11, 'Nov'], [12, 'Des'],
+                    [5, 'May'], [6, 'Jun'], [7, 'Jul'], [8, 'Aug'],
+                    [9, 'Sep'], [10, 'Oct'], [11, 'Nov'], [12, 'Dec'],
                 ];
                 months.forEach(function ([monthNum, monthName]) {
                     $monthGrid.append($('<button>', {
@@ -174,13 +174,13 @@
                 let $nopSearchInput = null;
                 if (hasNop) {
                     $nopSection = $('<div>', { class: 'simaster-nop-section pt-2 border-top mb-2' });
-                    $nopSection.append($('<div>', { class: 'small fw-semibold text-secondary mb-1', text: 'Nomor Objek Pajak (NOP):' }));
+                    $nopSection.append($('<div>', { class: 'small fw-semibold text-secondary mb-1', text: 'Tax Object Number (NOP):' }));
                     $nopSearchInput = $('<input>', {
                         id: pickerId + '-nop-search',
                         type: 'text',
                         class: 'form-control form-control-sm mb-1 simaster-nop-search',
-                        placeholder: 'Cari NOP...',
-                        'aria-label': 'Cari NOP',
+                        placeholder: 'Search NOP...',
+                        'aria-label': 'Search NOP',
                     }).on('input', function () {
                         const q = this.value.toLowerCase().trim();
                         if ($nopSelectInside) {
@@ -197,7 +197,7 @@
                         id: pickerId + '-nop',
                         class: 'form-select form-select-sm simaster-picker-nop',
                         style: 'width: 100%;',
-                        'aria-label': 'Nomor Objek Pajak (NOP)',
+                        'aria-label': 'Tax Object Number (NOP)',
                     });
 
                     $nopSection.append($nopSearchInput, $nopSelectInside);
@@ -208,7 +208,7 @@
                 const $applyBtn = $('<button>', {
                     type: 'button',
                     class: 'btn btn-sm btn-primary w-100 d-flex align-items-center justify-content-center gap-1 text-white shadow-sm simaster-period-apply',
-                    html: '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16"><path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425a.247.247 0 0 1 .02-.022Z"/></svg> <span>Tutup &amp; Terapkan</span>',
+                    html: '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16"><path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425a.247.247 0 0 1 .02-.022Z"/></svg> <span>Close &amp; Apply</span>',
                 }).on('click', function () {
                     $pickerMenu.removeClass('show');
                     $pickerButton.attr('aria-expanded', 'false');
@@ -270,8 +270,8 @@
                     $yearText.val(String(year));
 
                     let periodText = all
-                        ? 'Semua Bulan ' + year
-                        : (months[month - 1]?.[1] || 'Bulan ' + month) + ' ' + year;
+                        ? 'All Months ' + year
+                        : (months[month - 1]?.[1] || 'Month ' + month) + ' ' + year;
 
                     let badgeText = periodText;
                     let fullTitle = periodText;
@@ -280,9 +280,9 @@
                         syncNopOptions();
                         const nopVal = $nop.val();
                         const selectedOption = $nop.find('option:selected');
-                        const nopText = selectedOption.length ? selectedOption.text().trim() : (nopVal || 'Semua NOP');
-                        const isAllNop = !nopVal || nopVal === '' || nopText.toLowerCase().includes('semua');
-                        const displayNop = isAllNop ? 'Semua NOP' : (nopText.startsWith('NOP') ? nopText : 'NOP ' + nopText);
+                        const nopText = selectedOption.length ? selectedOption.text().trim() : (nopVal || 'All NOP');
+                        const isAllNop = !nopVal || nopVal === '' || (nopText.toLowerCase().includes('semua') || nopText.toLowerCase().includes('all'));
+                        const displayNop = isAllNop ? 'All NOP' : (nopText.startsWith('NOP') ? nopText : 'NOP ' + nopText);
 
                         badgeText = periodText + ' · ' + displayNop;
                         fullTitle = 'Filter: ' + periodText + ' | ' + displayNop;
@@ -395,8 +395,8 @@
             if ($dashboardPeriod.length) {
                 const months = [
                     [1, 'Jan'], [2, 'Feb'], [3, 'Mar'], [4, 'Apr'],
-                    [5, 'Mei'], [6, 'Jun'], [7, 'Jul'], [8, 'Ags'],
-                    [9, 'Sep'], [10, 'Okt'], [11, 'Nov'], [12, 'Des'],
+                    [5, 'May'], [6, 'Jun'], [7, 'Jul'], [8, 'Aug'],
+                    [9, 'Sep'], [10, 'Oct'], [11, 'Nov'], [12, 'Dec'],
                 ];
                 const $button = $('<button>', {
                     type: 'button',
@@ -413,8 +413,8 @@
                     type: 'number', min: 2000, max: 2100,
                     class: 'form-control form-control-sm text-center',
                     style: 'width: 90px;',
-                    title: 'Ketik tahun',
-                    'aria-label': 'Tahun dashboard',
+                    title: 'Type a year',
+                    'aria-label': 'Dashboard year',
                 });
                 const $months = $('<div>', {
                     class: 'd-grid gap-1 mt-2',
@@ -422,7 +422,7 @@
                 });
                 const $all = $('<label>', { class: 'form-check small mt-2' }).append(
                     $('<input>', { id: 'simaster-dashboard-period-all-months', type: 'checkbox', class: 'form-check-input' }),
-                    $('<span>', { class: 'form-check-label', text: ' Semua bulan' })
+                    $('<span>', { class: 'form-check-label', text: ' All months' })
                 );
                 const $yearRow = $('<div>', {
                     class: 'd-flex align-items-center justify-content-between',
@@ -453,7 +453,7 @@
                     const year = dashboardYear();
                     const month = dashboardMonth();
                     $yearInput.val(year);
-                    $button.text(month === 0 ? 'Semua bulan ' + year : (months[month - 1]?.[1] || 'Pilih bulan') + ' ' + year);
+                    $button.text(month === 0 ? 'All months ' + year : (months[month - 1]?.[1] || 'Select month') + ' ' + year);
                     $all.find('input').prop('checked', month === 0);
                     $months.children().toggleClass('btn-primary text-white', false)
                         .filter('[data-month="' + month + '"]').addClass('btn-primary text-white');
@@ -461,7 +461,7 @@
                 function setDashboardPeriod(year, month) {
                     const value = year + '-' + month;
                     if (!$dashboardPeriod.find('option[value="' + value + '"]').length) {
-                        $dashboardPeriod.append($('<option>').val(value).text(month ? months[month - 1][1] + ' ' + year : 'Semua bulan ' + year));
+                        $dashboardPeriod.append($('<option>').val(value).text(month ? months[month - 1][1] + ' ' + year : 'All months ' + year));
                     }
                     $dashboardPeriod.val(value).trigger('change');
                     syncDashboardPicker();
@@ -573,11 +573,11 @@
                     <aside class="simaster-filter-drawer" id="${popupId}" role="dialog" aria-modal="true" aria-labelledby="${popupId}-title">
                         <div class="simaster-filter-drawer-header">
                             <h2 class="simaster-filter-drawer-title" id="${popupId}-title"></h2>
-                            <button type="button" class="btn-close simaster-filter-close ms-auto" aria-label="Tutup filter"></button>
+                            <button type="button" class="btn-close simaster-filter-close ms-auto" aria-label="Close filter"></button>
                         </div>
                         <div class="simaster-filter-drawer-body"></div>
                         ${periodMenu || formSubmit ? '' : `<div class="simaster-filter-drawer-footer">
-                            <button type="button" class="btn btn-primary w-100 simaster-filter-apply">Selesai</button>
+                            <button type="button" class="btn btn-primary w-100 simaster-filter-apply">Done</button>
                         </div>`}
                     </aside>`;
                 const popupBody = overlay.querySelector('.simaster-filter-drawer-body');
@@ -602,7 +602,7 @@
                         footer.className = 'simaster-filter-drawer-footer';
                         popup.appendChild(footer);
                         const label = periodApply?.querySelector('span');
-                        if (label) label.textContent = 'Selesai';
+                        if (label) label.textContent = 'Done';
                     } else {
                         periodMenu.appendChild(source);
                     }

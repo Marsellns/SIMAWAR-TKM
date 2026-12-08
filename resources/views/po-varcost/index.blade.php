@@ -9,7 +9,7 @@
             @include('operations.actions', ['dataset' => 'po-varcost', 'entryLabel' => 'Upload Excel'])
             <a id="download-excel" href="{{ route('po-varcost.export-excel') }}" class="btn btn-success btn-sm d-inline-flex align-items-center gap-1 text-nowrap"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M.5 9.9a.5.5 0 0 1 .5.1v2.5A1.5 1.5 0 0 0 2.5 14h11a1.5 1.5 0 0 0 1.5-1.5V10a.5.5 0 0 1 1 0v2.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 0 12.5V10a.5.5 0 0 1 .5-.1"/><path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708z"/></svg> Excel</a>
             @role('admin')
-                <button type="button" class="btn btn-brand btn-sm" id="add-po-varcost">Tambah Data</button>
+                <button type="button" class="btn btn-brand btn-sm" id="add-po-varcost">Add Data</button>
             @endrole
         </div>
     </div>
@@ -50,7 +50,7 @@
                 <thead>
                     <tr>
                         <th>No</th>
-                        @role('admin')<th>Aksi</th>@endrole
+                        @role('admin')<th>Actions</th>@endrole
                         <th>PO Number</th>
                         <th>Capex/Opex</th>
                         <th>Description</th>
@@ -70,8 +70,8 @@
             <div class="modal-dialog modal-lg">
                 <form id="po-varcost-form" class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title" id="po-varcost-modal-title">Tambah Data PO Varcost</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                        <h5 class="modal-title" id="po-varcost-modal-title">Add PO Varcost Data</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
                         <div id="po-varcost-errors" class="alert alert-danger d-none"></div>
@@ -107,8 +107,8 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
-                        <button type="submit" class="btn btn-brand">Simpan</button>
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-brand">Save</button>
                     </div>
                 </form>
             </div>
@@ -174,7 +174,7 @@ $(function () {
         editingId = null;
         $('#po-varcost-form')[0].reset();
         $('#po_year').val(new Date().getFullYear());
-        $('#po-varcost-modal-title').text('Tambah Data PO Varcost');
+        $('#po-varcost-modal-title').text('Add PO Varcost Data');
         $('#po-varcost-errors').addClass('d-none').empty();
     }
 
@@ -200,13 +200,13 @@ $(function () {
 
     $('#po-varcost-table').on('click', '.delete-po', function () {
         const id = $(this).data('id');
-        if (!window.confirm('Hapus data PO Varcost ini?')) return;
+        if (!window.confirm('Delete this PO Varcost data?')) return;
         fetch(`${@json(url('po-varcost'))}/${id}`, {
             method: 'DELETE',
             headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' }
         }).then(async response => {
             const payload = await response.json();
-            if (!response.ok) throw new Error(payload.message || 'Gagal menghapus data.');
+            if (!response.ok) throw new Error(payload.message || 'Failed to delete data.');
             table.ajax.reload(null, false);
         }).catch(error => window.alert(error.message));
     });
@@ -224,7 +224,7 @@ $(function () {
             const body = await response.json();
             if (!response.ok) {
                 const messages = Object.values(body.errors || {}).flat();
-                throw new Error(messages.join('<br>') || body.message || 'Gagal menyimpan data.');
+                throw new Error(messages.join('<br>') || body.message || 'Failed to save data.');
             }
             modal.hide();
             table.ajax.reload(null, false);

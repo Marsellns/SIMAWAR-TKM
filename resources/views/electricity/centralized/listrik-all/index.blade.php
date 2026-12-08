@@ -7,7 +7,7 @@
         <div>
             <h1 class="h4 mb-1">Electricity — Listrik All</h1>
             <p class="text-body-secondary mb-0 small">
-                Matriks nilai Flagging pembayaran per rekening PLN. Kolom Inquiry merupakan tagihan dan tidak dihitung sebagai pembayaran.
+                Matrix of Flagging payment values per PLN account. The Inquiry column is a bill and is not counted as a payment.
             </p>
         </div>
         <div class="d-flex gap-2">
@@ -23,9 +23,9 @@
         <div class="modal fade" id="listrikAllUploadModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-lg modal-dialog-centered"><div class="modal-content">
             <form method="POST" action="{{ route('electricity.centralized.listrik-all.upload') }}" enctype="multipart/form-data">
                 @csrf
-                <div class="modal-header"><h5 class="modal-title">Upload Listrik All</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
-                <div class="modal-body"><p class="small text-body-secondary">Upload file sesuai format Dataset/03 Electricity/Centralized/Listrik All. Data lama akan diganti dengan file terbaru.</p><input type="file" name="listrik_all_file" class="form-control" accept=".xls,.xlsx" required></div>
-                <div class="modal-footer"><button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button><button type="submit" class="btn btn-brand btn-sm">Upload dan Perbarui</button></div>
+                <div class="modal-header"><h5 class="modal-title">Upload Listrik All</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+                <div class="modal-body"><p class="small text-body-secondary">Upload a file that follows the format Dataset/03 Electricity/Centralized/Listrik All. Old data will be replaced by the latest file.</p><input type="file" name="listrik_all_file" class="form-control" accept=".xls,.xlsx" required></div>
+                <div class="modal-footer"><button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-brand btn-sm">Upload and Update</button></div>
             </form>
         </div></div></div>
         @endrole
@@ -44,9 +44,9 @@
                 </select>
             </div>
 
-            {{-- Filter Year (Tahun) --}}
+            {{-- Year Filter --}}
             <div class="d-flex align-items-center gap-2">
-                <label for="filter-tahun" class="form-label mb-0 small fw-semibold text-nowrap">Year (Tahun):</label>
+                <label for="filter-tahun" class="form-label mb-0 small fw-semibold text-nowrap">Year:</label>
                 <select id="filter-tahun" class="form-select form-select-sm" style="min-width: 120px;">
                     @foreach ($years as $y)
                         <option value="{{ $y }}" @selected($y == $selectedYear)>{{ $y }}</option>
@@ -97,14 +97,14 @@
         <div class="modal-dialog modal-lg modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Rincian Rekapitulasi Tagihan 12 Bulan — <span id="modal-site-title" class="fw-bold"></span></h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                    <h5 class="modal-title">12-Month Bill Recap Details — <span id="modal-site-title" class="fw-bold"></span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body" id="modal-site-body">
-                    <div class="text-center text-body-secondary py-3">Memuat data rincian...</div>
+                    <div class="text-center text-body-secondary py-3">Loading detail data...</div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
                 </div>
             </div>
         </div>
@@ -197,7 +197,7 @@ $(function () {
 
         $('#modal-site-title').text((row.site_id ?? '-') + ' (' + (row.site_name ?? '-') + ')');
 
-        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
         const mKeys = ['jan', 'feb', 'mar', 'apr', 'mei', 'jun', 'jul', 'ags', 'sep', 'okt', 'nov', 'des'];
 
         const chartData = [];
@@ -216,7 +216,7 @@ $(function () {
         const html = `
         <div class="detail-block">
             <table class="table table-bordered table-sm mb-3">
-                <tr><td colspan="4" class="section-title">Informasi Site & Pelanggan</td></tr>
+                <tr><td colspan="4" class="section-title">Site & Customer Information</td></tr>
                 <tr>
                     <th>Site ID</th><td><span class="badge text-bg-light border">${esc(row.site_id)}</span></td>
                     <th>ID Pelanggan</th><td><span class="fw-bold">${esc(row.id_pelanggan)}</span></td>
@@ -226,15 +226,15 @@ $(function () {
                     <th>Gol. Tarif / Unit</th><td>${esc(row.gol_tarif)} / ${esc(row.unit_pln)}</td>
                 </tr>
                 <tr>
-                    <th>Total Tagihan Setahun</th><td class="fw-bold text-primary">${fmtRupiah(totalYear)}</td>
-                    <th>Rata-rata per Bulan</th><td class="fw-bold">${fmtRupiah(avgMonth)}</td>
+                    <th>Total Annual Bill</th><td class="fw-bold text-primary">${fmtRupiah(totalYear)}</td>
+                    <th>Monthly Average</th><td class="fw-bold">${fmtRupiah(avgMonth)}</td>
                 </tr>
             </table>
 
-            {{-- Grafik 12 Bulan --}}
+            {{-- 12-Month Chart --}}
             <div class="card border mb-3">
                 <div class="card-header py-2">
-                    <span class="small fw-semibold">Grafik Diagram Batang Tagihan 12 Bulan (Tahun ${$('#filter-tahun').val()})</span>
+                    <span class="small fw-semibold">12-Month Bill Bar Chart (Year ${$('#filter-tahun').val()})</span>
                 </div>
                 <div class="card-body p-2">
                     <div id="modal-listrik-chart" style="height: 240px; width: 100%;"></div>
@@ -274,12 +274,12 @@ $(function () {
                 style: { color: isDark ? '#F8FAFC' : '#1E293B' },
                 formatter: function () {
                     const percentage = window.SimasterChartMetrics.format(window.SimasterChartMetrics.highcharts(this.point));
-                    return `<b>${this.x}</b>: ${fmtRupiah(this.y)}<br>Persentase total tagihan: <b>${percentage}</b>`;
+                    return `<b>${this.x}</b>: ${fmtRupiah(this.y)}<br>Percentage of total bills: <b>${percentage}</b>`;
                 }
             },
             plotOptions: { column: { borderWidth: 0, colorByPoint: true, borderRadius: 3 } },
             series: [{
-                name: 'Tagihan Listrik',
+                name: 'Electricity Bill',
                 data: chartData
             }]
         });

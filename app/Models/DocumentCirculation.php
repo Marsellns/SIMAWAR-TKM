@@ -66,7 +66,7 @@ class DocumentCirculation extends Model
 
     public function currentStepName(): string
     {
-        return self::STEPS[$this->current_step] ?? 'Selesai';
+        return self::STEPS[$this->current_step] ?? 'Completed';
     }
 
     /**

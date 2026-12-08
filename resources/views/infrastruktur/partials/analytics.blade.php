@@ -4,7 +4,7 @@
          @if ($scope === 'all') id="infrastructure-data" @endif>
     @php($isOwnershipSubmodule = $scope === 'sewa' && in_array(strtolower(trim((string) (request('ownership_scope') ?: (request('filter_field') === 'ownership' ? request('filter_value') : '')))), ['telkomsel', 'tp'], true))
     @if ($scope !== 'all')
-        <h2 class="h5 mb-3">Analitik {{ $scope === 'sewa' ? 'Sewa Lahan' : 'Combat' }}</h2>
+        <h2 class="h5 mb-3">{{ $scope === 'sewa' ? 'Sewa Lahan' : 'Combat' }} Analytics</h2>
     @endif
     @if ($scope !== 'all')
     <div class="row g-3 mb-3">
@@ -12,7 +12,7 @@
             ['id' => 'total', 'label' => 'Total Site', 'class' => 'primary', 'icon' => 'tower'],
             ['id' => 'active', 'label' => 'Status On Air', 'class' => 'success', 'icon' => 'check'],
             ['id' => 'off_air', 'label' => 'Status Off Air', 'class' => 'warning', 'icon' => 'offline'],
-            ['id' => 'without_pks', 'label' => 'Site tanpa Nomor PKS', 'class' => 'danger', 'icon' => 'alert'],
+            ['id' => 'without_pks', 'label' => 'Sites without PKS Number', 'class' => 'danger', 'icon' => 'alert'],
         ] as $card)
             <div class="col-xl-3 col-md-6 col-12">
                 <div class="card h-100 border-{{ $card['class'] }} infra-card-link infra-summary-card"
@@ -50,16 +50,16 @@
     </div>
     @endif
     @php($charts = [
-        ['id' => 'status', 'title' => 'Komposisi Status Site', 'type' => 'pie', 'key' => 'status'],
+        ['id' => 'status', 'title' => 'Site Status Composition', 'type' => 'pie', 'key' => 'status'],
         ['id' => 'owner', 'title' => 'Site Owner', 'type' => 'pie', 'key' => 'owners'],
-        ['id' => 'renewal', 'title' => $scope === 'combat' ? 'Distribusi Tahun Justi Combat' : 'Distribusi Tahun Renewal Sewa Lahan', 'type' => 'column', 'key' => 'renewal_years'],
+        ['id' => 'renewal', 'title' => $scope === 'combat' ? 'Combat Justi Year Distribution' : 'Sewa Lahan Renewal Year Distribution', 'type' => 'column', 'key' => 'renewal_years'],
         ['id' => 'pks-status', 'title' => 'PKS Status', 'type' => 'pie', 'key' => 'pks_status'],
         ['id' => 'nop', 'title' => 'NOP Site', 'type' => 'pie', 'key' => 'nop'],
         ['id' => 'vendor', 'title' => 'Site Owner', 'type' => 'column', 'key' => 'vendor'],
         ['id' => 'health', 'title' => 'Contract Health / Aging Masa Sewa', 'type' => 'pie', 'key' => 'health'],
         ['id' => 'pipeline', 'title' => 'Renewal Pipeline', 'type' => 'bar', 'key' => 'pipeline', 'height' => 320, 'wide_on_overview' => true],
-        ['id' => 'aging', 'title' => 'Rata-rata Process Aging (hari)', 'type' => 'column', 'key' => 'aging', 'height' => 360],
-        ['id' => 'geography', 'title' => 'Konsentrasi Area / Kota', 'type' => 'bar', 'key' => 'geography', 'height' => 360],
+        ['id' => 'aging', 'title' => 'Average Process Aging (days)', 'type' => 'column', 'key' => 'aging', 'height' => 360],
+        ['id' => 'geography', 'title' => 'Area / City Concentration', 'type' => 'bar', 'key' => 'geography', 'height' => 360],
     ])
     @if ($scope === 'all')
         @php($charts = array_values(array_filter($charts, fn ($chart) => in_array($chart['key'], ['pks_status', 'nop', 'vendor', 'health', 'pipeline', 'aging', 'geography'], true))))
@@ -81,9 +81,9 @@
         'process' => ['aging', 'geography'],
     ])
     @if ($scope !== 'all')
-        <div class="alert alert-info infra-empty-state d-none" role="status">Belum ada transaksi {{ $scope === 'sewa' ? 'Sewa Lahan' : 'Combat' }} untuk cakupan ini pada dataset aktif.</div>
-        <div class="enterprise-tabs-nav infra-module-tabs mb-3" role="tablist" aria-label="Bagian analitik {{ $scope === 'sewa' ? 'Sewa Lahan' : 'Combat' }}">
-            @foreach (['performance' => 'Site Performance', 'risk' => 'PKS & Masa Sewa', 'renewal' => 'Perpanjangan', 'distribution' => 'Distribusi Site', 'process' => 'Proses & Wilayah'] as $tabId => $tabLabel)
+        <div class="alert alert-info infra-empty-state d-none" role="status">No {{ $scope === 'sewa' ? 'Sewa Lahan' : 'Combat' }} transactions for this scope in the active dataset yet.</div>
+        <div class="enterprise-tabs-nav infra-module-tabs mb-3" role="tablist" aria-label="{{ $scope === 'sewa' ? 'Sewa Lahan' : 'Combat' }} analytics sections">
+            @foreach (['performance' => 'Site Performance', 'risk' => 'PKS & Lease Period', 'renewal' => 'Renewal', 'distribution' => 'Site Distribution', 'process' => 'Process & Region'] as $tabId => $tabLabel)
                 <button type="button" class="enterprise-tab-btn {{ $loop->first ? 'active' : '' }}" id="infra-{{ $scope }}-tab-{{ $tabId }}" data-infra-section="{{ $tabId }}" role="tab" aria-controls="infra-{{ $scope }}-panel-{{ $tabId }}" aria-selected="{{ $loop->first ? 'true' : 'false' }}" tabindex="{{ $loop->first ? '0' : '-1' }}">{{ $tabLabel }}</button>
             @endforeach
         </div>
@@ -98,33 +98,33 @@
     <div class="infra-alert-panel mb-3" role="status" aria-live="polite">
         <div class="small fw-semibold text-uppercase text-body-secondary mb-2">Peringatan {{ $scope === 'sewa' ? 'Sewa Lahan' : ($scope === 'combat' ? 'Combat' : 'Infrastruktur') }}</div>
         <div class="row g-2 infra-alert-grid">
-            <div class="col-md-3 col-6"><button type="button" class="alert alert-danger py-2 mb-0 w-100 text-start infra-alert-toggle" data-alert-key="expired" aria-expanded="false"><div class="small">Masa Sewa Berakhir</div><strong class="infra-alert-expired">0</strong> site <span class="float-end">⌄</span></button></div>
-            <div class="col-md-3 col-6"><button type="button" class="alert alert-warning py-2 mb-0 w-100 text-start infra-alert-toggle" data-alert-key="within_90" aria-expanded="false"><div class="small">Berakhir ≤90 Hari</div><strong class="infra-alert-90">0</strong> site <span class="float-end">⌄</span></button></div>
-            <div class="col-md-3 col-6"><button type="button" class="alert alert-warning py-2 mb-0 w-100 text-start infra-alert-toggle" data-alert-key="within_180" aria-expanded="false"><div class="small">Berakhir ≤180 Hari</div><strong class="infra-alert-180">0</strong> site <span class="float-end">⌄</span></button></div>
-            <div class="col-md-3 col-6"><button type="button" class="alert alert-secondary py-2 mb-0 w-100 text-start infra-alert-toggle" data-alert-key="unknown" aria-expanded="false"><div class="small">Tanpa Tanggal Akhir</div><strong class="infra-alert-unknown">0</strong> site <span class="float-end">⌄</span></button></div>
+            <div class="col-md-3 col-6"><button type="button" class="alert alert-danger py-2 mb-0 w-100 text-start infra-alert-toggle" data-alert-key="expired" aria-expanded="false"><div class="small">Lease Expired</div><strong class="infra-alert-expired">0</strong> site <span class="float-end">⌄</span></button></div>
+            <div class="col-md-3 col-6"><button type="button" class="alert alert-warning py-2 mb-0 w-100 text-start infra-alert-toggle" data-alert-key="within_90" aria-expanded="false"><div class="small">Expires ≤90 Days</div><strong class="infra-alert-90">0</strong> site <span class="float-end">⌄</span></button></div>
+            <div class="col-md-3 col-6"><button type="button" class="alert alert-warning py-2 mb-0 w-100 text-start infra-alert-toggle" data-alert-key="within_180" aria-expanded="false"><div class="small">Expires ≤180 Days</div><strong class="infra-alert-180">0</strong> site <span class="float-end">⌄</span></button></div>
+            <div class="col-md-3 col-6"><button type="button" class="alert alert-secondary py-2 mb-0 w-100 text-start infra-alert-toggle" data-alert-key="unknown" aria-expanded="false"><div class="small">No End Date</div><strong class="infra-alert-unknown">0</strong> site <span class="float-end">⌄</span></button></div>
         </div>
         <div class="infra-alert-details card mt-2 d-none" aria-live="polite">
             <div class="card-body py-2">
                 <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
-                    <strong class="infra-alert-details-title">Detail notifikasi</strong>
+                    <strong class="infra-alert-details-title">Notification details</strong>
                     <div class="d-flex align-items-center gap-2">
-                        <button type="button" class="btn btn-sm btn-link text-decoration-none infra-alert-close">Tutup</button>
+                        <button type="button" class="btn btn-sm btn-link text-decoration-none infra-alert-close">Close</button>
                     </div>
                 </div>
                 <div class="table-responsive">
                     <table class="table table-sm align-middle mb-0">
-                        <thead><tr><th>Site ID</th><th>Nama Site</th><th>Sumber</th><th>Tanggal Akhir</th><th>Sisa Hari</th></tr></thead>
+                        <thead><tr><th>Site ID</th><th>Nama Site</th><th>Source</th><th>Tanggal Akhir</th><th>Days Remaining</th></tr></thead>
                         <tbody class="infra-alert-details-body"></tbody>
                     </table>
                 </div>
-                <div class="small text-body-secondary mt-2 infra-alert-details-empty d-none">Tidak ada site pada kategori ini.</div>
+                <div class="small text-body-secondary mt-2 infra-alert-details-empty d-none">No sites in this category.</div>
             </div>
         </div>
     </div>
     @endif
     @if ($scope === 'all' && $chartTab === 'renewal')
         <div class="row g-3 mb-3">
-            <div class="col-12 d-flex"><div class="card h-100 w-100 infra-overview-chart-card"><div class="card-header fw-semibold">Distribusi Tahun Renewal Sewa Lahan</div><div class="card-body"><div id="infra-renewal-tab-chart" class="infra-overview-chart"></div></div></div></div>
+            <div class="col-12 d-flex"><div class="card h-100 w-100 infra-overview-chart-card"><div class="card-header fw-semibold">Sewa Lahan Renewal Year Distribution</div><div class="card-body"><div id="infra-renewal-tab-chart" class="infra-overview-chart"></div></div></div></div>
         </div>
     @endif
     <div class="row g-3 infra-detail-chart-grid">
@@ -139,9 +139,9 @@
         @endforeach
     </div>
     @if ($chartTab === 'risk')
-    <button type="button" class="card mt-3 w-100 text-start infra-priority-trigger" aria-label="Tampilkan site Prioritas Tindakan">
+    <button type="button" class="card mt-3 w-100 text-start infra-priority-trigger" aria-label="Show Action Priority sites">
         <span class="card-body d-flex align-items-center justify-content-between gap-3 py-3">
-            <span><strong>Prioritas Tindakan</strong></span>
+            <span><strong>Action Priority</strong></span>
             <span class="badge text-bg-warning rounded-pill fs-6 infra-priority-count">—</span>
         </span>
     </button>
@@ -156,10 +156,10 @@
         <div class="modal-content">
             <div class="modal-header">
                 <div>
-                    <h5 class="modal-title" id="infraDrilldownModalLabel">Detail Infrastruktur</h5>
-                    <div class="small text-body-secondary" id="infra-drilldown-summary">Memuat data...</div>
+                    <h5 class="modal-title" id="infraDrilldownModalLabel">Infrastructure Details</h5>
+                    <div class="small text-body-secondary" id="infra-drilldown-summary">Loading data...</div>
                 </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body p-0">
                 <div class="alert alert-danger rounded-0 mb-0 d-none" id="infra-drilldown-error"></div>
@@ -168,20 +168,20 @@
                     <table class="table table-sm table-hover align-middle mb-0" id="infra-drilldown-table">
                         <thead class="table-light">
                             <tr>
-                                <th>Site ID</th><th>Nama Site</th><th>Sumber</th><th>Owner</th><th>Status Site</th>
+                                <th>Site ID</th><th>Nama Site</th><th>Source</th><th>Owner</th><th>Status Site</th>
                                 <th>Status Dokumen</th><th>Status Perpanjangan</th><th>Masa Sewa</th>
-                                <th>Tanggal Akhir</th><th>Sisa Hari</th><th>Aging Proses</th><th></th>
+                                <th>Tanggal Akhir</th><th>Days Remaining</th><th>Process Aging</th><th></th>
                             </tr>
                         </thead>
-                        <tbody><tr><td colspan="12" class="text-center text-body-secondary py-4">Memuat data...</td></tr></tbody>
+                        <tbody><tr><td colspan="12" class="text-center text-body-secondary py-4">Loading data...</td></tr></tbody>
                     </table>
                 </div>
                 </div>
                 <div id="infra-drilldown-row-detail" class="d-none p-3"></div>
             </div>
             <div class="modal-footer py-2">
-                <button type="button" class="btn btn-outline-primary btn-sm d-none" id="infra-drilldown-back">Kembali ke tabel</button>
-                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+                <button type="button" class="btn btn-outline-primary btn-sm d-none" id="infra-drilldown-back">Back to table</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
             </div>
         </div>
     </div>
@@ -287,7 +287,7 @@ window.infrastructureChartThemeOptions = function (requestedTheme) {
                 })[character]);
 
                 return `<b>${safe(label)}</b><br>${safe(point.series.name)}: <b>${safe(formattedValue)}</b><br>` +
-                    `Persentase total: <b>${window.SimasterChartMetrics.format(percentage)}</b>`;
+                    `Percentage of total: <b>${window.SimasterChartMetrics.format(percentage)}</b>`;
             }
         },
         plotOptions: {
@@ -479,7 +479,7 @@ window.renderInfrastructureSitePerformance = function (container, performance) {
     if (!root) return;
 
     if (!periods.length) {
-        root.innerHTML = '<div class="border rounded p-3 text-body-secondary small">Data performance bulanan belum tersedia untuk site ini.</div>';
+        root.innerHTML = '<div class="border rounded p-3 text-body-secondary small">Monthly performance data is not available for this site yet.</div>';
         return;
     }
 
@@ -490,13 +490,13 @@ window.renderInfrastructureSitePerformance = function (container, performance) {
     root.innerHTML = `
         <div class="card border-primary-subtle">
             <div class="card-header bg-transparent d-flex flex-wrap justify-content-between align-items-center gap-2">
-                <strong>Performance Site</strong>
+                <strong>Site Performance</strong>
                 <div class="d-flex gap-2">
-                    <label class="visually-hidden" for="${chartId}-year">Tahun</label>
+                    <label class="visually-hidden" for="${chartId}-year">Year</label>
                     <select class="form-select form-select-sm" id="${chartId}-year" data-infra-performance-year></select>
-                    <label class="visually-hidden" for="${chartId}-month">Bulan</label>
+                    <label class="visually-hidden" for="${chartId}-month">Month</label>
                     <select class="form-select form-select-sm" id="${chartId}-month" data-infra-performance-month>
-                        <option value="all">Semua bulan</option>
+                        <option value="all">All months</option>
                     </select>
                 </div>
             </div>
@@ -512,7 +512,7 @@ window.renderInfrastructureSitePerformance = function (container, performance) {
             .filter(period => Number(period.year) === selectedYear)
             .map(period => `<option value="${infrastructureDrilldownEscape(`${period.year}:${period.month}`)}">${infrastructureDrilldownEscape(period.label)}</option>`)
             .join('');
-        monthSelect.innerHTML = `<option value="all">Semua bulan</option>${monthOptions}`;
+        monthSelect.innerHTML = `<option value="all">All months</option>${monthOptions}`;
     };
 
     const draw = function () {
@@ -548,7 +548,7 @@ window.renderInfrastructureSitePerformance = function (container, performance) {
         Highcharts.chart(chartId, Highcharts.merge(window.infrastructureChartThemeOptions(), {
             chart: { type: 'column', className: 'infra-analytics-chart' },
             xAxis: options.xAxis,
-            yAxis: { title: { text: 'Nilai (Rp)' } },
+            yAxis: { title: { text: 'Value (Rp)' } },
         tooltip: {
             valuePrefix: 'Rp ',
             valueDecimals: 0,
@@ -589,13 +589,13 @@ window.showInfrastructureRowDetail = function (row, scope, title) {
         : @json(route('infrastruktur.sewa-lahan.index'));
     const sourceUrl = `${sourceBase}?filter_field=site_code&filter_value=${encodeURIComponent(row.site_code || '')}&unique_sites=1#infrastructure-data`;
     const entries = [
-        ['Site ID', row.site_code], ['Nama Site', row.site_name], ['Sumber', source],
+        ['Site ID', row.site_code], ['Nama Site', row.site_name], ['Source', source],
         ['Owner', row.owner], ['Tahun', row.tahun], ['NOP', row.nop], ['Vendor / TP', row.vendor],
         ['Status Site', row.status_site],
         ['Status Dokumen', row.status_dokumen], ['Status Perpanjangan', row.status_perpanjangan],
         ['Status Masa Sewa', row.status_masa_sewa], ['Tanggal Akhir', row.end_date],
-        ['Sisa Hari', row.days_remaining === null || row.days_remaining === undefined ? '—' : row.days_remaining],
-        ['Mulai Tahap Proses', row.process_started_at], ['Aging Proses (hari)', row.process_aging_days],
+        ['Days Remaining', row.days_remaining === null || row.days_remaining === undefined ? '—' : row.days_remaining],
+        ['Process Start', row.process_started_at], ['Process Aging (days)', row.process_aging_days],
         ['No PKS Baru', row.no_pks_baru], ['Total Harga Baru', row.total_harga_baru]
     ].concat(Object.entries(row.source_details || {}).filter(([key]) => !key.startsWith('_')).map(([key, value]) => [key.replaceAll('_', ' '), infrastructureSourceDisplayValue(key, value)]));
     const cells = entries
@@ -603,7 +603,7 @@ window.showInfrastructureRowDetail = function (row, scope, title) {
         .map(([key, value]) => `<tr><th class="w-25">${infrastructureDrilldownEscape(key)}</th><td>${infrastructureDrilldownEscape(value)}</td></tr>`)
         .join('');
     const heroKey = row.site_code || row.site_name || row.id || source;
-    detail.html(`<div class="infrastructure-site-hero infra-drilldown-site-hero" data-site-hero="${encodeURIComponent(String(heroKey))}" data-site-photo-code="${encodeURIComponent(String(row.site_code || ''))}"><div class="infra-drilldown-site-code">${infrastructureDrilldownEscape(row.site_code)}</div><div class="infra-drilldown-site-name">${infrastructureDrilldownEscape(row.site_name)}</div><div class="infra-drilldown-site-meta">${infrastructureDrilldownEscape(source)} · ${infrastructureDrilldownEscape(row.source_details?.kabupaten || row.source_details?.kota || row.source_details?.area || row.owner)}</div><span class="infra-drilldown-site-status">${infrastructureDrilldownEscape(row.status_site || 'Status belum tercatat')}</span></div><div class="d-flex justify-content-between align-items-center mb-3"><h6 class="mb-0">Informasi lengkap ${infrastructureDrilldownEscape(row.site_code || '')}</h6><a class="btn btn-sm btn-outline-secondary" href="${sourceUrl}">Buka sumber data</a></div><div class="table-responsive"><table class="table table-bordered table-sm mb-0">${cells}</table></div><div class="mt-3" id="infra-detail-site-performance"></div>`);
+    detail.html(`<div class="infrastructure-site-hero infra-drilldown-site-hero" data-site-hero="${encodeURIComponent(String(heroKey))}" data-site-photo-code="${encodeURIComponent(String(row.site_code || ''))}"><div class="infra-drilldown-site-code">${infrastructureDrilldownEscape(row.site_code)}</div><div class="infra-drilldown-site-name">${infrastructureDrilldownEscape(row.site_name)}</div><div class="infra-drilldown-site-meta">${infrastructureDrilldownEscape(source)} · ${infrastructureDrilldownEscape(row.source_details?.kabupaten || row.source_details?.kota || row.source_details?.area || row.owner)}</div><span class="infra-drilldown-site-status">${infrastructureDrilldownEscape(row.status_site || 'Status not recorded yet')}</span></div><div class="d-flex justify-content-between align-items-center mb-3"><h6 class="mb-0">Informasi lengkap ${infrastructureDrilldownEscape(row.site_code || '')}</h6><a class="btn btn-sm btn-outline-secondary" href="${sourceUrl}">Open data source</a></div><div class="table-responsive"><table class="table table-bordered table-sm mb-0">${cells}</table></div><div class="mt-3" id="infra-detail-site-performance"></div>`);
     infrastructureSiteHero.apply(detail[0]);
     window.renderInfrastructureSitePerformance(document.getElementById('infra-detail-site-performance'), row.performance);
     list.addClass('d-none');
@@ -617,7 +617,7 @@ $(document).on('click', '#infra-drilldown-back', function () {
     $('#infra-drilldown-list').removeClass('d-none');
     $(this).addClass('d-none');
     const state = window.__infraDrilldownState || {};
-    $('#infraDrilldownModalLabel').text(`Detail ${state.scope === 'combat' ? 'Combat' : (state.scope === 'sewa' ? 'Sewa Lahan' : 'Infrastruktur')} — ${state.title || 'Semua Site'}`);
+    $('#infraDrilldownModalLabel').text(`Detail ${state.scope === 'combat' ? 'Combat' : (state.scope === 'sewa' ? 'Sewa Lahan' : 'Infrastruktur')} — ${state.title || 'All Sites'}`);
 });
 
 window.openInfrastructureDrilldown = function (scope, filterField, filterValue, title, ownershipScope = '') {
@@ -642,11 +642,11 @@ window.openInfrastructureDrilldown = function (scope, filterField, filterValue, 
     $('#infra-drilldown-back').addClass('d-none');
     const summary = $('#infra-drilldown-summary');
     const error = $('#infra-drilldown-error');
-    const selectedTitle = title || (filterValue ? `${filterValue}` : 'Semua Site');
+    const selectedTitle = title || (filterValue ? `${filterValue}` : 'All Sites');
     $('#infraDrilldownModalLabel').text(`Detail ${scope === 'combat' ? 'Combat' : (scope === 'sewa' ? 'Sewa Lahan' : 'Infrastruktur')} — ${selectedTitle}`);
-    summary.text('Memuat data...');
+    summary.text('Loading data...');
     error.addClass('d-none').text('');
-    body.html('<tr><td colspan="12" class="text-center text-body-secondary py-4"><span class="spinner-border spinner-border-sm me-2"></span>Memuat data...</td></tr>');
+    body.html('<tr><td colspan="12" class="text-center text-body-secondary py-4"><span class="spinner-border spinner-border-sm me-2"></span>Loading data...</td></tr>');
     modal.show();
 
     const params = new URLSearchParams({ scope: scope || 'all' });
@@ -681,11 +681,11 @@ window.openInfrastructureDrilldown = function (scope, filterField, filterValue, 
                 .join(' · ');
             const isRowLevel = filterField === 'all_records' || filterField === 'status'
                 || (filterField === 'summary_status' && ['active', 'off_air', 'without_pks'].includes(filterValue));
-            const countLabel = isRowLevel ? 'baris data' : 'site unik';
+            const countLabel = isRowLevel ? 'baris data' : 'unique sites';
             summary.text(`${new Intl.NumberFormat('id-ID').format(payload.count || rows.length)} ${countLabel}${sourceSummary ? ` (${sourceSummary})` : ''}`);
 
             if (!rows.length) {
-                body.html('<tr><td colspan="12" class="text-center text-body-secondary py-4">Tidak ada data untuk pilihan ini.</td></tr>');
+                body.html('<tr><td colspan="12" class="text-center text-body-secondary py-4">No data for this selection.</td></tr>');
                 return;
             }
 
@@ -696,18 +696,18 @@ window.openInfrastructureDrilldown = function (scope, filterField, filterValue, 
                     ['Vendor / TP', row.vendor],
                     ['No PKS Baru', row.no_pks_baru],
                     ['Total Harga Baru', row.total_harga_baru],
-                    ['Mulai Tahap Proses', row.process_started_at],
-                    ['Aging Proses (hari)', row.process_aging_days]
+                    ['Process Start', row.process_started_at],
+                    ['Process Aging (days)', row.process_aging_days]
                 ].concat(Object.entries(row.source_details || {}).map(([key, value]) => [key, infrastructureSourceDisplayValue(key, value)]))
                     .filter(([key, value]) => !key.startsWith('_') && value !== null && value !== '' && !/^(rev|cost|pnl|revenue|margin|profit|tracy|payload|jan|feb|mar|apr|mei|may|jun|jul|aug|agu|sep|okt|oct|nov|des|dec)|_202[0-9]|-(25|26)/i.test(key));
                 if (!entries.length) return '';
                 const cells = entries.map(([key, value]) => `<div><span class="text-body-secondary">${infrastructureDrilldownEscape(key.replaceAll('_', ' '))}:</span> ${infrastructureDrilldownEscape(value)}</div>`).join('');
-                return `<details class="infra-drilldown-extra mt-1"><summary class="text-primary">Detail kolom dataset</summary><div class="border rounded p-2 mt-1 bg-body-tertiary">${cells}</div></details>`;
+                return `<details class="infra-drilldown-extra mt-1"><summary class="text-primary">Dataset column details</summary><div class="border rounded p-2 mt-1 bg-body-tertiary">${cells}</div></details>`;
             };
             body.html(rows.map((row, rowIndex) => {
                 const days = row.days_remaining === null || row.days_remaining === undefined
                     ? '—'
-                    : (row.days_remaining < 0 ? `${Math.abs(row.days_remaining)} hari lewat` : `${row.days_remaining} hari`);
+                    : (row.days_remaining < 0 ? `${Math.abs(row.days_remaining)} days overdue` : `${row.days_remaining} days`);
                 return `<tr class="infra-drilldown-row" data-row-index="${rowIndex}">
                     <td class="fw-semibold">${infrastructureDrilldownEscape(row.site_code)}</td>
                     <td>${infrastructureDrilldownEscape(row.site_name)}</td>
@@ -719,7 +719,7 @@ window.openInfrastructureDrilldown = function (scope, filterField, filterValue, 
                     <td>${infrastructureDrilldownEscape(row.status_masa_sewa)}</td>
                     <td>${infrastructureDrilldownEscape(row.end_date)}</td>
                     <td>${infrastructureDrilldownEscape(days)}</td>
-                    <td>${infrastructureDrilldownEscape(row.process_aging_days === null || row.process_aging_days === undefined ? '—' : `${row.process_aging_days} hari`)}</td>
+                    <td>${infrastructureDrilldownEscape(row.process_aging_days === null || row.process_aging_days === undefined ? '—' : `${row.process_aging_days} days`)}</td>
                     <td>${extraDetails(row)}</td>
                 </tr>`;
             }).join(''));
@@ -732,10 +732,10 @@ window.openInfrastructureDrilldown = function (scope, filterField, filterValue, 
             }
         })
         .catch(payload => {
-            const message = payload?.message || 'Detail data belum dapat dimuat.';
+            const message = payload?.message || 'Detail data could not be loaded.';
             error.removeClass('d-none').text(message);
-            summary.text('Gagal memuat data');
-            body.html('<tr><td colspan="12" class="text-center text-body-secondary py-4">Tidak ada data yang dapat ditampilkan.</td></tr>');
+            summary.text('Failed to load data');
+            body.html('<tr><td colspan="12" class="text-center text-body-secondary py-4">No data to display.</td></tr>');
         });
 };
 
@@ -940,7 +940,7 @@ $(function () {
 
                 const source = data[key] || [];
                 const isAging = key === 'aging';
-                const series = [{ name: isAging ? 'Rata-rata hari' : 'Site', data: source.map(point => ({
+                const series = [{ name: isAging ? 'Average days' : 'Site', data: source.map(point => ({
                         name: point.name, y: point.y,
                         custom: {
                             filterField: point.filter_field,
@@ -958,7 +958,7 @@ $(function () {
                     chart: { type, className: `infra-analytics-chart${isAging ? '' : ' infra-site-count-chart'}` },
                     ...(type === 'pie' ? {} : { colors: window.SimasterChartPalette.distinctColors(source.length) }),
                     xAxis: { type: 'category' },
-                    yAxis: { title: { text: isAging ? 'Hari' : 'Site unik' } },
+                    yAxis: { title: { text: isAging ? 'Days' : 'Unique sites' } },
                     plotOptions: {
                         pie: {
                             borderWidth: 0,
@@ -991,7 +991,7 @@ $(function () {
                                 formatter: function () {
                                     const dated = this.point.options.custom?.datedCount || 0;
                                     const total = this.point.options.custom?.totalCount || 0;
-                                    const value = this.y === null || this.y === undefined ? 'Tanggal proses belum tersedia' : `<b>${this.y} hari</b>`;
+                                    const value = this.y === null || this.y === undefined ? 'Process date not available' : `<b>${this.y} days</b>`;
                                     return `${infrastructureDrilldownEscape(this.key)}<br>${value}<br><span style="font-size:15px;font-weight:400">${dated} dari ${total} site memiliki tanggal tahap</span>`;
                                 }
                             }
@@ -1030,16 +1030,16 @@ $(function () {
             root.data('scope'),
             'priority',
             '1',
-            'Prioritas Tindakan',
+            'Action Priority',
             root.data('ownership-scope') || ''
         );
     });
 
     const alertTitles = {
-        expired: 'Site dengan masa sewa sudah berakhir',
-        within_90: 'Site yang berakhir dalam ≤90 hari',
-        within_180: 'Site yang berakhir dalam ≤180 hari',
-        unknown: 'Site tanpa tanggal akhir masa sewa'
+        expired: 'Sites with an expired lease',
+        within_90: 'Sites expiring within ≤90 days',
+        within_180: 'Sites expiring within ≤180 days',
+        unknown: 'Sites without a lease end date'
     };
     const escapeAlertHtml = value => $('<div>').text(value ?? '').html();
     const renderAlertDetails = function (root, key) {
@@ -1049,12 +1049,12 @@ $(function () {
         root.find('.infra-alert-toggle').attr('aria-expanded', 'false');
         root.find(`.infra-alert-toggle[data-alert-key="${key}"]`).attr('aria-expanded', 'true');
         panel.removeClass('d-none');
-        panel.find('.infra-alert-details-title').text(`${alertTitles[key] || 'Detail notifikasi'} (${items.length} site)`);
+        panel.find('.infra-alert-details-title').text(`${alertTitles[key] || 'Notification details'} (${items.length} site)`);
         panel.find('.infra-alert-details-empty').toggleClass('d-none', items.length > 0);
         body.html(items.map(item => {
             const days = item.days_remaining === null || item.days_remaining === undefined
                 ? '—'
-                : (item.days_remaining < 0 ? `${Math.abs(item.days_remaining)} hari lewat` : `${item.days_remaining} hari`);
+                : (item.days_remaining < 0 ? `${Math.abs(item.days_remaining)} days overdue` : `${item.days_remaining} days`);
             return `<tr class="infra-alert-row" data-site="${escapeAlertHtml(item.site_code || '')}" data-source="${escapeAlertHtml(item.source || '')}">
                 <td class="fw-semibold">${escapeAlertHtml(item.site_code || '—')}</td>
                 <td>${escapeAlertHtml(item.site_name || '—')}</td>

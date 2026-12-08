@@ -7,7 +7,7 @@
         <div>
             <h1 class="h4 mb-1">Electricity — Payment</h1>
             <p class="text-body-secondary mb-0 small">
-                Data pembayaran tagihan listrik PLN (Payment Done & Payment Pending).
+                PLN electricity bill payment data (Payment Done & Payment Pending).
             </p>
         </div>
         <div class="d-flex gap-2">
@@ -26,17 +26,17 @@
             <div class="modal-content">
                 <form method="POST" action="{{ route('electricity.centralized.payment.upload') }}" enctype="multipart/form-data">
                     @csrf
-                    <div class="modal-header"><h5 class="modal-title">Upload Payment Done / Pending</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
+                    <div class="modal-header"><h5 class="modal-title">Upload Payment Done / Pending</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
                     <div class="modal-body">
-                        <p class="small text-body-secondary">Gunakan file sesuai format folder Payment Done atau Payment Pending. Data pada status dan periode yang sama akan diperbarui.</p>
+                        <p class="small text-body-secondary">Use a file that follows the Payment Done or Payment Pending folder format. Data with the same status and period will be updated.</p>
                         <div class="row g-3">
                             <div class="col-md-4"><label class="form-label">Status</label><select name="status" class="form-select" required><option value="Done">Done</option><option value="Pending">Pending</option></select></div>
-                            <div class="col-md-4"><label class="form-label">Bulan</label><select name="bulan" class="form-select" required>@foreach([1=>'Januari',2=>'Februari',3=>'Maret',4=>'April',5=>'Mei',6=>'Juni',7=>'Juli',8=>'Agustus',9=>'September',10=>'Oktober',11=>'November',12=>'Desember'] as $n=>$name)<option value="{{ $n }}">{{ $name }}</option>@endforeach</select></div>
-                            <div class="col-md-4"><label class="form-label">Tahun</label><input type="number" name="tahun" class="form-control" value="{{ now()->year }}" min="2000" max="2100" required></div>
+                            <div class="col-md-4"><label class="form-label">Month</label><select name="bulan" class="form-select" required>@foreach([1=>'January',2=>'February',3=>'March',4=>'April',5=>'May',6=>'June',7=>'July',8=>'August',9=>'September',10=>'October',11=>'November',12=>'December'] as $n=>$name)<option value="{{ $n }}">{{ $name }}</option>@endforeach</select></div>
+                            <div class="col-md-4"><label class="form-label">Year</label><input type="number" name="tahun" class="form-control" value="{{ now()->year }}" min="2000" max="2100" required></div>
                         </div>
                         <div class="mt-3"><label class="form-label">File Excel</label><input type="file" name="payment_file" class="form-control" accept=".xls,.xlsx" required></div>
                     </div>
-                    <div class="modal-footer"><button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button><button type="submit" class="btn btn-brand btn-sm">Upload dan Perbarui</button></div>
+                    <div class="modal-footer"><button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-brand btn-sm">Upload and Update</button></div>
                 </form>
             </div>
         </div>
@@ -60,32 +60,32 @@
             <div class="d-flex align-items-center gap-2">
                 <label for="filter-status" class="form-label mb-0 small fw-semibold text-nowrap">Status:</label>
                 <select id="filter-status" class="form-select form-select-sm" style="min-width: 130px;">
-                    <option value="">Semua Status</option>
+                    <option value="">All Statuses</option>
                     <option value="Done">Done</option>
                     <option value="Pending">Pending</option>
                 </select>
             </div>
 
-            {{-- Filter Bulan --}}
+            {{-- Month Filter --}}
             <div class="d-flex align-items-center gap-2">
-                <label for="filter-bulan" class="form-label mb-0 small fw-semibold text-nowrap">Bulan:</label>
+                <label for="filter-bulan" class="form-label mb-0 small fw-semibold text-nowrap">Month:</label>
                 <select id="filter-bulan" class="form-select form-select-sm" style="min-width: 130px;">
-                    <option value="">Semua Bulan</option>
+                    <option value="">All Months</option>
                     @foreach ([
-                        1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
-                        5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
-                        9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'
+                        1 => 'January', 2 => 'February', 3 => 'March', 4 => 'April',
+                        5 => 'May', 6 => 'June', 7 => 'July', 8 => 'August',
+                        9 => 'September', 10 => 'October', 11 => 'November', 12 => 'December'
                     ] as $num => $name)
                         <option value="{{ $num }}" @selected($selectedBulan === $num)>{{ $name }}</option>
                     @endforeach
                 </select>
             </div>
 
-            {{-- Filter Tahun --}}
+            {{-- Year Filter --}}
             <div class="d-flex align-items-center gap-2">
-                <label for="filter-tahun" class="form-label mb-0 small fw-semibold text-nowrap">Tahun:</label>
+                <label for="filter-tahun" class="form-label mb-0 small fw-semibold text-nowrap">Year:</label>
                 <select id="filter-tahun" class="form-select form-select-sm" style="min-width: 110px;">
-                    <option value="">Semua Tahun</option>
+                    <option value="">All Years</option>
                     @foreach ($years as $y)
                         <option value="{{ $y }}" @selected($selectedTahun === $y)>{{ $y }}</option>
                     @endforeach
@@ -95,7 +95,7 @@
             <div class="d-flex align-items-center gap-2">
                 <label for="filter-nop" class="form-label mb-0 small fw-semibold text-nowrap">NOP:</label>
                 <select id="filter-nop" class="form-select form-select-sm" style="min-width: 150px;">
-                    <option value="">Semua NOP</option>
+                    <option value="">All NOP</option>
                     @foreach ($nops as $nop)
                         <option value="{{ $nop }}" @selected($selectedNop === $nop)>{{ $nop }}</option>
                     @endforeach
@@ -139,14 +139,14 @@
         <div class="modal-dialog modal-lg modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Rincian Payment PLN — <span id="detail-title" class="fw-bold"></span></h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                    <h5 class="modal-title">PLN Payment Details — <span id="detail-title" class="fw-bold"></span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body" id="detail-body">
-                    <div class="text-center text-body-secondary py-4">Memuat data...</div>
+                    <div class="text-center text-body-secondary py-4">Loading data...</div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
                 </div>
             </div>
         </div>

@@ -26,9 +26,9 @@
         notice.type = 'button';
         notice.className = 'btn btn-primary position-fixed bottom-0 end-0 m-3';
         notice.style.zIndex = '1090';
-        notice.textContent = 'Data diperbarui — muat ulang';
+        notice.textContent = 'Data updated — reload';
         notice.addEventListener('click', () => {
-            if (!dirty || window.confirm('Muat ulang halaman? Input yang belum disimpan akan hilang.')) window.location.reload();
+            if (!dirty || window.confirm('Reload the page? Unsaved input will be lost.')) window.location.reload();
         });
         document.body.append(notice);
     }

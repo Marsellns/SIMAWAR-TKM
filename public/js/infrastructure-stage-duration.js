@@ -40,7 +40,7 @@
 
     function formatDate(value) {
         const date = parseDate(value);
-        return date ? date.toLocaleDateString('id-ID', {
+        return date ? date.toLocaleDateString('en-GB', {
             day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC',
         }) : null;
     }
@@ -51,7 +51,7 @@
             || /_date$/.test(normalizedKey);
         if (!isDate) return value;
         const formatted = formatDate(value);
-        return formatted || (/^\d+(?:\.\d+)?$/.test(String(value).trim()) ? 'Tanggal tidak valid' : value);
+        return formatted || (/^\d+(?:\.\d+)?$/.test(String(value).trim()) ? 'Invalid date' : value);
     }
 
     function forStage(stages, index, { asOf, terminal = false } = {}) {
@@ -70,7 +70,7 @@
         if (anniversary > end) months--;
         const days = Math.round((end - start) / dayMs);
         return {
-            label: months > 0 ? `${months} bulan` : `${days} hari`,
+            label: months > 0 ? `${months} ${months === 1 ? 'month' : 'months'}` : `${days} ${days === 1 ? 'day' : 'days'}`,
             endDate: end,
             ongoing: !next,
         };

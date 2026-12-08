@@ -59,7 +59,7 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title">Detail Asset Tower: <span id="asset-tower-detail-title"></span></h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
                     <table class="table table-bordered align-middle mb-0">
@@ -134,7 +134,7 @@ $(function () {
             headers: { Accept: 'application/json' }
         })
             .then(response => {
-                if (!response.ok) throw new Error('Gagal memuat detail Data Asset Tower.');
+                if (!response.ok) throw new Error('Failed to load Data Asset Tower details.');
                 return response.json();
             })
             .then(({ data }) => {

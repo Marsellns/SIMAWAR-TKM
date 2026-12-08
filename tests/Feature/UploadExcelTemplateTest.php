@@ -171,7 +171,7 @@ class UploadExcelTemplateTest extends TestCase
         $headers = InfrastructureUploadTemplate::headers('recurring-tagihan-ipas');
         $this->assertContains('Recurring', $headers);
         $this->get(route('infrastruktur.upload', 'recurring-tagihan-ipas'))
-            ->assertOk()->assertSee('Setiap baris Excel adalah satu rincian termin');
+            ->assertOk()->assertSee('Each Excel row is one payment-term detail');
 
         $upload = function (array $records) use ($headers): void {
             $spreadsheet = new Spreadsheet;

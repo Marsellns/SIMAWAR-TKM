@@ -193,7 +193,7 @@ class DashboardController extends Controller
     {
         $site = Site::where('site_id', $siteId)->with('region')->first();
 
-        abort_if($site === null, 404, "Site dengan ID '{$siteId}' tidak ditemukan.");
+        abort_if($site === null, 404, "Site with ID '{$siteId}' was not found.");
 
         // Semua metrik site di-load sekali, urut kronologis (tanpa N+1).
         $metrics = $site->monthlyMetrics()
@@ -292,7 +292,7 @@ class DashboardController extends Controller
             'tidakaktif' => 'TidakAktif',
             default => abort(
                 422,
-                "Status tidak valid: '{$status}'. Gunakan Profit, Loss, atau TidakAktif."
+                "Invalid status: '{$status}'. Use Profit, Loss, or TidakAktif."
             ),
         };
     }

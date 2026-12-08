@@ -12,13 +12,13 @@
         <textarea id="{{ $inputId }}" name="{{ $inputName }}" class="form-control @error($oldKey) is-invalid @enderror" rows="2" maxlength="{{ $length }}">{{ old($oldKey) }}</textarea>
     @elseif ($type === 'ownership')
         <select id="{{ $inputId }}" name="{{ $inputName }}" class="form-select @error($oldKey) is-invalid @enderror">
-            <option value="">— pilih —</option>
+            <option value="">— select —</option>
             @foreach (['Telkomsel', 'TP'] as $ownership)
                 <option value="{{ $ownership }}" @selected(old($oldKey, $default) === $ownership)>{{ $ownership }}</option>
             @endforeach
         </select>
     @elseif ($type === 'checkbox')
-        <select id="{{ $inputId }}" name="{{ $inputName }}" class="form-select"><option value="0">Tidak</option><option value="1" @selected(old($oldKey) == 1)>Ya</option></select>
+        <select id="{{ $inputId }}" name="{{ $inputName }}" class="form-select"><option value="0">No</option><option value="1" @selected(old($oldKey) == 1)>Yes</option></select>
     @else
         <input type="{{ in_array($type, ['year', 'integer', 'coordinate'], true) ? 'number' : $type }}" id="{{ $inputId }}" name="{{ $inputName }}"
                value="{{ old($oldKey) }}" class="form-control @error($oldKey) is-invalid @enderror"

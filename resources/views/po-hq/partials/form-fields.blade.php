@@ -20,7 +20,7 @@
     <div class="col-md-3">
         <label for="expense_type" class="form-label">Capex/Opex <span class="text-danger">*</span></label>
         <select id="expense_type" name="expense_type" class="form-select @error('expense_type') is-invalid @enderror" required>
-            <option value="">— pilih —</option>
+            <option value="">— select —</option>
             @foreach (\App\Models\PoHq::EXPENSE_TYPES as $type)
                 <option value="{{ $type }}" @selected(old('expense_type', $po->expense_type) === $type)>{{ $type }}</option>
             @endforeach
@@ -30,7 +30,7 @@
     <div class="col-md-3">
         <label for="status" class="form-label">Status <span class="text-danger">*</span></label>
         <select id="status" name="status" class="form-select @error('status') is-invalid @enderror" required>
-            <option value="">— pilih —</option>
+            <option value="">— select —</option>
             @foreach (\App\Models\PoHq::STATUSES as $status)
                 <option value="{{ $status }}" @selected(old('status', $po->status ?? 'Draft') === $status)>{{ $status }}</option>
             @endforeach

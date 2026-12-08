@@ -28,7 +28,7 @@ final class RecurringTagihanSummary
         if (preg_match('/^-?\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?$/', $value)) {
             return str_replace(',', '', $value);
         }
-        throw new \InvalidArgumentException('Nominal tagihan tidak valid: '.$value);
+        throw new \InvalidArgumentException('Invalid bill amount: '.$value);
     }
 
     /** Compress only consecutive integer labels: 1, 3, 5 must never become 1–5. */

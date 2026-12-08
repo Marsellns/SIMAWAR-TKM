@@ -149,19 +149,19 @@
         <div class="card-body p-3">
             <div class="d-flex flex-wrap align-items-end gap-3">
                 <div>
-                    <label for="electricity-scope" class="form-label small text-body-secondary mb-1">Cakupan</label>
+                    <label for="electricity-scope" class="form-label small text-body-secondary mb-1">Scope</label>
                     <select id="electricity-scope" class="form-select form-select-sm" style="min-width: 155px;">
-                        <option value="all">Semua Electricity</option>
+                        <option value="all">All Electricity</option>
                         <option value="centralized">Centralized</option>
                         <option value="inbuilding">Inbuilding</option>
                     </select>
                 </div>
                 <div>
-                    <label for="electricity-year" class="form-label small text-body-secondary mb-1">Tahun</label>
+                    <label for="electricity-year" class="form-label small text-body-secondary mb-1">Year</label>
                     <select id="electricity-year" class="form-select form-select-sm" style="min-width: 105px;" disabled></select>
                 </div>
                 <div>
-                    <label for="electricity-month" class="form-label small text-body-secondary mb-1">Bulan</label>
+                    <label for="electricity-month" class="form-label small text-body-secondary mb-1">Month</label>
                     <select id="electricity-month" class="form-select form-select-sm" style="min-width: 140px;" disabled></select>
                 </div>
                 <div>
@@ -169,17 +169,17 @@
                     <select id="electricity-nop" class="form-select form-select-sm" style="min-width: 170px;" disabled></select>
                 </div>
                 <button type="button" id="electricity-reset" class="btn btn-sm btn-outline-secondary">Reset Filter</button>
-                <div class="ms-lg-auto small text-body-secondary pb-1" id="electricity-filter-caption">Memuat periode data…</div>
+                <div class="ms-lg-auto small text-body-secondary pb-1" id="electricity-filter-caption">Loading data period…</div>
             </div>
         </div>
     </div>
 
     <div id="electricity-error" class="alert alert-danger d-none" role="alert"></div>
 
-    <div class="enterprise-tabs-nav electricity-tabs-nav mb-3" role="tablist" aria-label="Submodul Electricity Monitoring">
-        <button type="button" class="enterprise-tab-btn active" id="electricity-tab-overview" role="tab" aria-selected="true" aria-controls="electricity-panel-overview" data-electricity-tab="overview">Ringkasan &amp; Pembayaran</button>
-        <button type="button" class="enterprise-tab-btn" id="electricity-tab-sites" role="tab" aria-selected="false" aria-controls="electricity-panel-sites" data-electricity-tab="sites" tabindex="-1">Site &amp; Kapasitas</button>
-        <button type="button" class="enterprise-tab-btn" id="electricity-tab-anomalies" role="tab" aria-selected="false" aria-controls="electricity-panel-anomalies" data-electricity-tab="anomalies" tabindex="-1">Anomali Tagihan</button>
+    <div class="enterprise-tabs-nav electricity-tabs-nav mb-3" role="tablist" aria-label="Electricity Monitoring submodules">
+        <button type="button" class="enterprise-tab-btn active" id="electricity-tab-overview" role="tab" aria-selected="true" aria-controls="electricity-panel-overview" data-electricity-tab="overview">Summary &amp; Payments</button>
+        <button type="button" class="enterprise-tab-btn" id="electricity-tab-sites" role="tab" aria-selected="false" aria-controls="electricity-panel-sites" data-electricity-tab="sites" tabindex="-1">Sites &amp; Capacity</button>
+        <button type="button" class="enterprise-tab-btn" id="electricity-tab-anomalies" role="tab" aria-selected="false" aria-controls="electricity-panel-anomalies" data-electricity-tab="anomalies" tabindex="-1">Bill Anomalies</button>
     </div>
     <section id="electricity-panel-overview" role="tabpanel" aria-labelledby="electricity-tab-overview" data-electricity-panel="overview">
     <div class="row g-3 mb-3" aria-live="polite">
@@ -195,7 +195,7 @@
         <div class="col-6 col-xl-2">
             <article class="enterprise-kpi electricity-kpi is-loading">
                 <div class="d-flex justify-content-between align-items-start mb-3">
-                    <span class="summary-card-title text-body-secondary">Kapasitas Daya</span>
+                    <span class="summary-card-title text-body-secondary">Power Capacity</span>
                     <span class="kpi-icon" aria-hidden="true">ϟ</span>
                 </div>
                 <div class="stat-number fw-bold" id="kpi-electricity-capacity">—</div>
@@ -204,7 +204,7 @@
         <div class="col-6 col-xl-2">
             <article class="enterprise-kpi electricity-kpi is-loading">
                 <div class="d-flex justify-content-between align-items-start mb-3">
-                    <span class="summary-card-title text-body-secondary">Total Tagihan</span>
+                    <span class="summary-card-title text-body-secondary">Total Billed</span>
                     <span class="kpi-icon" aria-hidden="true">Rp</span>
                 </div>
                 <div class="stat-number fw-bold" id="kpi-electricity-billed">—</div>
@@ -213,7 +213,7 @@
         <div class="col-6 col-xl-2">
             <article class="enterprise-kpi electricity-kpi is-loading">
                 <div class="d-flex justify-content-between align-items-start mb-3">
-                    <span class="summary-card-title text-body-secondary">Pembayaran</span>
+                    <span class="summary-card-title text-body-secondary">Payments</span>
                     <span class="kpi-icon" aria-hidden="true">✓</span>
                 </div>
                 <div class="stat-number fw-bold" id="kpi-electricity-rate">—</div>
@@ -223,7 +223,7 @@
         <div class="col-6 col-xl-2">
             <article class="enterprise-kpi electricity-kpi is-loading">
                 <div class="d-flex justify-content-between align-items-start mb-3">
-                    <span class="summary-card-title text-body-secondary">Anomali</span>
+                    <span class="summary-card-title text-body-secondary">Anomalies</span>
                     <span class="kpi-icon text-danger" aria-hidden="true">!</span>
                 </div>
                 <div class="stat-number fw-bold" id="kpi-electricity-anomalies">—</div>
@@ -232,7 +232,7 @@
         <div class="col-6 col-xl-2">
             <article class="enterprise-kpi electricity-kpi is-loading">
                 <div class="d-flex justify-content-between align-items-start mb-3">
-                    <span class="summary-card-title text-body-secondary">Tindak Lanjut</span>
+                    <span class="summary-card-title text-body-secondary">Follow-up</span>
                     <span class="kpi-icon text-warning" aria-hidden="true">↗</span>
                 </div>
                 <div class="stat-number fw-bold" id="kpi-electricity-pending">—</div>
@@ -244,7 +244,7 @@
         <div class="col-12">
             <section class="enterprise-card electricity-chart-card is-loading">
                 <header class="enterprise-card-header"><div>
-                    <h2 class="enterprise-card-title">Cakupan Data Pembayaran Listrik — Makro dan Inbuilding</h2>
+                    <h2 class="enterprise-card-title">Electricity Payment Data Coverage — Macro and Inbuilding</h2>
                     <div id="electricity-comparison-caption" class="small text-body-secondary mt-1"></div>
                 </div></header>
                 <div class="enterprise-card-body"><div id="chart-electricity-comparison-sites" style="height:430px"></div></div>
@@ -253,8 +253,8 @@
         <div class="col-12">
             <section class="enterprise-card electricity-chart-card is-loading">
                 <header class="enterprise-card-header"><div>
-                    <h2 class="enterprise-card-title">Tren Nominal Pembayaran Listrik — Makro dan Inbuilding</h2>
-                    <div class="small text-body-secondary mt-1">Flagging Listrik All dan Payment IBC berstatus terbayar. Inquiry dan Pending tidak dihitung sebagai pembayaran.</div>
+                    <h2 class="enterprise-card-title">Electricity Payment Amount Trend — Macro and Inbuilding</h2>
+                    <div class="small text-body-secondary mt-1">Flagging Listrik All and Payment IBC with paid status. Inquiry and Pending are not counted as payments.</div>
                 </div></header>
                 <div class="enterprise-card-body"><div id="chart-electricity-comparison-amount" style="height:430px"></div></div>
             </section>
@@ -266,8 +266,8 @@
             <section class="enterprise-card electricity-chart-card is-loading h-100">
                 <header class="enterprise-card-header">
                     <div>
-                        <h2 class="enterprise-card-title">Tren Biaya Listrik Bulanan</h2>
-                        <div class="small text-body-secondary mt-1">Perbandingan tagihan Centralized dan Inbuilding</div>
+                        <h2 class="enterprise-card-title">Monthly Electricity Cost Trend</h2>
+                        <div class="small text-body-secondary mt-1">Comparison of Centralized and Inbuilding bills</div>
                     </div>
                     <span class="badge text-bg-light border" id="billing-period-badge">—</span>
                 </header>
@@ -278,8 +278,8 @@
             <section class="enterprise-card electricity-chart-card is-loading h-100">
                 <header class="enterprise-card-header">
                     <div>
-                        <h2 class="enterprise-card-title">Status Pembayaran</h2>
-                        <div class="small text-body-secondary mt-1">Proporsi nominal terbayar dan tertunda</div>
+                        <h2 class="enterprise-card-title">Payment Status</h2>
+                        <div class="small text-body-secondary mt-1">Proportion of paid and pending amounts</div>
                     </div>
                 </header>
                 <div class="enterprise-card-body"><div id="chart-electricity-payment" class="electricity-chart electricity-chart-sm"></div></div>
@@ -294,8 +294,8 @@
             <section class="enterprise-card electricity-chart-card is-loading h-100">
                 <header class="enterprise-card-header">
                     <div>
-                        <h2 class="enterprise-card-title">Komposisi Site</h2>
-                        <div class="small text-body-secondary mt-1">Centralized dibandingkan Inbuilding</div>
+                        <h2 class="enterprise-card-title">Site Composition</h2>
+                        <div class="small text-body-secondary mt-1">Centralized compared with Inbuilding</div>
                     </div>
                 </header>
                 <div class="enterprise-card-body"><div id="chart-electricity-sites" class="electricity-chart electricity-chart-sm"></div></div>
@@ -305,8 +305,8 @@
             <section class="enterprise-card electricity-chart-card is-loading h-100">
                 <header class="enterprise-card-header">
                     <div>
-                        <h2 class="enterprise-card-title">Sebaran Site Centralized per NOP</h2>
-                        <div class="small text-body-secondary mt-1">Jumlah site dan kapasitas daya pada master PLN</div>
+                        <h2 class="enterprise-card-title">Centralized Site Distribution per NOP</h2>
+                        <div class="small text-body-secondary mt-1">Number of sites and power capacity in the PLN master</div>
                     </div>
                 </header>
                 <div class="enterprise-card-body"><div id="chart-electricity-nop" class="electricity-chart electricity-chart-sm"></div></div>
@@ -318,17 +318,17 @@
             <section class="enterprise-card h-100">
                 <header class="enterprise-card-header">
                     <div>
-                        <h2 class="enterprise-card-title">Ringkasan Operasional</h2>
+                        <h2 class="enterprise-card-title">Operational Summary</h2>
                     </div>
                 </header>
                 <div class="enterprise-card-body p-0">
                     <div class="table-responsive">
                         <table class="table table-hover electricity-summary-table mb-0">
                             <thead class="table-light">
-                                <tr><th class="ps-4">Sumber</th><th>Site</th><th>Aktif</th><th class="text-end pe-4">Tagihan</th></tr>
+                                <tr><th class="ps-4">Source</th><th>Sites</th><th>Active</th><th class="text-end pe-4">Billed</th></tr>
                             </thead>
                             <tbody id="electricity-summary-body">
-                                <tr><td colspan="4" class="text-center text-body-secondary py-5">Memuat data…</td></tr>
+                                <tr><td colspan="4" class="text-center text-body-secondary py-5">Loading data…</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -343,8 +343,8 @@
             <section class="enterprise-card electricity-chart-card is-loading h-100">
                 <header class="enterprise-card-header">
                     <div>
-                        <h2 class="enterprise-card-title">Anomali Tagihan per Bulan</h2>
-                        <div class="small text-body-secondary mt-1">Deteksi perubahan tagihan signifikan dari kedua sumber</div>
+                        <h2 class="enterprise-card-title">Bill Anomalies per Month</h2>
+                        <div class="small text-body-secondary mt-1">Detection of significant bill changes from both sources</div>
                     </div>
                 </header>
                 <div class="enterprise-card-body"><div id="chart-electricity-anomaly" class="electricity-chart electricity-chart-sm"></div></div>
@@ -354,7 +354,7 @@
     <section class="enterprise-card mb-4">
         <header class="enterprise-card-header">
             <div>
-                <h2 class="enterprise-card-title">Anomali Prioritas</h2>
+                <h2 class="enterprise-card-title">Priority Anomalies</h2>
             </div>
             <div class="d-flex gap-2">
                 <a href="{{ route('electricity.centralized.anomali.index') }}" class="btn btn-sm btn-outline-primary">Anomali PLN</a>
@@ -366,13 +366,13 @@
                 <table class="table table-hover electricity-anomaly-table mb-0">
                     <thead class="table-light">
                         <tr>
-                            <th class="ps-4">Sumber</th><th>Site ID</th><th>Periode</th>
+                            <th class="ps-4">Source</th><th>Site ID</th><th>Period</th>
                             <th class="text-end">Tagihan Sebelumnya</th><th class="text-end">Tagihan Saat Ini</th>
-                            <th class="text-end">Selisih</th><th class="text-end pe-4">Kenaikan</th>
+                            <th class="text-end">Difference</th><th class="text-end pe-4">Increase</th>
                         </tr>
                     </thead>
                     <tbody id="electricity-anomaly-body">
-                        <tr><td colspan="7" class="text-center text-body-secondary py-5">Memuat data…</td></tr>
+                        <tr><td colspan="7" class="text-center text-body-secondary py-5">Loading data…</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -391,7 +391,7 @@
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     const dataUrl = @json(route('electricity.dashboard.data'));
-    const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
     const controls = {
         scope: document.getElementById('electricity-scope'),
         year: document.getElementById('electricity-year'),
@@ -409,8 +409,8 @@ document.addEventListener('DOMContentLoaded', () => {
     function compactCurrency(value) {
         const amount = Number(value || 0);
         if (Math.abs(amount) >= 1e12) return `Rp ${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(amount / 1e12)} T`;
-        if (Math.abs(amount) >= 1e9) return `Rp ${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(amount / 1e9)} M`;
-        if (Math.abs(amount) >= 1e6) return `Rp ${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 }).format(amount / 1e6)} Jt`;
+        if (Math.abs(amount) >= 1e9) return `Rp ${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(amount / 1e9)} B`;
+        if (Math.abs(amount) >= 1e6) return `Rp ${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 }).format(amount / 1e6)} M`;
         return `Rp ${numberFormatter.format(Math.round(amount))}`;
     }
 
@@ -498,7 +498,7 @@ document.addEventListener('DOMContentLoaded', () => {
         upsertChart('billing', 'chart-electricity-billing', {
             chart: { type: 'column' },
             xAxis: { categories: trend.labels },
-            yAxis: { min: 0, title: { text: 'Nominal tagihan' }, labels: { formatter() { return compactCurrency(this.value); } } },
+            yAxis: { min: 0, title: { text: 'Billed amount' }, labels: { formatter() { return compactCurrency(this.value); } } },
             tooltip: { shared: true, formatter() {
                 const rows = this.points.map((point) => `<span style="color:${point.color}">●</span> ${point.series.name}: <b>${fullCurrency(point.y)}</b>`).join('<br>');
                 return `<b>${this.x}</b><br>${rows}`;
@@ -509,7 +509,7 @@ document.addEventListener('DOMContentLoaded', () => {
             series: [
                 { name: 'Centralized', data: trend.centralized, color: '#2563eb', custom: { source: 'macro' } },
                 { name: 'Inbuilding', data: trend.inbuilding, color: '#06b6d4', custom: { source: 'inbuilding' } },
-                { name: 'Belum Terbayar', data: trend.pending, color: '#f59e0b', type: 'spline', marker: { radius: 3 }, lineWidth: 2 },
+                { name: 'Unpaid', data: trend.pending, color: '#f59e0b', type: 'spline', marker: { radius: 3 }, lineWidth: 2 },
             ],
         });
     }
@@ -523,9 +523,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }));
         upsertChart('payment', 'chart-electricity-payment', {
             chart: { type: 'pie' },
-            tooltip: { pointFormatter() { return `<b>${fullCurrency(this.y)}</b><br>${numberFormatter.format(this.records)} transaksi`; } },
+            tooltip: { pointFormatter() { return `<b>${fullCurrency(this.y)}</b><br>${numberFormatter.format(this.records)} transactions`; } },
             plotOptions: { pie: { innerSize: '58%', borderWidth: 0, dataLabels: { enabled: true, distance: 12, formatter() { return this.y > 0 ? `${this.point.name}<br>${percentFormatter.format(this.percentage)}%` : null; }, style: { fontSize: '1rem', fontWeight: '600', textOutline: 'none' } } } },
-            series: [{ name: 'Pembayaran', data: points }],
+            series: [{ name: 'Payments', data: points }],
         });
     }
 
@@ -533,7 +533,7 @@ document.addEventListener('DOMContentLoaded', () => {
         upsertChart('anomaly', 'chart-electricity-anomaly', {
             chart: { type: 'column' },
             xAxis: { categories: data.anomaly_trend.labels },
-            yAxis: { min: 0, allowDecimals: false, title: { text: 'Jumlah anomali' } },
+            yAxis: { min: 0, allowDecimals: false, title: { text: 'Number of anomalies' } },
             tooltip: { shared: true },
             plotOptions: { column: { borderWidth: 0, borderRadius: 4 } },
             series: [
@@ -564,14 +564,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 charts.nop.destroy();
                 charts.nop = null;
             }
-            document.getElementById('chart-electricity-nop').innerHTML = '<div class="electricity-empty">Sebaran NOP hanya tersedia untuk data Centralized.</div>';
+            document.getElementById('chart-electricity-nop').innerHTML = '<div class="electricity-empty">NOP distribution is only available for Centralized data.</div>';
             return;
         }
         upsertChart('nop', 'chart-electricity-nop', {
             chart: { type: 'bar' },
             colors: window.SimasterChartPalette.distinctColors(rows.length),
             xAxis: { categories: rows.map((item) => item.name) },
-            yAxis: { min: 0, allowDecimals: false, title: { text: 'Jumlah site' } },
+            yAxis: { min: 0, allowDecimals: false, title: { text: 'Number of sites' } },
             tooltip: { formatter() {
                 const row = rows[this.point.index];
                 return `<b>${escapeHtml(row.name)}</b><br>${numberFormatter.format(row.sites)} site<br>${compactPower(row.capacity_va)}`;
@@ -595,7 +595,7 @@ document.addEventListener('DOMContentLoaded', () => {
         body.replaceChildren();
         if (!data.site_distribution.length) {
             const row = document.createElement('tr');
-            appendCell(row, 'Tidak ada data untuk filter ini.', 'text-center text-body-secondary py-5');
+            appendCell(row, 'No data for this filter.', 'text-center text-body-secondary py-5');
             row.firstChild.colSpan = 4;
             body.appendChild(row);
             return;
@@ -619,7 +619,7 @@ document.addEventListener('DOMContentLoaded', () => {
         body.replaceChildren();
         if (!data.latest_anomalies.length) {
             const row = document.createElement('tr');
-            appendCell(row, 'Tidak ada anomali pada periode dan cakupan yang dipilih.', 'text-center text-body-secondary py-5');
+            appendCell(row, 'No anomalies in the selected period and scope.', 'text-center text-body-secondary py-5');
             row.firstChild.colSpan = 7;
             body.appendChild(row);
             return;
@@ -672,11 +672,11 @@ document.addEventListener('DOMContentLoaded', () => {
             .map((period) => Number(period.bulan));
         if (filters.bulan) availableMonths.push(Number(filters.bulan));
         replaceOptions(controls.month, [
-            { value: 'all', label: 'Semua Bulan' },
+            { value: 'all', label: 'All Months' },
             ...[...new Set(availableMonths)].sort((a, b) => a - b).map((month) => ({ value: month, label: monthNames[month - 1] })),
         ], filters.bulan ?? 'all');
         replaceOptions(controls.nop, [
-            { value: '', label: 'Semua NOP' },
+            { value: '', label: 'All NOP' },
             ...filters.nops.map((nop) => ({ value: nop, label: nop })),
         ], filters.nop ?? '');
         controls.year.disabled = false;
@@ -709,13 +709,13 @@ document.addEventListener('DOMContentLoaded', () => {
             const response = await fetch(url, { headers: { Accept: 'application/json' }, signal: activeController.signal });
             if (!response.ok) {
                 const payload = await response.json().catch(() => ({}));
-                throw new Error(payload.message || 'Data dashboard tidak dapat dimuat.');
+                throw new Error(payload.message || 'Dashboard data could not be loaded.');
             }
             currentData = await response.json();
             populateFilters(currentData.filters);
             renderAll(currentData);
         } catch (error) {
-            if (error.name !== 'AbortError') showError(error.message || 'Terjadi kesalahan saat memuat dashboard.');
+            if (error.name !== 'AbortError') showError(error.message || 'An error occurred while loading the dashboard.');
         } finally {
             if (requestController === activeController) setLoading(false);
         }

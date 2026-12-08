@@ -1,6 +1,6 @@
 (() => {
     const number = value => Number(value || 0).toLocaleString('id-ID', { maximumFractionDigits: 2 });
-    const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
     let root, nodes, selection, controller, version = 0, page = 1;
 
     function message(text) {
@@ -36,9 +36,9 @@
         nodes.prev.disabled = nodes.next.disabled = true;
         nodes.retry.hidden = true;
         nodes.content.setAttribute('aria-busy', 'true');
-        nodes.summary.textContent = 'Memuat rincian dari database…';
+        nodes.summary.textContent = 'Loading details from the database…';
         nodes.note.textContent = nodes.page.textContent = '';
-        message('Memuat data…');
+        message('Loading data…');
         try {
             const params = new URLSearchParams({ ...selection, page });
             const response = await fetch(`${root.dataset.url}?${params}`, { signal: request.signal, headers: { Accept: 'application/json' } });
@@ -59,14 +59,14 @@
                 });
                 nodes.rows.appendChild(row);
             }
-            if (!data.sites.length) message('Belum ada data pada periode dan filter ini.');
-            nodes.page.textContent = `Halaman ${number(page)} dari ${number(data.last_page)}`;
+            if (!data.sites.length) message('No data for this period and filter yet.');
+            nodes.page.textContent = `Page ${number(page)} of ${number(data.last_page)}`;
             nodes.prev.disabled = page <= 1;
             nodes.next.disabled = page >= data.last_page;
         } catch (error) {
             if (requestVersion !== version || (error.name === 'AbortError' && !timedOut)) return;
-            nodes.summary.textContent = timedOut ? 'Waktu permintaan habis. Silakan coba lagi.' : 'Rincian gagal dimuat. Silakan coba lagi.';
-            message('Data tidak dapat dimuat.');
+            nodes.summary.textContent = timedOut ? 'Request timed out. Please try again.' : 'Failed to load details. Please try again.';
+            message('Data could not be loaded.');
             nodes.retry.hidden = false;
         } finally {
             clearTimeout(timeout);
@@ -78,8 +78,8 @@
         if (!period) return;
         init();
         selection = { source, tahun: period.tahun, bulan: period.bulan, metric, nop };
-        const type = metric === 'billing' ? 'Tagihan' : 'Pembayaran';
-        nodes.title.textContent = `${type} ${source === 'macro' ? 'Site Makro' : 'Site Inbuilding'} — ${months[period.bulan - 1]} ${period.tahun}`;
+        const type = metric === 'billing' ? 'Billing' : 'Payment';
+        nodes.title.textContent = `${type} ${source === 'macro' ? 'Macro' : 'Inbuilding'} — ${months[period.bulan - 1]} ${period.tahun}`;
         bootstrap.Modal.getOrCreateInstance(root).show();
         return load(1);
     }

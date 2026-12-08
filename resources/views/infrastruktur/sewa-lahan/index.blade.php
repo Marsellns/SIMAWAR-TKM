@@ -17,7 +17,7 @@
         <div id="active-filter-alert" class="alert alert-info py-2 px-3 d-flex align-items-center justify-content-between mb-3 d-none">
             <div class="d-flex align-items-center gap-2">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M1.5 1.5A.5.5 0 0 1 2 1h12a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.128.334L10 8.692V13.5a.5.5 0 0 1-.342.474l-3 1A.5.5 0 0 1 6 14.5V8.692L1.628 3.834A.5.5 0 0 1 1.5 3.5v-2z"/></svg>
-                <span>Filter aktif dari diagram/ringkasan: <strong id="active-filter-text"></strong></span>
+                <span>Active filter from chart/summary: <strong id="active-filter-text"></strong></span>
             </div>
             <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" id="btn-clear-filter">
                 Reset Filter
@@ -48,7 +48,7 @@
                     <thead>
                         <tr>
                             <th>No</th>
-                            @role('admin') <th>Aksi</th> @endrole
+                            @role('admin') <th>Actions</th> @endrole
                             <th>Site ID</th>
                             <th>Site Name</th>
                             <th>Tahun Renewal</th>
@@ -82,11 +82,11 @@
         <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable sewa-detail-dialog">
             <div class="modal-content">
                 <div class="modal-header sewa-detail-header">
-                    <h5 class="modal-title"><span class="sewa-detail-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M5 22l7-18 7 18M7 16h10M9 11h6"/></svg></span> Detail Sewa Lahan <span id="detail-title"></span></h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                    <h5 class="modal-title"><span class="sewa-detail-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M5 22l7-18 7 18M7 16h10M9 11h6"/></svg></span> Sewa Lahan Details <span id="detail-title"></span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body sewa-detail-body" id="detail-body">
-                    <div class="text-center text-body-secondary">Memuat...</div>
+                    <div class="text-center text-body-secondary">Loading...</div>
                 </div>
             </div>
         </div>
@@ -251,7 +251,7 @@ $(function () {
         moneyColumn('total_harga_baru'),
         dateColumn('tgl_bak_baru'),
         { data: 'process_aging_days', name: 'process_aging_days', orderable: false, searchable: false,
-            render: (value, type) => type === 'display' ? (value === null || value === undefined ? '-' : `${value} hari`) : value },
+            render: (value, type) => type === 'display' ? (value === null || value === undefined ? '-' : `${value} days`) : value },
         { data: 'no_pks_lama', name: 'no_pks_lama', defaultContent: '-' },
         dateColumn('end_date_lama'),
         detailMoneyColumn('total_harga_existing'),
@@ -306,7 +306,7 @@ $(function () {
 
     function esc(v) { return $('<div>').text(v == null || v === '' ? '-' : String(v)).html(); }
     function fmtMoney(v) { return v == null || v === '' ? '-' : new Intl.NumberFormat('id-ID').format(v); }
-    function fmtDate(v) { if (!v) return '-'; const d = new Date(v); return isNaN(d) ? esc(v) : d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }); }
+    function fmtDate(v) { if (!v) return '-'; const d = new Date(v); return isNaN(d) ? esc(v) : d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }); }
     function detailValue(row, ...keys) {
         const details = row?.source_details || {};
         for (const key of keys) {
@@ -396,7 +396,7 @@ $(function () {
             if (dayFirst && (date.getUTCDate() !== Number(dayFirst[1]) || date.getUTCMonth() !== Number(dayFirst[2]) - 1)) return null;
         }
         return Number.isNaN(date.getTime()) ? null
-            : date.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' });
+            : date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' });
     }
 
     function coordinates(d) {
@@ -429,7 +429,7 @@ $(function () {
                 return detailField(key.replaceAll('_', ' '), displayValue);
             })
             .join('');
-        return rows ? `<details class="sewa-detail-card sewa-detail-extra"><summary>Kolom tambahan dari sumber data</summary><dl class="sewa-detail-fields">${rows}</dl></details>` : '';
+        return rows ? `<details class="sewa-detail-card sewa-detail-extra"><summary>Additional columns from the data source</summary><dl class="sewa-detail-fields">${rows}</dl></details>` : '';
     }
 
     function sewaIcon(name, tone = '') {
@@ -452,7 +452,7 @@ $(function () {
         const kabupaten = detailValue(d, 'kabupaten');
         const kecamatan = detailValue(d, 'kecamatan');
         const desa = detailValue(d, 'desa');
-        const location = [kecamatan, kabupaten].filter(Boolean).join(', ') || region || 'Lokasi belum tersedia';
+        const location = [kecamatan, kabupaten].filter(Boolean).join(', ') || region || 'Location not available';
         const point = coordinates(d);
         const offerStages = [
             ['Penawaran 1', 'penawaran_1'], ['Nego 1', 'nego_1'],
@@ -466,10 +466,10 @@ $(function () {
         const hasOffers = offerStages.some(([, key]) =>
             (d[key] !== null && d[key] !== undefined && d[key] !== '') || fmtStageDate(offerDate(key)) !== null);
         const rebuildStages = [
-            ['Negosiasi', detailValue(d, 'proses_negosiasi_at', 'tgl_negosiasi', 'tanggal_negosiasi')],
+            ['Negotiation', detailValue(d, 'proses_negosiasi_at', 'tgl_negosiasi', 'tanggal_negosiasi')],
             ['BAK', d.tgl_bak_baru],
-            ['PKS/BAK ke Owner', detailValue(d, 'proses_pks_owner_at', 'tgl_pksbak_ke_owner', 'tgl_pks_bak_ke_owner', 'tgl_pks_ke_owner')],
-            ['PKS ke Legal', detailValue(d, 'proses_pks_legal_at', 'tgl_pks_ke_legal')],
+            ['PKS/BAK to Owner', detailValue(d, 'proses_pks_owner_at', 'tgl_pksbak_ke_owner', 'tgl_pks_bak_ke_owner', 'tgl_pks_ke_owner')],
+            ['PKS to Legal', detailValue(d, 'proses_pks_legal_at', 'tgl_pks_ke_legal')],
             ['Budget', detailValue(d, 'proses_budget_at', 'tgl_budget')],
             ['Paid', detailValue(d, 'proses_paid_at', 'tgl_paid')],
         ];
@@ -486,14 +486,14 @@ $(function () {
             const date = fmtStageDate(offerDate(key));
             const hasAmount = amount !== null && amount !== undefined && amount !== '';
             const recorded = hasAmount || date !== null;
-            return `<div class="sewa-detail-step${recorded ? ' is-recorded' : ''}"><strong>${label}</strong><span>${date || (recorded ? 'Tanggal belum tersedia' : 'Belum tercatat')}</span>${durationMarkup(offerTimelineStages, index)}${hasAmount ? `<span>${esc(moneyLabel(amount))}</span>` : ''}</div>`;
+            return `<div class="sewa-detail-step${recorded ? ' is-recorded' : ''}"><strong>${label}</strong><span>${date || (recorded ? 'Date not available' : 'Not recorded yet')}</span>${durationMarkup(offerTimelineStages, index)}${hasAmount ? `<span>${esc(moneyLabel(amount))}</span>` : ''}</div>`;
         }).join('') : hasRebuildStages ? rebuildStages.map(([label, rawDate], index) =>
-            `<div class="sewa-detail-step${fmtStageDate(rawDate) ? ' is-recorded' : ''}"><strong>${label}</strong><span>${fmtStageDate(rawDate) || 'Belum tercatat'}</span>${durationMarkup(rebuildStages, index, label === 'Paid' || label === 'Drop')}</div>`
+            `<div class="sewa-detail-step${fmtStageDate(rawDate) ? ' is-recorded' : ''}"><strong>${label}</strong><span>${fmtStageDate(rawDate) || 'Not recorded yet'}</span>${durationMarkup(rebuildStages, index, label === 'Paid' || label === 'Drop')}</div>`
         ).join('') : '';
         const timelineDescription = hasOffers
-            ? 'Tahap mengikuti nilai dan tanggal Penawaran/Nego yang tercatat. Lama tahap dihitung sampai tahap berikutnya atau hari ini.'
-            : hasRebuildStages ? 'Tahap mengikuti tanggal proses yang tercatat. Lama tahap dihitung sampai tahap berikutnya atau hari ini.'
-                : 'Belum ada tanggal atau nilai tahap proses yang tercatat.';
+            ? 'Stages follow the recorded Offer/Nego values and dates. Stage duration is counted until the next stage or today.'
+            : hasRebuildStages ? 'Stages follow the recorded process dates. Stage duration is counted until the next stage or today.'
+                : 'No process stage dates or values have been recorded yet.';
         const chipClass = value => {
             if (!value) return ' is-neutral';
             if (/off\s*air|non.?operational|non.?aktif|dismantle|unlock|relokasi/i.test(String(value))) return ' is-danger';
@@ -507,17 +507,17 @@ $(function () {
         return `
         <div class="sewa-detail-intro infrastructure-site-hero" data-site-hero="${encodeURIComponent(String(d.site_code || d.site_name || d.id || 'site'))}" data-site-photo-code="${encodeURIComponent(String(d.site_code || ''))}">
             <div class="sewa-detail-intro-site">${sewaIcon('tower')}<div><div class="sewa-detail-site">${esc(d.site_code)}</div><div class="sewa-detail-name">${esc(d.site_name)}</div><div class="sewa-detail-muted">${sewaIcon('pin', 'green')} ${esc(location)}</div></div></div>
-            <span class="sewa-detail-chip${chipClass(statusSite)}">${esc(statusSite || 'Status site belum tersedia')}</span>
+            <span class="sewa-detail-chip${chipClass(statusSite)}">${esc(statusSite || 'Site status not available')}</span>
         </div>
         <div class="sewa-detail-stats">
             <div class="sewa-detail-stat"><div class="sewa-detail-stat-inner">${sewaIcon('status', 'green')}<div><div class="sewa-detail-label">Status Site</div><div class="sewa-detail-stat-value">${esc(statusSite)}</div></div></div></div>
             <div class="sewa-detail-stat"><div class="sewa-detail-stat-inner">${sewaIcon('document')}<div><div class="sewa-detail-label">Status Dokumen</div><div class="sewa-detail-stat-value">${esc(d.status_dokumen)}</div></div></div></div>
             <div class="sewa-detail-stat"><div class="sewa-detail-stat-inner">${sewaIcon('clock', 'amber')}<div><div class="sewa-detail-label">Status Perpanjangan</div><div class="sewa-detail-stat-value">${esc(d.status_perpanjangan)}</div></div></div></div>
-            <div class="sewa-detail-stat"><div class="sewa-detail-stat-inner">${sewaIcon('pin', 'green')}<div><div class="sewa-detail-label">Lokasi Site</div><div class="sewa-detail-stat-value">${esc(location)}</div></div></div></div>
+            <div class="sewa-detail-stat"><div class="sewa-detail-stat-inner">${sewaIcon('pin', 'green')}<div><div class="sewa-detail-label">Site Location</div><div class="sewa-detail-stat-value">${esc(location)}</div></div></div></div>
         </div>
         <div class="sewa-detail-grid">
             <div class="sewa-detail-column">
-                <section class="sewa-detail-card"><div class="sewa-detail-card-head"><h3>${sewaIcon('document')} Informasi Utama</h3>${editButton}</div><dl class="sewa-detail-fields">
+                <section class="sewa-detail-card"><div class="sewa-detail-card-head"><h3>${sewaIcon('document')} Main Information</h3>${editButton}</div><dl class="sewa-detail-fields">
                     ${detailField('Site ID', d.site_code)}${detailField('Vendor', detailValue(d, 'vendor', 'tp'))}
                     ${detailField('Nama Site', d.site_name)}${detailField('Status Site', statusSite)}
                     ${detailField('Tahun Renewal', d.tahun_renewal)}${detailField('Status Dokumen', d.status_dokumen)}
@@ -525,14 +525,14 @@ $(function () {
                     ${detailField('Kepemilikan', detailValue(d, 'ownership'))}${detailField('Masa Sewa', d.lease_duration)}
                     ${detailField('NOP', detailValue(d, 'nop'))}
                 </dl></section>
-                <section class="sewa-detail-card"><div class="sewa-detail-card-head"><h3>${sewaIcon('contract', 'violet')} PKS Baru / Renewal</h3></div><dl class="sewa-detail-fields">
+                <section class="sewa-detail-card"><div class="sewa-detail-card-head"><h3>${sewaIcon('contract', 'violet')} New PKS / Renewal</h3></div><dl class="sewa-detail-fields">
                     ${detailField('Nomor PKS Baru', d.no_pks_baru, true)}
-                    ${detailField('Mulai', fmtDate(d.start_date_baru))}${detailField('Berakhir', fmtDate(d.end_date_baru))}
+                    ${detailField('Start', fmtDate(d.start_date_baru))}${detailField('End', fmtDate(d.end_date_baru))}
                     ${detailField('Harga Baru / Tahun', moneyLabel(d.harga_baru))}${detailField('Total Harga Baru', moneyLabel(d.total_harga_baru))}
                 </dl></section>
             </div>
             <div class="sewa-detail-column">
-                <section class="sewa-detail-card"><div class="sewa-detail-card-head"><h3>${sewaIcon('pin', 'green')} Lokasi Site</h3></div>
+                <section class="sewa-detail-card"><div class="sewa-detail-card-head"><h3>${sewaIcon('pin', 'green')} Site Location</h3></div>
                     ${infrastructureSiteMap.render(point, address, kabupaten)}
                     <dl class="sewa-detail-fields mt-3">
                         ${detailField('Alamat Lengkap', address, true)}${detailField('Region', region)}
@@ -543,21 +543,21 @@ $(function () {
                 </section>
                 <section class="sewa-detail-card"><div class="sewa-detail-card-head"><h3>${sewaIcon('contract', 'violet')} PKS Existing</h3></div><dl class="sewa-detail-fields">
                     ${detailField('Nomor PKS Existing', d.no_pks_lama, true)}
-                    ${detailField('Mulai', fmtDate(d.start_date_lama))}${detailField('Berakhir', fmtDate(d.end_date_lama))}
+                    ${detailField('Start', fmtDate(d.start_date_lama))}${detailField('End', fmtDate(d.end_date_lama))}
                     ${detailField('Harga / Tahun', moneyLabel(d.harga_lama))}${detailField('Total Harga Existing', moneyLabel(detailValue(d, 'total_harga_existing')))}
                 </dl></section>
             </div>
         </div>
-        <section class="sewa-detail-card mt-3"><div class="sewa-detail-card-head"><h3>${sewaIcon('clock', 'amber')} Proses Perpanjangan</h3></div><div class="sewa-detail-muted">${timelineDescription}</div>${timeline ? `<div class="sewa-detail-timeline" style="--sewa-step-count:${hasOffers ? 6 : rebuildStages.length}">${timeline}</div>` : ''}
-            <details class="sewa-detail-extra"><summary>Dokumen & proses</summary><dl class="sewa-detail-fields">
+        <section class="sewa-detail-card mt-3"><div class="sewa-detail-card-head"><h3>${sewaIcon('clock', 'amber')} Renewal Process</h3></div><div class="sewa-detail-muted">${timelineDescription}</div>${timeline ? `<div class="sewa-detail-timeline" style="--sewa-step-count:${hasOffers ? 6 : rebuildStages.length}">${timeline}</div>` : ''}
+            <details class="sewa-detail-extra"><summary>Documents & process</summary><dl class="sewa-detail-fields">
                 ${detailField('Nomor BAK Baru', d.no_bak_baru)}${detailField('Tanggal BAK Baru', fmtDate(d.tgl_bak_baru))}
                 ${detailField('Nomor SIP', d.no_sip)}${detailField('Tanggal Terima SIP', fmtDate(d.tgl_terima_sip))}
-                ${detailField('Mulai Tahap Proses', fmtDate(d.process_started_at))}${detailField('Lama Proses', d.process_aging_days == null ? null : `${d.process_aging_days} hari`)}
-                ${detailField('Tindak Lanjut', detailValue(d, 'tindak_lanjut'), true)}
+                ${detailField('Process Start', fmtDate(d.process_started_at))}${detailField('Process Duration', d.process_aging_days == null ? null : `${d.process_aging_days} days`)}
+                ${detailField('Follow-up', detailValue(d, 'tindak_lanjut'), true)}
             </dl></details>
         </section>
-        <details class="sewa-detail-card sewa-detail-extra"><summary>Catatan & pembaruan</summary><dl class="sewa-detail-fields">
-            ${detailField('Keterangan', d.keterangan, true)}${detailField('Diperbarui oleh', d.update_by)}${detailField('Tanggal Pembaruan', fmtDate(d.tgl_update))}
+        <details class="sewa-detail-card sewa-detail-extra"><summary>Notes & updates</summary><dl class="sewa-detail-fields">
+            ${detailField('Keterangan', d.keterangan, true)}${detailField('Updated by', d.update_by)}${detailField('Update Date', fmtDate(d.tgl_update))}
         </dl></details>
         ${renderSourceDetails(d)}
         <div class="sewa-detail-performance" data-site-performance></div>`;
@@ -578,12 +578,12 @@ $(function () {
 
     $('#detail-body').on('click', '[data-sewa-edit]', async function () {
         const url = this.dataset.url;
-        $('#detail-body').html('<div class="text-center text-body-secondary py-5">Memuat formulir edit...</div>');
+        $('#detail-body').html('<div class="text-center text-body-secondary py-5">Loading edit form...</div>');
         try {
             const response = await fetch(`${url}?modal=1`, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
-            if (!response.ok) throw new Error('Formulir edit tidak dapat dibuka. Periksa sesi dan hak akses Anda.');
+            if (!response.ok) throw new Error('The edit form could not be opened. Check your session and access rights.');
             const formMarkup = $('<div>').html(await response.text());
-            if (!formMarkup.find('[data-sewa-edit-form]').length) throw new Error('Sesi telah berakhir. Muat ulang halaman untuk melanjutkan.');
+            if (!formMarkup.find('[data-sewa-edit-form]').length) throw new Error('Your session has expired. Reload the page to continue.');
             formMarkup.find('[id]').each(function () { this.id = `sewa-modal-${this.id}`; });
             formMarkup.find('label[for]').each(function () { this.htmlFor = `sewa-modal-${this.htmlFor}`; });
             $('#detail-body').html(`<div class="sewa-detail-edit-heading"><h2>Edit Sewa Lahan ${esc(currentDetailRow.site_code)}</h2></div><div class="sewa-detail-edit-form"></div>`);
@@ -612,11 +612,11 @@ $(function () {
                 headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
             });
             if (!response.headers.get('content-type')?.includes('application/json')) {
-                throw new Error('Sesi telah berakhir. Muat ulang halaman untuk melanjutkan.');
+                throw new Error('Your session has expired. Reload the page to continue.');
             }
             const data = await response.json();
             if (response.status === 422) {
-                errorBox.textContent = Object.values(data.errors || {}).flat().join(' ') || 'Periksa kembali isian formulir.';
+                errorBox.textContent = Object.values(data.errors || {}).flat().join(' ') || 'Please review the form entries.';
                 errorBox.classList.remove('d-none');
                 for (const name of Object.keys(data.errors || {})) {
                     const field = Array.from(form.elements).find(element => element.name === name);
@@ -625,11 +625,11 @@ $(function () {
                 errorBox.scrollIntoView({ block: 'nearest' });
                 return;
             }
-            if (!response.ok) throw new Error(data.message || 'Perubahan tidak dapat disimpan.');
-            $('#detail-body').html(`<div class="alert alert-success mb-0" role="status">${esc(data.message || 'Perubahan berhasil disimpan.')}</div><button type="button" class="btn btn-outline-secondary mt-3" data-bs-dismiss="modal">Tutup</button>`);
+            if (!response.ok) throw new Error(data.message || 'Changes could not be saved.');
+            $('#detail-body').html(`<div class="alert alert-success mb-0" role="status">${esc(data.message || 'Changes saved successfully.')}</div><button type="button" class="btn btn-outline-secondary mt-3" data-bs-dismiss="modal">Close</button>`);
             table.ajax.reload(null, false);
         } catch (error) {
-            errorBox.textContent = error.message || 'Koneksi terputus. Coba lagi.';
+            errorBox.textContent = error.message || 'Connection lost. Please try again.';
             errorBox.classList.remove('d-none');
         } finally {
             submit.disabled = false;

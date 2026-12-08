@@ -30,7 +30,7 @@
     <div class="row g-3 mb-4">
         @foreach ($datasets as $key => $dataset)
             <div class="col-md-4 col-12">
-                <button type="button" class="card po-summary-card po-tone-{{ $dataset['tone'] }} h-100 w-100 text-start" data-po-open="{{ $key }}" aria-label="Lihat data {{ $dataset['title'] }}">
+                <button type="button" class="card po-summary-card po-tone-{{ $dataset['tone'] }} h-100 w-100 text-start" data-po-open="{{ $key }}" aria-label="View data {{ $dataset['title'] }}">
                     <span class="card-body d-flex justify-content-between align-items-center gap-3 w-100">
                         <span><span class="d-block small text-body-secondary mb-1">{{ $dataset['title'] }}</span><span class="d-block fs-3 fw-bold">{{ number_format($stats[$dataset['title']], 0, ',', '.') }}</span></span>
                         <span class="po-summary-icon" aria-hidden="true">
@@ -56,7 +56,7 @@
                 <section class="card h-100">
                     <header class="card-header d-flex justify-content-between align-items-center gap-2">
                         <h2 class="h6 mb-0">{{ $chart['title'] }}</h2>
-                        <button type="button" data-po-open="{{ $chart['dataset'] }}" class="btn btn-sm btn-outline-secondary text-nowrap" aria-label="Lihat data {{ $chart['title'] }}">Buka data</button>
+                        <button type="button" data-po-open="{{ $chart['dataset'] }}" class="btn btn-sm btn-outline-secondary text-nowrap" aria-label="View data {{ $chart['title'] }}">Open data</button>
                     </header>
                     <div class="card-body"><div id="module-chart-{{ $index }}" style="min-height:330px" aria-label="{{ $chart['title'] }}"></div></div>
                 </section>
@@ -68,19 +68,19 @@
         <div class="modal-dialog modal-xl modal-dialog-scrollable">
             <div class="modal-content">
                 <header class="modal-header gap-3">
-                    <div><h2 class="modal-title h5" id="po-detail-title">Data PO Monitoring</h2><p class="small text-body-secondary mb-0 mt-1" id="po-detail-count" role="status" aria-live="polite"></p></div>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup rincian"></button>
+                    <div><h2 class="modal-title h5" id="po-detail-title">PO Monitoring Data</h2><p class="small text-body-secondary mb-0 mt-1" id="po-detail-count" role="status" aria-live="polite"></p></div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close details"></button>
                 </header>
                 <div class="modal-body">
                     <div class="row g-2 align-items-end mb-3">
-                        <div class="col-md-3"><label for="po-detail-dataset" class="form-label small">Submodul</label><select id="po-detail-dataset" class="form-select">@foreach ($datasets as $key => $dataset)<option value="{{ $key }}">{{ $dataset['title'] }}</option>@endforeach</select></div>
-                        <div class="col-md"><label for="po-detail-search" class="form-label small">Pencarian</label><input id="po-detail-search" type="search" maxlength="255" class="form-control" placeholder="Cari data…" aria-controls="po-detail-table"></div>
-                        <div class="col-md-auto"><button type="button" id="po-detail-reset" class="btn btn-outline-secondary w-100">Tampilkan semua</button></div>
+                        <div class="col-md-3"><label for="po-detail-dataset" class="form-label small">Submodule</label><select id="po-detail-dataset" class="form-select">@foreach ($datasets as $key => $dataset)<option value="{{ $key }}">{{ $dataset['title'] }}</option>@endforeach</select></div>
+                        <div class="col-md"><label for="po-detail-search" class="form-label small">Search</label><input id="po-detail-search" type="search" maxlength="255" class="form-control" placeholder="Search data…" aria-controls="po-detail-table"></div>
+                        <div class="col-md-auto"><button type="button" id="po-detail-reset" class="btn btn-outline-secondary w-100">Show all</button></div>
                     </div>
                     <div id="po-detail-error" class="alert alert-danger py-2" role="alert" hidden></div>
                     <table id="po-detail-table" class="table table-hover align-middle" style="width:100%"><thead></thead><tbody></tbody></table>
                 </div>
-                <footer class="modal-footer"><a id="po-detail-source" class="btn btn-primary" href="{{ route('po-hq.index') }}">Buka modul</a><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Tutup</button></footer>
+                <footer class="modal-footer"><a id="po-detail-source" class="btn btn-primary" href="{{ route('po-hq.index') }}">Open module</a><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button></footer>
             </div>
         </div>
     </div>

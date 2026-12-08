@@ -42,21 +42,21 @@ class UserManagement extends Page implements HasTable
 
     public function table(Table $table): Table
     {
-        $accessOptions = ['viewer' => 'Viewer (semua modul)', ...DashboardViewerRole::options()];
+        $accessOptions = ['viewer' => 'Viewer (all modules)', ...DashboardViewerRole::options()];
 
         return $table
             ->query(User::query()->with('roles'))
             ->columns([
-                TextColumn::make('name')->label('Nama')->searchable()->sortable(),
+                TextColumn::make('name')->label('Name')->searchable()->sortable(),
                 TextColumn::make('email')->label('Email / Login ID')->searchable(),
-                TextColumn::make('roles.name')->label('Role')->badge()->placeholder('Belum ada'),
+                TextColumn::make('roles.name')->label('Role')->badge()->placeholder('None yet'),
                 TextColumn::make('account_status')
                     ->label('Status')
                     ->badge()
                     ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'approved' => 'Disetujui',
-                        'pending' => 'Menunggu',
-                        'rejected' => 'Ditolak',
+                        'approved' => 'Approved',
+                        'pending' => 'Pending',
+                        'rejected' => 'Rejected',
                         default => $state,
                     })
                     ->color(fn (User $record): string => match ($record->account_status) {
@@ -64,17 +64,17 @@ class UserManagement extends Page implements HasTable
                         'pending' => 'warning',
                         default => 'danger',
                     }),
-                TextColumn::make('created_at')->label('Dibuat')->dateTime('d/m/Y H:i')->sortable(),
+                TextColumn::make('created_at')->label('Created')->dateTime('d/m/Y H:i')->sortable(),
             ])
             ->defaultSort('created_at', 'desc')
             ->recordActions([
                 Action::make('changeDashboardAccess')
-                    ->label('Ubah akses dashboard')
+                    ->label('Change dashboard access')
                     ->icon('heroicon-o-key')
                     ->visible(fn (User $record): bool => static::canAccess() && $this->canChangeDashboardAccess($record))
                     ->schema([
                         Select::make('role')
-                            ->label('Role akses')
+                            ->label('Access role')
                             ->options($accessOptions)
                             ->in(array_keys($accessOptions))
                             ->default(fn (User $record) => $record->dashboardViewerRole()?->value
@@ -90,7 +90,7 @@ class UserManagement extends Page implements HasTable
                             RoleChangeLog::sync($user, [$data['role']], 'dashboard access change');
                         });
 
-                        Notification::make()->title('Akses dashboard berhasil diperbarui')->success()->send();
+                        Notification::make()->title('Dashboard access updated successfully')->success()->send();
                     }),
                 // Admin access is never granted by self-registration. An admin
                 // grants it here deliberately, retyping the target's e-mail.
@@ -122,21 +122,21 @@ class UserManagement extends Page implements HasTable
                         Notification::make()->title('Administrator access granted')->success()->send();
                     }),
                 Action::make('deleteUser')
-                    ->label('Hapus')
+                    ->label('Delete')
                     ->icon('heroicon-o-trash')
                     ->color('danger')
                     ->visible(fn (User $record): bool => static::canAccess() && $record->getKey() !== auth()->id())
                     ->requiresConfirmation()
-                    ->modalHeading(fn (User $record): string => 'Hapus pengguna '.$record->email.'?')
-                    ->modalDescription('Akun ini akan dihapus permanen dan tidak dapat digunakan untuk masuk lagi.')
-                    ->modalSubmitActionLabel('Ya, hapus pengguna')
+                    ->modalHeading(fn (User $record): string => 'Delete user '.$record->email.'?')
+                    ->modalDescription('This account will be permanently deleted and can no longer be used to sign in.')
+                    ->modalSubmitActionLabel('Yes, delete user')
                     ->action(function (User $record): void {
                         abort_unless(static::canAccess(), 403);
 
                         $deleted = app(DeleteUserAccount::class)->delete(auth()->user(), $record);
 
                         $notification = Notification::make()
-                            ->title($deleted ? 'Pengguna berhasil dihapus' : 'Pengguna tidak dapat dihapus');
+                            ->title($deleted ? 'User deleted successfully' : 'The user could not be deleted');
 
                         if ($deleted) {
                             $notification->success();

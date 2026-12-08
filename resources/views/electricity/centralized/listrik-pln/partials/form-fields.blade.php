@@ -1,7 +1,7 @@
 {{-- Form fields partial — reusable for edit --}}
 <div class="row g-3">
     {{-- === Identitas Pelanggan === --}}
-    <div class="col-12"><h6 class="text-uppercase text-body-secondary border-bottom pb-1 mb-0">Identitas Pelanggan</h6></div>
+    <div class="col-12"><h6 class="text-uppercase text-body-secondary border-bottom pb-1 mb-0">Customer Identity</h6></div>
 
     <div class="col-md-4">
         <label for="id_pelanggan" class="form-label">ID Pelanggan <span class="text-danger">*</span></label>
@@ -31,7 +31,7 @@
     <div class="col-md-4">
         <label for="status_aktif_site" class="form-label">Status Aktif Site</label>
         <select id="status_aktif_site" name="status_aktif_site" class="form-select @error('status_aktif_site') is-invalid @enderror">
-            <option value="">— pilih —</option>
+            <option value="">— select —</option>
             @foreach (\App\Models\ListrikPln::STATUS_AKTIF_SITE as $status)
                 <option value="{{ $status }}" @selected(old('status_aktif_site', $listrikPln->status_aktif_site) === $status)>{{ $status }}</option>
             @endforeach
@@ -54,7 +54,7 @@
     <div class="col-md-4">
         <label for="phasa" class="form-label">Phasa</label>
         <select id="phasa" name="phasa" class="form-select @error('phasa') is-invalid @enderror">
-            <option value="">— pilih —</option>
+            <option value="">— select —</option>
             @foreach (\App\Models\ListrikPln::PHASA as $phasa)
                 <option value="{{ $phasa }}" @selected(old('phasa', $listrikPln->phasa) === $phasa)>{{ $phasa }}</option>
             @endforeach
@@ -64,7 +64,7 @@
     <div class="col-md-4">
         <label for="status_amr" class="form-label">Status AMR</label>
         <select id="status_amr" name="status_amr" class="form-select @error('status_amr') is-invalid @enderror">
-            <option value="">— pilih —</option>
+            <option value="">— select —</option>
             @foreach (\App\Models\ListrikPln::STATUS_AMR as $status)
                 <option value="{{ $status }}" @selected(old('status_amr', $listrikPln->status_amr) === $status)>{{ $status }}</option>
             @endforeach
@@ -87,7 +87,7 @@
     <div class="col-md-4">
         <label for="jenis_bayar" class="form-label">Jenis Bayar</label>
         <select id="jenis_bayar" name="jenis_bayar" class="form-select @error('jenis_bayar') is-invalid @enderror">
-            <option value="">— pilih —</option>
+            <option value="">— select —</option>
             @foreach (\App\Models\ListrikPln::JENIS_BAYAR as $jenis)
                 <option value="{{ $jenis }}" @selected(old('jenis_bayar', $listrikPln->jenis_bayar) === $jenis)>{{ $jenis }}</option>
             @endforeach
@@ -102,7 +102,7 @@
     </div>
 
     <div class="col-md-4">
-        <label for="nop" class="form-label">NOP (Nomor Objek Pajak)</label>
+        <label for="nop" class="form-label">NOP (Tax Object Number)</label>
         <input type="text" id="nop" name="nop" value="{{ old('nop', $listrikPln->nop) }}"
                class="form-control @error('nop') is-invalid @enderror">
         @error('nop')<div class="invalid-feedback">{{ $message }}</div>@enderror

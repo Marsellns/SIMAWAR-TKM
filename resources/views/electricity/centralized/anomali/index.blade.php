@@ -7,7 +7,7 @@
         <div>
             <h1 class="h4 mb-1">Electricity — Anomali Tagihan</h1>
             <p class="text-body-secondary mb-0 small">
-                Deteksi anomali tagihan listrik PLN dengan lonjakan kenaikan di atas ambang batas 50% (> 50%).
+                Detection of PLN electricity bill anomalies with a spike above the 50% threshold (> 50%).
             </p>
         </div>
         <div class="d-flex gap-2">
@@ -24,9 +24,9 @@
             <div class="modal-dialog modal-lg modal-dialog-centered"><div class="modal-content">
                 <form method="POST" action="{{ route('electricity.centralized.anomali.upload') }}" enctype="multipart/form-data">
                     @csrf
-                    <div class="modal-header"><h5 class="modal-title">Upload Anomali Tagihan</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
-                    <div class="modal-body"><p class="small text-body-secondary">Upload file sesuai format folder Dataset/03 Electricity/Centralized/Anomali Tagihan. Data lama akan diganti dengan file terbaru.</p><input type="file" name="anomali_file" class="form-control" accept=".xls,.xlsx" required></div>
-                    <div class="modal-footer"><button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button><button type="submit" class="btn btn-brand btn-sm">Upload dan Perbarui</button></div>
+                    <div class="modal-header"><h5 class="modal-title">Upload Anomali Tagihan</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+                    <div class="modal-body"><p class="small text-body-secondary">Upload a file that follows the folder format Dataset/03 Electricity/Centralized/Anomali Tagihan. Old data will be replaced by the latest file.</p><input type="file" name="anomali_file" class="form-control" accept=".xls,.xlsx" required></div>
+                    <div class="modal-footer"><button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-brand btn-sm">Upload and Update</button></div>
                 </form>
             </div></div>
         </div>
@@ -48,13 +48,13 @@
 
             {{-- Filter Bulan --}}
             <div class="d-flex align-items-center gap-2">
-                <label for="filter-bulan" class="form-label mb-0 small fw-semibold text-nowrap">Bulan:</label>
+                <label for="filter-bulan" class="form-label mb-0 small fw-semibold text-nowrap">Month:</label>
                 <select id="filter-bulan" class="form-select form-select-sm" style="min-width: 130px;">
-                    <option value="">Semua Bulan</option>
+                    <option value="">All Months</option>
                     @foreach ([
-                        1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
-                        5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
-                        9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'
+                        1 => 'January', 2 => 'February', 3 => 'March', 4 => 'April',
+                        5 => 'May', 6 => 'June', 7 => 'July', 8 => 'August',
+                        9 => 'September', 10 => 'October', 11 => 'November', 12 => 'December'
                     ] as $num => $name)
                         <option value="{{ $num }}">{{ $name }}</option>
                     @endforeach
@@ -63,9 +63,9 @@
 
             {{-- Filter Tahun --}}
             <div class="d-flex align-items-center gap-2">
-                <label for="filter-tahun" class="form-label mb-0 small fw-semibold text-nowrap">Tahun:</label>
+                <label for="filter-tahun" class="form-label mb-0 small fw-semibold text-nowrap">Year:</label>
                 <select id="filter-tahun" class="form-select form-select-sm" style="min-width: 110px;">
-                    <option value="">Semua Tahun</option>
+                    <option value="">All Years</option>
                     @foreach ($years as $y)
                         <option value="{{ $y }}">{{ $y }}</option>
                     @endforeach
@@ -73,7 +73,7 @@
             </div>
 
             <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1 small">
-                Threshold: Kenaikan &gt; 50%
+                Threshold: Increase &gt; 50%
             </span>
 
             {{-- Download Excel --}}
@@ -113,14 +113,14 @@
         <div class="modal-dialog modal-lg modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Penjelasan Detail Anomali Tagihan — <span id="anomali-site-title" class="fw-bold"></span></h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                    <h5 class="modal-title">Bill Anomaly Details — <span id="anomali-site-title" class="fw-bold"></span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body" id="anomali-modal-body">
-                    <div class="text-center text-body-secondary py-3">Memuat detail anomali...</div>
+                    <div class="text-center text-body-secondary py-3">Loading anomaly details...</div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
                 </div>
             </div>
         </div>
@@ -201,25 +201,25 @@ $(function () {
         const html = `
         <div class="detail-block">
             <table class="table table-bordered table-sm mb-3">
-                <tr><td colspan="4" class="section-title">Informasi Site & Pelanggan PLN</td></tr>
+                <tr><td colspan="4" class="section-title">Site & PLN Customer Information</td></tr>
                 <tr>
                     <th>Site ID</th><td><span class="badge text-bg-light border">${esc(row.site_id)}</span></td>
                     <th>ID Pelanggan</th><td><span class="fw-bold">${esc(row.id_pelanggan)}</span></td>
                 </tr>
                 <tr>
                     <th>Site Name</th><td><span class="fw-semibold">${esc(row.site_name)}</span></td>
-                    <th>Periode Anomali</th><td><strong>${esc(row.bulan)} ${esc(row.tahun)}</strong></td>
+                    <th>Anomaly Period</th><td><strong>${esc(row.bulan)} ${esc(row.tahun)}</strong></td>
                 </tr>
             </table>
 
             <table class="table table-bordered table-sm mb-3">
-                <tr><td colspan="4" class="section-title">Komparasi Tagihan & Lonjakan Biaya</td></tr>
+                <tr><td colspan="4" class="section-title">Bill Comparison & Cost Spike</td></tr>
                 <tr>
                     <th>Tagihan Sebelumnya</th><td class="text-end">${esc(row.tagihan_sebelumnya)}</td>
                     <th>Tagihan Saat Ini</th><td class="text-end fw-bold text-primary">${esc(row.tagihan_saat_ini)}</td>
                 </tr>
                 <tr>
-                    <th>Kenaikan Nominal</th><td class="text-end fw-bold text-danger">+${esc(row.selisih)}</td>
+                    <th>Nominal Increase</th><td class="text-end fw-bold text-danger">+${esc(row.selisih)}</td>
                     <th>Lonjakan (%)</th><td class="text-center">${row.kenaikan_persen}</td>
                 </tr>
             </table>
@@ -227,8 +227,8 @@ $(function () {
             <div class="alert alert-warning border-warning mb-0 py-2">
                 <div class="fw-semibold small mb-1">Analisis Kontekstual & Rekomendasi:</div>
                 <div class="small">
-                    Tagihan listrik PLN pada site ini mengalami lonjakan lebih dari <strong>50%</strong> dibandingkan periode bulan sebelumnya.
-                    Disarankan melakukan audit konsumsi daya harian (AMR), verifikasi histori angka meteran kWh, atau pemeriksaan instalasi perangkat pemancar di site.
+                    The PLN electricity bill at this site spiked by more than <strong>50%</strong> compared with the previous month.
+                    We recommend auditing daily power consumption (AMR), verifying the kWh meter reading history, or inspecting the transmitter equipment installation at the site.
                 </div>
             </div>
         </div>`;

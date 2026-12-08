@@ -1,19 +1,19 @@
 @php($panels = [
     'nop' => [
-        ['id' => 'nop-financial', 'title' => 'Revenue, Cost, dan Net P&L per NOP', 'note' => null],
-        ['id' => 'nop-margin', 'title' => 'Margin P&L per NOP', 'note' => 'Margin dihitung dari total Net P&L dibagi total Revenue. Revenue nol ditampilkan tanpa margin.'],
+        ['id' => 'nop-financial', 'title' => 'Revenue, Cost, and Net P&L per NOP', 'note' => null],
+        ['id' => 'nop-margin', 'title' => 'Margin P&L per NOP', 'note' => 'Margin is calculated as total Net P&L divided by total Revenue. Zero revenue is shown without a margin.'],
     ],
     'monthly' => [
-        ['id' => 'growth', 'title' => 'Tren Revenue, Cost, dan Net P&L', 'note' => 'Mengikuti periode terpilih. Pilih Semua Bulan untuk tren tahunan.'],
-        ['id' => 'monthly-margin', 'title' => 'Tren Margin Bulanan', 'note' => 'Perubahan margin finansial berdasarkan bulan yang tersedia dalam dataset.'],
+        ['id' => 'growth', 'title' => 'Revenue, Cost, and Net P&L Trend', 'note' => 'Follows the selected period. Select All Months for the annual trend.'],
+        ['id' => 'monthly-margin', 'title' => 'Monthly Margin Trend', 'note' => 'Financial margin changes based on the months available in the dataset.'],
     ],
     'nop-pnl' => [
-        ['id' => 'nop-profit-loss', 'title' => 'Kontribusi Profit dan Loss per NOP', 'note' => 'Jumlah laba site profit dan jumlah kerugian site loss ditampilkan terpisah.'],
-        ['id' => 'nop-status', 'title' => 'Komposisi Site Profit/Loss per NOP', 'note' => 'Nilai P&L nol mengikuti kategori Loss / Impas.'],
+        ['id' => 'nop-profit-loss', 'title' => 'Profit and Loss Contribution per NOP', 'note' => 'The total profit of profit sites and the total loss of loss sites are shown separately.'],
+        ['id' => 'nop-status', 'title' => 'Site Profit/Loss Composition per NOP', 'note' => 'A zero P&L value follows the Loss / Impas category.'],
     ],
     'city' => [
-        ['id' => 'city-financial', 'title' => 'Profit dan Loss per City', 'note' => 'Semua kota dari master Data Potensi ditampilkan.'],
-        ['id' => 'city-status', 'title' => 'Performa Site per City', 'note' => 'Site yang belum memiliki pemetaan kota dikelompokkan sebagai Belum dipetakan.'],
+        ['id' => 'city-financial', 'title' => 'Profit and Loss per City', 'note' => 'All cities from the Data Potensi master are shown.'],
+        ['id' => 'city-status', 'title' => 'Site Performance per City', 'note' => 'Sites without a city mapping are grouped as Belum dipetakan.'],
     ],
 ])
 @foreach ($panels as $key => $charts)

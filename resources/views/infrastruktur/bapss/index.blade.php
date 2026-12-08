@@ -9,7 +9,7 @@
     </div>
 
     {{-- Toolbar --}}
-    <div class="card mb-3" data-simaster-filter-panel="Pengaturan Data BAPSS">
+    <div class="card mb-3" data-simaster-filter-panel="BAPSS Data Settings">
         <div class="card-body py-2 d-flex flex-wrap align-items-center gap-3">
             <div class="d-flex align-items-center gap-2">
                 <label for="page-size" class="form-label mb-0 small fw-semibold text-nowrap">Show:</label>
@@ -37,7 +37,7 @@
             <table id="bapss-table" class="display align-middle text-nowrap" style="width:100%">
                 <thead><tr>
                     <th>No</th>
-                    @role('admin') <th>Aksi</th> @endrole
+                    @role('admin') <th>Actions</th> @endrole
                     <th>Site ID</th>
                     <th>Site Name</th>
                     <th>Tgl BAPSS</th>

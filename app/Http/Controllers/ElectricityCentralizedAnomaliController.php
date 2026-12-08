@@ -42,9 +42,9 @@ class ElectricityCentralizedAnomaliController extends Controller
         }, 'template-anomali-tagihan-centralized.xlsx');
     }
     private const BULAN_NAMA = [
-        1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
-        5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
-        9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
+        1 => 'January', 2 => 'February', 3 => 'March', 4 => 'April',
+        5 => 'May', 6 => 'June', 7 => 'July', 8 => 'August',
+        9 => 'September', 10 => 'October', 11 => 'November', 12 => 'December',
     ];
 
     public function index(): View
@@ -111,11 +111,11 @@ class ElectricityCentralizedAnomaliController extends Controller
         } catch (\Throwable $e) {
             report($e);
             $run?->fail($e);
-            return back()->withErrors(['anomali_file' => 'File Anomali Tagihan gagal diproses. Periksa format file atau hubungi administrator.']);
+            return back()->withErrors(['anomali_file' => 'The Anomali Tagihan file failed to process. Check the file format or contact the administrator.']);
         }
 
         $run?->succeed();
 
-        return back()->with('success', 'Upload Anomali Tagihan berhasil dan data website telah diperbarui.');
+        return back()->with('success', 'Anomali Tagihan upload succeeded and the website data has been updated.');
     }
 }

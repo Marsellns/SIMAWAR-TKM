@@ -11,14 +11,14 @@
             cache: "no-store",
             headers: { Accept: "application/json" }
         });
-        if (!response.ok) throw new Error(`Gagal memuat data (${response.status}).`);
+        if (!response.ok) throw new Error(`Failed to load data (${response.status}).`);
         return response.json();
     }
 
     async function load() {
         const inventory = await fetchJson(urls.inventory);
         if (inventory.schema !== 1 || !Array.isArray(inventory.columns) || !Array.isArray(inventory.rows)) {
-            throw new Error("Format inventaris Equipment Relocation tidak valid.");
+            throw new Error("Invalid Equipment Relocation inventory format.");
         }
 
         const columns = inventory.columns;
@@ -29,7 +29,7 @@
         });
 
         const result = await fetchJson(urls.monitoring);
-        if (result.success === false || !Array.isArray(result.data)) throw new Error("Data monitoring tidak valid.");
+        if (result.success === false || !Array.isArray(result.data)) throw new Error("Invalid monitoring data.");
         const monitoring = result.data;
 
         const monitoringByKey = new Map(monitoring.map(row => [String(row.donor_uniq_key || "").trim(), row]));

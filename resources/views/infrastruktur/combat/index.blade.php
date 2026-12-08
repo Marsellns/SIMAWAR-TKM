@@ -17,7 +17,7 @@
         <div id="active-filter-alert" class="alert alert-info py-2 px-3 d-flex align-items-center justify-content-between mb-3 d-none">
             <div class="d-flex align-items-center gap-2">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M1.5 1.5A.5.5 0 0 1 2 1h12a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.128.334L10 8.692V13.5a.5.5 0 0 1-.342.474l-3 1A.5.5 0 0 1 6 14.5V8.692L1.628 3.834A.5.5 0 0 1 1.5 3.5v-2z"/></svg>
-                <span>Filter aktif dari diagram/ringkasan: <strong id="active-filter-text"></strong></span>
+                <span>Active filter from chart/summary: <strong id="active-filter-text"></strong></span>
             </div>
             <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" id="btn-clear-filter">
                 Reset Filter
@@ -48,7 +48,7 @@
                     <thead>
                         <tr>
                             <th>No</th>
-                            @role('admin') <th>Aksi</th> @endrole
+                            @role('admin') <th>Actions</th> @endrole
                             <th>Site ID</th>
                             <th>Site Name</th>
                             <th>Tahun Justi Dirnet</th>
@@ -87,12 +87,12 @@
         <div class="modal-dialog modal-dialog-scrollable combat-detail-dialog">
             <div class="modal-content">
                 <div class="modal-header combat-detail-topbar">
-                    <button type="button" class="btn btn-sm btn-link text-decoration-none text-body-secondary p-0" data-bs-dismiss="modal" aria-label="Kembali ke daftar site">← Kembali ke daftar site</button>
-                    <h2 class="modal-title visually-hidden" id="detail-title">Detail Combat</h2>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                    <button type="button" class="btn btn-sm btn-link text-decoration-none text-body-secondary p-0" data-bs-dismiss="modal" aria-label="Back to site list">← Back to site list</button>
+                    <h2 class="modal-title visually-hidden" id="detail-title">Combat Details</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body" id="detail-body">
-                    <div class="text-center text-body-secondary py-5">Memuat detail Combat...</div>
+                    <div class="text-center text-body-secondary py-5">Loading Combat details...</div>
                 </div>
             </div>
         </div>
@@ -278,7 +278,7 @@ $(function () {
         { data: 'no_pks_baru', name: 'no_pks_baru', defaultContent: '-' },
         moneyColumn('total_harga_baru'),
         { data: 'process_aging_days', name: 'process_aging_days', orderable: false, searchable: false,
-            render: (value, type) => type === 'display' ? (value === null || value === undefined ? '-' : `${value} hari`) : value },
+            render: (value, type) => type === 'display' ? (value === null || value === undefined ? '-' : `${value} days`) : value },
         { data: 'next_action_label', name: 'next_action_label', orderable: false, searchable: false, defaultContent: '-' },
         { data: 'priority_label', name: 'priority_label', orderable: false, searchable: false, defaultContent: '-' },
     );
@@ -332,7 +332,7 @@ $(function () {
 
     function esc(v) { return $('<div>').text(v == null || v === '' ? '-' : String(v)).html(); }
     function fmtMoney(v) { return v == null || v === '' ? '-' : new Intl.NumberFormat('id-ID').format(v); }
-    function fmtDate(v) { if (!v) return '-'; const d = new Date(v); return isNaN(d) ? esc(v) : d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }); }
+    function fmtDate(v) { if (!v) return '-'; const d = new Date(v); return isNaN(d) ? esc(v) : d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }); }
     function sourceDetails(row) {
         const details = row?.source_details || {};
         const database = details.database && typeof details.database === 'object' ? details.database : {};
@@ -432,7 +432,7 @@ $(function () {
                 return detailField(key.replaceAll('_', ' '), displayValue);
             })
             .join('');
-        return rows ? `<details class="combat-detail-card combat-detail-extra"><summary class="combat-detail-card-head">Kolom tambahan dari data Combat</summary><div class="combat-detail-card-body"><dl class="combat-detail-fields">${rows}</dl></div></details>` : '';
+        return rows ? `<details class="combat-detail-card combat-detail-extra"><summary class="combat-detail-card-head">Additional columns from the Combat data</summary><div class="combat-detail-card-body"><dl class="combat-detail-fields">${rows}</dl></div></details>` : '';
     }
 
     function combatIcon(name, tone = '') {
@@ -469,7 +469,7 @@ $(function () {
     function currentStage(d) {
         const status = String(d.status_dokumen || d.status_perpanjangan || '').trim();
         const code = status.match(/^([A-L])\./i)?.[1]?.toUpperCase();
-        if (code === 'A') return 'Negosiasi';
+        if (code === 'A') return 'Negotiation';
         if (['B', 'C'].includes(code)) return 'BAK';
         if (['D', 'E', 'F'].includes(code)) return 'PKS';
         if (['G', 'H'].includes(code)) return 'Pending PKS';
@@ -481,18 +481,18 @@ $(function () {
         if (/pending.*pks|pks.*pending/i.test(status)) return 'Pending PKS';
         if (/pks|legal/i.test(status)) return 'PKS';
         if (/bak/i.test(status)) return 'BAK';
-        if (/nego/i.test(status)) return 'Negosiasi';
+        if (/nego/i.test(status)) return 'Negotiation';
         return null;
     }
     function renderTimeline(d) {
         const current = currentStage(d);
-        const currentLabel = current === 'PKS' ? 'PKS/BAK ke Owner'
-            : current === 'Pending PKS' ? 'PKS ke Legal' : current;
+        const currentLabel = current === 'PKS' ? 'PKS/BAK to Owner'
+            : current === 'Pending PKS' ? 'PKS to Legal' : current;
         const stages = [
-            ['Negosiasi', 'proses_negosiasi_at', 'tgl_negosiasi', 'tanggal_negosiasi'],
+            ['Negotiation', 'proses_negosiasi_at', 'tgl_negosiasi', 'tanggal_negosiasi'],
             ['BAK', 'tgl_bak_baru', 'tanggal_bak', 'tgl_bak'],
-            ['PKS/BAK ke Owner', 'proses_pks_owner_at', 'tgl_pks_bak_ke_owner', 'tgl_pks_ke_owner', 'tgl_pksbak_ke_owner'],
-            ['PKS ke Legal', 'proses_pks_legal_at', 'tgl_pks_ke_legal', 'tgl_pending_pks'],
+            ['PKS/BAK to Owner', 'proses_pks_owner_at', 'tgl_pks_bak_ke_owner', 'tgl_pks_ke_owner', 'tgl_pksbak_ke_owner'],
+            ['PKS to Legal', 'proses_pks_legal_at', 'tgl_pks_ke_legal', 'tgl_pending_pks'],
             ['Finance', 'proses_budget_at', 'tgl_budget', 'tgl_finance'],
             ['Paid', 'proses_paid_at', 'tgl_paid'],
         ];
@@ -505,19 +505,19 @@ $(function () {
             const duration = infrastructureStageDuration.forStage(timelineStages, index, { terminal: label === 'Paid' || label === 'Drop' });
             const durationMarkup = duration
                 ? `<span class="combat-detail-duration">${esc(duration.label)}</span>` : '';
-            return `<div class="combat-detail-step${label === currentLabel ? ' is-current' : formattedDate ? ' is-recorded' : ''}"><strong>${label}</strong><span>${formattedDate || (label === currentLabel ? 'Tahap saat ini' : '')}</span>${durationMarkup}</div>`;
-        }).join('')}</div><div class="combat-detail-muted">${current ? `Tahap saat ini: ${esc(current)}. ` : 'Tahap proses belum tercatat. '}Lama tahap dihitung sampai tahap berikutnya atau hari ini.</div>`;
+            return `<div class="combat-detail-step${label === currentLabel ? ' is-current' : formattedDate ? ' is-recorded' : ''}"><strong>${label}</strong><span>${formattedDate || (label === currentLabel ? 'Current stage' : '')}</span>${durationMarkup}</div>`;
+        }).join('')}</div><div class="combat-detail-muted">${current ? `Current stage: ${esc(current)}. ` : 'Process stage not recorded yet. '}Stage duration is counted until the next stage or today.</div>`;
     }
     function renderHistory(history, d) {
         const rows = history.length ? history : [{ id: d.id, year: d.tahun_justi_dirnet, site_name: d.site_name, status_justifikasi: detailValue(d, 'status_justifikasi', 'justifikasi'), status_dokumen: d.status_dokumen }];
-        const body = `<div class="table-responsive"><table class="combat-detail-history"><thead><tr><th>Tahun</th><th>Site Name</th><th>Status Justifikasi</th><th>Status Dokumen</th></tr></thead><tbody>${rows.map(row => `<tr><td>${esc(row.year)}</td><td>${esc(row.site_name)}</td><td>${esc(row.status_justifikasi || 'Belum tercatat')}</td><td>${esc(row.status_dokumen)}</td></tr>`).join('')}</tbody></table></div>`;
-        return detailCard('Riwayat Nama & Tahun Combat', 'Catatan tahun untuk Site ID yang sama.', 'calendar', body, '', 'violet');
+        const body = `<div class="table-responsive"><table class="combat-detail-history"><thead><tr><th>Tahun</th><th>Site Name</th><th>Status Justifikasi</th><th>Status Dokumen</th></tr></thead><tbody>${rows.map(row => `<tr><td>${esc(row.year)}</td><td>${esc(row.site_name)}</td><td>${esc(row.status_justifikasi || 'Not recorded yet')}</td><td>${esc(row.status_dokumen)}</td></tr>`).join('')}</tbody></table></div>`;
+        return detailCard('Combat Name & Year History', 'Year notes for the same Site ID.', 'calendar', body, '', 'violet');
     }
     function renderDetail(d, history = []) {
         const statusSite = detailValue(d, 'status');
         const statusCombat = detailValue(d, 'status_combat');
         const justifikasi = detailValue(d, 'status_justifikasi', 'justifikasi');
-        const location = [detailValue(d, 'kabupaten', 'kota', 'area'), detailValue(d, 'region')].filter(Boolean).join(', ') || 'Lokasi belum tercatat';
+        const location = [detailValue(d, 'kabupaten', 'kota', 'area'), detailValue(d, 'region')].filter(Boolean).join(', ') || 'Location not recorded yet';
         const address = detailValue(d, 'address', 'alamat');
         const point = coordinates(d);
         const years = [...new Set(history.map(item => Number(item.year)).filter(Number.isFinite))].sort((a, b) => a - b);
@@ -525,7 +525,7 @@ $(function () {
         const renewalCount = Math.max(0, years.length - 1);
         const renewalPattern = String(detailValue(d, 'renewal_pattern', 'renewal_cycle') || '').trim();
         const renewalLabel = /^\d+\s*x?\s*renewal/i.test(renewalPattern) ? renewalPattern : /^new$/i.test(renewalPattern) ? '0x' : `${renewalCount}x`;
-        const renewalNote = renewalPattern ? `Pola: ${esc(renewalPattern)}` : 'Dihitung dari riwayat tahun';
+        const renewalNote = renewalPattern ? `Pattern: ${esc(renewalPattern)}` : 'Calculated from the year history';
         const statusTone = /off\s*air|non.?operational|dismantle|relokasi/i.test(String(statusSite || '')) ? 'is-danger' : /on\s*air|active/i.test(String(statusSite || '')) ? 'is-success' : '';
         const editButton = d.edit_url ? `<button type="button" class="btn btn-sm btn-outline-secondary" data-combat-edit data-url="${esc(d.edit_url)}">${combatIcon('edit')} Edit</button>` : '';
         const info = `<dl class="combat-detail-fields">
@@ -539,8 +539,8 @@ $(function () {
         </dl>`;
         const locationBody = `${infrastructureSiteMap.render(point, address, detailValue(d, 'kabupaten', 'kota', 'area'))}<dl class="combat-detail-fields mt-3">${detailField('Alamat Lengkap', address, true)}${detailField('Region', detailValue(d, 'region'))}${detailField('Kabupaten / Kota', detailValue(d, 'kabupaten', 'kota', 'area'))}${detailField('Height Combat', detailValue(d, 'height_combat_m', 'height_combat'))}${detailField('Height RF', detailValue(d, 'height_rf'))}${detailField('Date Connect', fmtDate(detailValue(d, 'date_connect')))}</dl>`;
         const documents = `<dl class="combat-detail-fields">
-            ${detailField('Status Dokumen', d.status_dokumen)}${detailField('Mulai Tahap Proses', fmtDate(d.process_started_at))}
-            ${detailField('Status Perpanjangan', d.status_perpanjangan)}${detailField('Process Aging', d.process_aging_days == null ? null : `${d.process_aging_days} hari`)}
+            ${detailField('Status Dokumen', d.status_dokumen)}${detailField('Process Start', fmtDate(d.process_started_at))}
+            ${detailField('Status Perpanjangan', d.status_perpanjangan)}${detailField('Process Aging', d.process_aging_days == null ? null : `${d.process_aging_days} days`)}
             ${detailField('PKS Status', d.pks_status_label)}${detailField('Status Masa Sewa', leaseStatus(d))}
             ${detailField('No. PKS Baru', d.no_pks_baru)}${detailField('No. PKS Lama', d.no_pks_lama)}
             ${detailField('Start Date Baru', fmtDate(d.start_date_baru))}${detailField('End Date Baru', fmtDate(d.end_date_baru))}
@@ -552,23 +552,23 @@ $(function () {
         </dl>`;
         const negotiation = `<dl class="combat-detail-fields">${[1, 2, 3].map(i => `${detailField(`Penawaran ${i}`, moneyLabel(d[`penawaran_${i}`]))}${detailField(`Nego ${i}`, moneyLabel(d[`nego_${i}`]))}`).join('')}</dl>`;
         return `<div class="combat-detail">
-            <div class="combat-detail-hero infrastructure-site-hero" data-site-hero="${encodeURIComponent(String(d.site_code || d.site_name || d.id || 'site'))}" data-site-photo-code="${encodeURIComponent(String(d.site_code || ''))}"><div class="combat-detail-identity"><div class="combat-detail-logo">${combatIcon('tower')}</div><div><span class="combat-detail-eyebrow">COMBAT SITE</span><h2 class="combat-detail-name">${esc(d.site_code)} · ${esc(d.site_name)}</h2><div class="combat-detail-meta"><span>${combatIcon('pin')} ${esc(location)}</span><span>${combatIcon('list')} ${esc(detailValue(d, 'nop'))}</span></div></div></div><div class="combat-detail-badges"><span class="combat-detail-badge ${statusTone}">${esc(statusSite || 'Status site belum tercatat')}</span><span class="combat-detail-badge ${justifikasi ? 'is-warning' : ''}">${esc(justifikasi || 'Justifikasi belum tercatat')}</span></div></div>
+            <div class="combat-detail-hero infrastructure-site-hero" data-site-hero="${encodeURIComponent(String(d.site_code || d.site_name || d.id || 'site'))}" data-site-photo-code="${encodeURIComponent(String(d.site_code || ''))}"><div class="combat-detail-identity"><div class="combat-detail-logo">${combatIcon('tower')}</div><div><span class="combat-detail-eyebrow">COMBAT SITE</span><h2 class="combat-detail-name">${esc(d.site_code)} · ${esc(d.site_name)}</h2><div class="combat-detail-meta"><span>${combatIcon('pin')} ${esc(location)}</span><span>${combatIcon('list')} ${esc(detailValue(d, 'nop'))}</span></div></div></div><div class="combat-detail-badges"><span class="combat-detail-badge ${statusTone}">${esc(statusSite || 'Site status not recorded yet')}</span><span class="combat-detail-badge ${justifikasi ? 'is-warning' : ''}">${esc(justifikasi || 'Justifikasi belum tercatat')}</span></div></div>
             <div class="combat-detail-stats">
-                <div class="combat-detail-stat">${combatIcon('calendar')}<div><div class="combat-detail-stat-label">Tahun Combat</div><div class="combat-detail-stat-value">${esc(yearRange)}</div><div class="combat-detail-stat-note">${years.length ? `${years.length} tahun tercatat` : 'Tahun belum tercatat'}</div></div></div>
+                <div class="combat-detail-stat">${combatIcon('calendar')}<div><div class="combat-detail-stat-label">Tahun Combat</div><div class="combat-detail-stat-value">${esc(yearRange)}</div><div class="combat-detail-stat-note">${years.length ? `${years.length} tahun tercatat` : 'Year not recorded yet'}</div></div></div>
                 <div class="combat-detail-stat">${combatIcon('renewal', 'green')}<div><div class="combat-detail-stat-label">Jumlah Renewal</div><div class="combat-detail-stat-value">${esc(renewalLabel)}</div><div class="combat-detail-stat-note">${renewalNote}</div></div></div>
                 <div class="combat-detail-stat">${combatIcon('document', 'violet')}<div><div class="combat-detail-stat-label">Status Dokumen</div><div class="combat-detail-stat-value">${esc(d.status_dokumen)}</div></div></div>
-                <div class="combat-detail-stat">${combatIcon('chart', 'rose')}<div><div class="combat-detail-stat-label">Status Justifikasi</div><div class="combat-detail-stat-value">${esc(justifikasi || 'Belum tercatat')}</div></div></div>
+                <div class="combat-detail-stat">${combatIcon('chart', 'rose')}<div><div class="combat-detail-stat-label">Status Justifikasi</div><div class="combat-detail-stat-value">${esc(justifikasi || 'Not recorded yet')}</div></div></div>
             </div>
             <div class="combat-detail-grid"><div class="combat-detail-column">
-                ${detailCard('Informasi Utama', 'Detail dasar site dan kepemilikan.', 'list', info, editButton)}
+                ${detailCard('Main Information', 'Basic site and ownership details.', 'list', info, editButton)}
                 ${renderHistory(history, d)}
-                ${detailCard('Lokasi Site', 'Informasi geografis dan lokasi site.', 'pin', locationBody, '', 'green')}
+                ${detailCard('Site Location', 'Geographic information and site location.', 'pin', locationBody, '', 'green')}
                 ${renderSourceDetails(d)}
             </div><div class="combat-detail-column">
-                ${detailCard('Progres Perpanjangan', 'Tahapan dari status dokumen dan tanggal yang tercatat.', 'renewal', renderTimeline(d), '', 'rose')}
-                ${detailCard('Financial Performance', 'Revenue, cost, dan PnL bulanan yang tersedia.', 'chart', '<div data-site-performance></div>')}
-                ${detailCard('Dokumen & Proses', 'Informasi dokumen, PKS, dan masa sewa.', 'document', documents, '', 'violet')}
-                ${detailCard('Penawaran & Negosiasi', 'Nilai per tahap dari data Combat.', 'clock', negotiation, '', 'amber')}
+                ${detailCard('Renewal Progress', 'Stages from the document status and recorded dates.', 'renewal', renderTimeline(d), '', 'rose')}
+                ${detailCard('Financial Performance', 'Available monthly revenue, cost, and PnL.', 'chart', '<div data-site-performance></div>')}
+                ${detailCard('Documents & Process', 'Document, PKS, and lease period information.', 'document', documents, '', 'violet')}
+                ${detailCard('Offer & Negotiation', 'Values per stage from the Combat data.', 'clock', negotiation, '', 'amber')}
             </div></div></div>`;
     }
 
@@ -580,7 +580,7 @@ $(function () {
     function showCurrentDetail(message = '') {
         if (!currentDetail) return;
         const { site, history } = currentDetail;
-        $('#detail-title').text(`Detail Combat ${site.site_code || ''}`);
+        $('#detail-title').text(`Combat Details ${site.site_code || ''}`);
         $('#detail-body').html(`${message ? `<div class="alert alert-success" role="status">${esc(message)}</div>` : ''}${renderDetail(site, history)}`);
         infrastructureSiteHero.apply(document.getElementById('detail-body'));
         window.renderInfrastructureSitePerformance(
@@ -592,11 +592,11 @@ $(function () {
 
     async function loadDetail(url, fallback = null, message = '') {
         const requestId = ++detailRequest;
-        $('#detail-body').html('<div class="text-center text-body-secondary py-5">Memuat detail Combat...</div>');
+        $('#detail-body').html('<div class="text-center text-body-secondary py-5">Loading Combat details...</div>');
         try {
             const response = await fetch(url, { headers: { 'Accept': 'application/json' } });
             if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) {
-                throw new Error('Detail Combat tidak dapat dimuat. Coba lagi.');
+                throw new Error('Combat details could not be loaded. Please try again.');
             }
             const data = await response.json();
             if (requestId !== detailRequest) return;
@@ -619,12 +619,12 @@ $(function () {
 
     $('#detail-body').on('click', '[data-combat-edit]', async function () {
         const url = this.dataset.url;
-        $('#detail-body').html('<div class="text-center text-body-secondary py-5">Memuat formulir edit...</div>');
+        $('#detail-body').html('<div class="text-center text-body-secondary py-5">Loading edit form...</div>');
         try {
             const response = await fetch(`${url}?modal=1`, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
-            if (!response.ok) throw new Error('Formulir edit tidak dapat dibuka. Periksa sesi dan hak akses Anda.');
+            if (!response.ok) throw new Error('The edit form could not be opened. Check your session and access rights.');
             const formMarkup = $('<div>').html(await response.text());
-            if (!formMarkup.find('[data-combat-edit-form]').length) throw new Error('Sesi telah berakhir. Muat ulang halaman untuk melanjutkan.');
+            if (!formMarkup.find('[data-combat-edit-form]').length) throw new Error('Your session has expired. Reload the page to continue.');
             formMarkup.find('[id]').each(function () { this.id = `combat-modal-${this.id}`; });
             formMarkup.find('label[for]').each(function () { this.htmlFor = `combat-modal-${this.htmlFor}`; });
             $('#detail-body').html(`<div class="combat-detail-edit"><h3 class="mb-3">Edit Combat ${esc(currentDetail?.site?.site_code)}</h3></div>`);
@@ -653,11 +653,11 @@ $(function () {
                 headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
             });
             if (!response.headers.get('content-type')?.includes('application/json')) {
-                throw new Error('Sesi telah berakhir. Muat ulang halaman untuk melanjutkan.');
+                throw new Error('Your session has expired. Reload the page to continue.');
             }
             const data = await response.json();
             if (response.status === 422) {
-                errorBox.textContent = Object.values(data.errors || {}).flat().join(' ') || 'Periksa kembali isian formulir.';
+                errorBox.textContent = Object.values(data.errors || {}).flat().join(' ') || 'Please review the form entries.';
                 errorBox.classList.remove('d-none');
                 for (const name of Object.keys(data.errors || {})) {
                     const field = Array.from(form.elements).find(element => element.name === name);
@@ -666,11 +666,11 @@ $(function () {
                 errorBox.scrollIntoView({ block: 'nearest' });
                 return;
             }
-            if (!response.ok) throw new Error(data.message || 'Perubahan tidak dapat disimpan.');
+            if (!response.ok) throw new Error(data.message || 'Changes could not be saved.');
             refreshTableOnClose = true;
-            await loadDetail(currentDetail.site.detail_url, null, data.message || 'Perubahan berhasil disimpan.');
+            await loadDetail(currentDetail.site.detail_url, null, data.message || 'Changes saved successfully.');
         } catch (error) {
-            errorBox.textContent = error.message || 'Koneksi terputus. Coba lagi.';
+            errorBox.textContent = error.message || 'Connection lost. Please try again.';
             errorBox.classList.remove('d-none');
         } finally {
             submit.disabled = false;
@@ -683,7 +683,7 @@ $(function () {
         if ($(e.target).closest('.aksi-cell').length > 0) return;
         const row = table.row(this).data();
         if (!row) return;
-        $('#detail-title').text(`Detail Combat ${row.site_code || ''}`);
+        $('#detail-title').text(`Combat Details ${row.site_code || ''}`);
         detailModal.show(this);
         loadDetail(row.detail_url, row);
     });

@@ -70,7 +70,7 @@ class UploadFileController extends Controller
         ]);
 
         return redirect()->route('infrastruktur.upload-file.index')
-            ->with('success', 'File berhasil diupload.');
+            ->with('success', 'File uploaded successfully.');
     }
 
     public function edit(UploadFile $uploadFile): View
@@ -102,7 +102,7 @@ class UploadFileController extends Controller
         $uploadFile->update($data);
 
         return redirect()->route('infrastruktur.upload-file.index')
-            ->with('success', 'File berhasil diperbarui.');
+            ->with('success', 'File updated successfully.');
     }
 
     public function destroy(UploadFile $uploadFile)
@@ -113,6 +113,6 @@ class UploadFileController extends Controller
         $uploadFile->delete();
 
         return redirect()->route('infrastruktur.upload-file.index')
-            ->with('success', 'File berhasil dihapus.');
+            ->with('success', 'File deleted successfully.');
     }
 }

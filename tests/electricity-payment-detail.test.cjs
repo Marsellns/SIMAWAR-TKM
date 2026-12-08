@@ -32,7 +32,7 @@ test('bar popup opens in place, uses period/metric/NOP, renders database text sa
     assert.match(ui.requests[0].url, /source=inbuilding&tahun=2026&bulan=2&metric=amount&nop=&page=1/);
     ui.requests[0].resolve(payload);
     await result;
-    assert.match(ui.nodes.title.textContent, /Inbuilding — Februari 2026/);
+    assert.match(ui.nodes.title.textContent, /Inbuilding — February 2026/);
     assert.match(ui.nodes.summary.textContent, /105 site.*Rp 300/);
     assert.equal(ui.nodes.rows.children[0].children[1].textContent, payload.sites[0].site_name);
     assert.equal(ui.nodes.content.attributes['aria-busy'], 'false');
@@ -59,7 +59,7 @@ test('rapid bar changes and closed modals discard late responses', async () => {
     ui.requests[2].resolve(payload);
     await closing;
     assert.equal(ui.requests[2].options.signal.aborted, true);
-    assert.equal(ui.nodes.summary.textContent, 'Memuat rincian dari database…');
+    assert.equal(ui.nodes.summary.textContent, 'Loading details from the database…');
 });
 
 test('timeout provides a retry and an empty month stays empty', async () => {
@@ -69,11 +69,11 @@ test('timeout provides a retry and an empty month stays empty', async () => {
     const error = new Error('Aborted'); error.name = 'AbortError';
     ui.requests[0].reject(error);
     await result;
-    assert.match(ui.nodes.summary.textContent, /Waktu permintaan habis/);
+    assert.match(ui.nodes.summary.textContent, /Request timed out/);
     assert.equal(ui.nodes.retry.hidden, false);
     ui.nodes.retry.events.click();
     ui.requests[1].resolve({ ...payload, sites: [], total: 0, amount: 0, last_page: 1 });
     await new Promise(resolve => setImmediate(resolve));
-    assert.equal(ui.nodes.rows.children[0].children[0].textContent, 'Belum ada data pada periode dan filter ini.');
+    assert.equal(ui.nodes.rows.children[0].children[0].textContent, 'No data for this period and filter yet.');
     assert.equal(ui.nodes.retry.hidden, true);
 });

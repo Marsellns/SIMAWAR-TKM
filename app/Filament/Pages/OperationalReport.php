@@ -63,7 +63,7 @@ class OperationalReport extends Page
         if (in_array($this->sourceRoute, ['operations.create', 'operations.preview.show'], true)) {
             $definition = OperationalDatasets::DEFINITIONS[$this->sourceParameters['dataset'] ?? ''] ?? null;
             if ($definition) {
-                return ($this->sourceRoute === 'operations.preview.show' ? 'Upload Preview ' : 'Tambah Data ').$definition[1];
+                return ($this->sourceRoute === 'operations.preview.show' ? 'Upload Preview ' : 'Add Data ').$definition[1];
             }
         }
         $module = collect(ReportModules::navigation())
@@ -75,7 +75,7 @@ class OperationalReport extends Page
 
         $dashboardLabel = array_search($this->sourceRoute, ReportModules::dashboardGroups(), true);
 
-        return $module[1] ?? ($dashboardLabel ?: (str($this->sourceRoute)->is('notifications.*') ? 'Notifikasi' : 'Laporan SIMAWAR'));
+        return $module[1] ?? ($dashboardLabel ?: (str($this->sourceRoute)->is('notifications.*') ? 'Notifikasi' : 'SIMAWAR Report'));
     }
 
     protected function getViewData(): array

@@ -38,7 +38,7 @@ class NotificationLinksTest extends TestCase
         ]);
         $this->actingAs($user)->get(route('notifications.index'))->assertOk()
             ->assertSee(route('notifications.read', $notification))
-            ->assertDontSee('Lihat data')
+            ->assertDontSee('View data')
             ->assertDontSee('Download Excel')
             ->assertDontSee('old-installation.ngrok-free.app');
 
@@ -124,7 +124,7 @@ class NotificationLinksTest extends TestCase
 
         $this->actingAs($user)->get(route('electricity.inbuilding.anomali.index'))
             ->assertOk()
-            ->assertSee('Semua Tahun')
+            ->assertSee('All Years')
             ->assertSee('value="2025"', false)
             ->assertSee('value="2026"', false);
 

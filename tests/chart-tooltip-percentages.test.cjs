@@ -27,7 +27,7 @@ test('Highcharts tooltips include the percentage of their corresponding series',
 
     for (const template of [dashboard, pnl, analytics, centralized, inbuilding]) {
         assert.match(template, /SimasterChartMetrics\.highcharts/);
-        assert.match(template, /Persentase|dari total/);
+        assert.match(template, /Percentage|of total/);
     }
 });
 
@@ -38,7 +38,7 @@ test('Chart.js and ApexCharts tooltips include percentage values', () => {
     const equipmentRelocation = read('public/assets/equipment-relocation/js/index.js');
 
     assert.match(pln, /SimasterChartMetrics\.chartJs\(context\)/);
-    assert.match(pln, /Persentase total tagihan/);
+    assert.match(pln, /Percentage of total bills/);
     assert.match(dashboard, /SimasterChartMetrics\.apex\(value, options\)/);
     assert.match(inbuilding, /SimasterChartMetrics\.apex\(val, options\)/);
     assert.match(equipmentRelocation, /pct\(percentage\)/);

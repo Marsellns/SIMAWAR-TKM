@@ -35,7 +35,7 @@ final class OperationalDataEntryController extends Controller
     {
         OperationalDatasets::save($dataset, $request->all(), true, $request->user()->name);
 
-        return redirect()->route(OperationalDatasets::DEFINITIONS[$dataset][2])->with('success', 'Data berhasil ditambahkan. Ringkasan mengikuti data yang tersimpan.');
+        return redirect()->route(OperationalDatasets::DEFINITIONS[$dataset][2])->with('success', 'Data added successfully. The summary follows the saved data.');
     }
 
     public function upload(Request $request, string $dataset)
@@ -60,14 +60,14 @@ final class OperationalDataEntryController extends Controller
         try {
             Excel::import($import, $file);
             if ($import->processed === 0) {
-                throw ValidationException::withMessages(['dataset_file' => 'File tidak berisi data.']);
+                throw ValidationException::withMessages(['dataset_file' => 'The file contains no data.']);
             }
         } catch (ValidationException $exception) {
             throw $exception;
         } catch (\Throwable $exception) {
             report($exception);
 
-            return back()->withErrors(['dataset_file' => 'File gagal diproses. Periksa header dan isi template.']);
+            return back()->withErrors(['dataset_file' => 'The file failed to process. Check the headers and the template contents.']);
         } finally {
             DB::rollBack();
         }
@@ -138,7 +138,7 @@ final class OperationalDataEntryController extends Controller
             DB::transaction(function () use ($import, $file): void {
                 Excel::import($import, $file);
                 if ($import->processed === 0) {
-                    throw ValidationException::withMessages(['dataset_file' => 'File tidak berisi data.']);
+                    throw ValidationException::withMessages(['dataset_file' => 'The file contains no data.']);
                 }
             });
         } catch (ValidationException $exception) {
@@ -148,10 +148,10 @@ final class OperationalDataEntryController extends Controller
             report($exception);
             $run?->fail($exception);
 
-            throw ValidationException::withMessages(['dataset_file' => 'File gagal diproses. Periksa header dan isi template.']);
+            throw ValidationException::withMessages(['dataset_file' => 'The file failed to process. Check the headers and the template contents.']);
         }
 
-        $message = $import->processed.' baris disimpan. Data lain tetap tersedia.';
+        $message = $import->processed.' rows saved. Other data is kept.';
         $run?->succeed($import->processed, null, $message);
 
         return $message;

@@ -10,7 +10,7 @@
         <h1 class="h3 mb-0">Presales</h1>
     </div>
     @if ($canUpload)
-        <a class="btn btn-brand" href="{{ route('presales.create') }}"><i class="fa-solid fa-upload me-2"></i>Upload dokumen PDF</a>
+        <a class="btn btn-brand" href="{{ route('presales.create') }}"><i class="fa-solid fa-upload me-2"></i>Upload PDF document</a>
     @endif
 </div>
 
@@ -18,41 +18,41 @@
 
 <div class="row g-3 mb-4">
     <div class="col-6 col-lg-3">
-        <a class="card h-100 text-decoration-none text-body presales-drilldown" href="{{ route('presales.index') }}#presales-documents" aria-label="Lihat semua {{ $stats['total'] }} dokumen Presales">
+        <a class="card h-100 text-decoration-none text-body presales-drilldown" href="{{ route('presales.index') }}#presales-documents" aria-label="View all {{ $stats['total'] }} Presales documents">
             <div class="card-body">
-                <div class="small text-muted">Total dokumen</div>
+                <div class="small text-muted">Total documents</div>
                 <div class="fs-2 fw-bold">{{ number_format($stats['total'], 0, ',', '.') }}</div>
-                <span class="small text-primary">Lihat data <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+                <span class="small text-primary">View data <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
             </div>
         </a>
     </div>
     <div class="col-6 col-lg-3">
-        <a class="card h-100 text-decoration-none text-body presales-drilldown" href="{{ route('presales.index', ['status' => 'waiting_approval']) }}#presales-documents" aria-label="Lihat {{ $stats['waiting_approval'] }} dokumen menunggu persetujuan">
+        <a class="card h-100 text-decoration-none text-body presales-drilldown" href="{{ route('presales.index', ['status' => 'waiting_approval']) }}#presales-documents" aria-label="View {{ $stats['waiting_approval'] }} documents awaiting approval">
             <div class="card-body">
-                <div class="small text-muted">Menunggu persetujuan</div>
+                <div class="small text-muted">Awaiting approval</div>
                 <div class="fs-2 fw-bold text-primary">{{ number_format($stats['waiting_approval'], 0, ',', '.') }}</div>
-                <div class="small text-muted">Pada salah satu tahap manager</div>
-                <span class="small text-primary">Lihat data <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+                <div class="small text-muted">At one of the manager steps</div>
+                <span class="small text-primary">View data <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
             </div>
         </a>
     </div>
     <div class="col-6 col-lg-3">
-        <a class="card h-100 text-decoration-none text-body presales-drilldown" href="{{ route('presales.index', ['status' => 'Completed']) }}#presales-documents" aria-label="Lihat {{ $stats['completed'] }} dokumen selesai">
+        <a class="card h-100 text-decoration-none text-body presales-drilldown" href="{{ route('presales.index', ['status' => 'Completed']) }}#presales-documents" aria-label="View {{ $stats['completed'] }} completed documents">
             <div class="card-body">
-                <div class="small text-muted">Selesai</div>
+                <div class="small text-muted">Completed</div>
                 <div class="fs-2 fw-bold text-success">{{ number_format($stats['completed'], 0, ',', '.') }}</div>
-                <div class="small text-muted">Disetujui seluruh tahap</div>
-                <span class="small text-primary">Lihat data <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+                <div class="small text-muted">Approved at every step</div>
+                <span class="small text-primary">View data <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
             </div>
         </a>
     </div>
     <div class="col-6 col-lg-3">
-        <a class="card h-100 text-decoration-none text-body presales-drilldown" href="{{ route('presales.index', ['status' => 'Rejected']) }}#presales-documents" aria-label="Lihat {{ $stats['rejected'] }} dokumen ditolak">
+        <a class="card h-100 text-decoration-none text-body presales-drilldown" href="{{ route('presales.index', ['status' => 'Rejected']) }}#presales-documents" aria-label="View {{ $stats['rejected'] }} rejected documents">
             <div class="card-body">
-                <div class="small text-muted">Ditolak</div>
+                <div class="small text-muted">Rejected</div>
                 <div class="fs-2 fw-bold text-danger">{{ number_format($stats['rejected'], 0, ',', '.') }}</div>
-                <div class="small text-muted">Perlu tindak lanjut</div>
-                <span class="small text-primary">Lihat data <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+                <div class="small text-muted">Needs follow-up</div>
+                <span class="small text-primary">View data <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
             </div>
         </a>
     </div>
@@ -60,41 +60,41 @@
 
 @if ($roleStep !== null)
     <a class="alert alert-info d-block mb-4 text-decoration-none presales-drilldown" href="{{ route('presales.index', ['status' => 'waiting_approval', 'step' => $roleStep]) }}#presales-documents">
-        Tindakan Anda sebagai {{ \App\Models\DocumentCirculation::STEPS[$roleStep] }}: <strong>{{ $stats['action_required'] }} dokumen</strong> menunggu persetujuan.
-        <span class="ms-2 text-decoration-underline">Lihat dokumen</span>
+        Your action as {{ \App\Models\DocumentCirculation::STEPS[$roleStep] }}: <strong>{{ $stats['action_required'] }} documents</strong> awaiting approval.
+        <span class="ms-2 text-decoration-underline">View documents</span>
     </a>
 @endif
 
 <div class="card mb-4"><div class="card-body">
-    <div class="d-flex justify-content-between align-items-center mb-3"><h2 class="h6 mb-0"><a class="text-body text-decoration-none" href="{{ route('presales.index', ['status' => 'waiting_approval']) }}#presales-documents">Dokumen dalam proses menurut tahap</a></h2><span class="small text-muted">{{ $stats['waiting_approval'] }} dokumen aktif</span></div>
+    <div class="d-flex justify-content-between align-items-center mb-3"><h2 class="h6 mb-0"><a class="text-body text-decoration-none" href="{{ route('presales.index', ['status' => 'waiting_approval']) }}#presales-documents">Documents in progress by step</a></h2><span class="small text-muted">{{ $stats['waiting_approval'] }} active documents</span></div>
     <div class="row g-3">
         @foreach (array_slice(\App\Models\DocumentCirculation::STEPS, 1, null, true) as $step => $label)
             @php($count = (int) ($byStep[$step] ?? 0))
-            <div class="col-sm-6 col-xl-3"><a class="d-block h-100 border rounded p-3 text-decoration-none text-body presales-drilldown" href="{{ route('presales.index', ['status' => 'waiting_approval', 'step' => $step]) }}#presales-documents" aria-label="Lihat {{ $count }} dokumen menunggu persetujuan {{ $label }}">
+            <div class="col-sm-6 col-xl-3"><a class="d-block h-100 border rounded p-3 text-decoration-none text-body presales-drilldown" href="{{ route('presales.index', ['status' => 'waiting_approval', 'step' => $step]) }}#presales-documents" aria-label="View {{ $count }} documents awaiting approval from {{ $label }}">
                 <div class="d-flex justify-content-between small mb-2"><span>{{ $label }}</span><strong>{{ $count }}</strong></div>
-                <div class="progress" role="img" aria-label="{{ $label }}: {{ $count }} dokumen"><div class="progress-bar" style="width: {{ $stats['waiting_approval'] ? round($count / $stats['waiting_approval'] * 100) : 0 }}%"></div></div>
-                <span class="small text-primary mt-2 d-inline-block">Lihat data <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+                <div class="progress" role="img" aria-label="{{ $label }}: {{ $count }} documents"><div class="progress-bar" style="width: {{ $stats['waiting_approval'] ? round($count / $stats['waiting_approval'] * 100) : 0 }}%"></div></div>
+                <span class="small text-primary mt-2 d-inline-block">View data <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
             </a></div>
         @endforeach
     </div>
 </div></div>
 
 <div class="card" id="presales-documents">
-    <div class="card-header bg-transparent border-0 py-3"><h2 class="h6 mb-0 lh-base">Daftar dokumen</h2></div>
+    <div class="card-header bg-transparent border-0 py-3"><h2 class="h6 mb-0 lh-base">Document list</h2></div>
     <div class="card-body">
         <form class="row g-2 align-items-end mb-3" method="GET" action="{{ route('presales.index') }}" data-simaster-filter-panel="Filter Dokumen Presales">
-            <div class="col-md-5"><label class="form-label small" for="presalesSearch">Cari dokumen</label><input class="form-control" id="presalesSearch" type="search" name="search" value="{{ $filters['search'] ?? '' }}" placeholder="Judul, nomor, atau nama file"></div>
-            <div class="col-sm-4 col-md-2"><label class="form-label small" for="presalesStatus">Status</label><select class="form-select" id="presalesStatus" name="status"><option value="">Semua status</option><option value="waiting_approval" @selected(($filters['status'] ?? '') === 'waiting_approval')>Menunggu persetujuan</option>@foreach (['Pending', 'In Progress', 'Completed', 'Rejected'] as $status)<option value="{{ $status }}" @selected(($filters['status'] ?? '') === $status)>{{ $status }}</option>@endforeach</select></div>
-            <div class="col-sm-4 col-md-3"><label class="form-label small" for="presalesStep">Tahap</label><select class="form-select" id="presalesStep" name="step"><option value="">Semua tahap</option>@foreach (array_slice(\App\Models\DocumentCirculation::STEPS, 1, null, true) as $step => $label)<option value="{{ $step }}" @selected((int) ($filters['step'] ?? 0) === $step)>{{ $label }}</option>@endforeach</select></div>
+            <div class="col-md-5"><label class="form-label small" for="presalesSearch">Search documents</label><input class="form-control" id="presalesSearch" type="search" name="search" value="{{ $filters['search'] ?? '' }}" placeholder="Title, number, or file name"></div>
+            <div class="col-sm-4 col-md-2"><label class="form-label small" for="presalesStatus">Status</label><select class="form-select" id="presalesStatus" name="status"><option value="">All statuses</option><option value="waiting_approval" @selected(($filters['status'] ?? '') === 'waiting_approval')>Awaiting approval</option>@foreach (['Pending', 'In Progress', 'Completed', 'Rejected'] as $status)<option value="{{ $status }}" @selected(($filters['status'] ?? '') === $status)>{{ $status }}</option>@endforeach</select></div>
+            <div class="col-sm-4 col-md-3"><label class="form-label small" for="presalesStep">Step</label><select class="form-select" id="presalesStep" name="step"><option value="">All steps</option>@foreach (array_slice(\App\Models\DocumentCirculation::STEPS, 1, null, true) as $step => $label)<option value="{{ $step }}" @selected((int) ($filters['step'] ?? 0) === $step)>{{ $label }}</option>@endforeach</select></div>
             <div class="col-sm-4 col-md-2 d-flex gap-2"><button class="btn btn-primary flex-grow-1" type="submit">Filter</button><a class="btn btn-outline-secondary" href="{{ route('presales.index') }}" aria-label="Reset filter">↺</a></div>
         </form>
-        <p class="small text-muted mb-2" role="status">Menampilkan {{ number_format($documents->total(), 0, ',', '.') }} dokumen sesuai pilihan.</p>
+        <p class="small text-muted mb-2" role="status">Showing {{ number_format($documents->total(), 0, ',', '.') }} documents matching the selection.</p>
         <div class="table-responsive"><table class="table table-hover align-middle mb-0" id="presalesDocumentsTable">
-            <thead><tr><th>Dokumen</th><th>Nomor</th><th>Status</th><th>Tahap saat ini</th><th>Uploader</th><th>Upload (WIB)</th></tr></thead>
+            <thead><tr><th>Document</th><th>Number</th><th>Status</th><th>Current step</th><th>Uploader</th><th>Upload (WIB)</th></tr></thead>
             <tbody>
             @forelse ($documents as $document)
                 @php($badge = match($document->status) { 'Completed' => 'success', 'Rejected' => 'danger', 'In Progress' => 'primary', default => 'warning' })
-                <tr class="presales-document-row" data-presales-detail-url="{{ route('presales.show', $document) }}" tabindex="0" aria-label="Buka detail dokumen {{ $document->document_title }}">
+                <tr class="presales-document-row" data-presales-detail-url="{{ route('presales.show', $document) }}" tabindex="0" aria-label="Open details for document {{ $document->document_title }}">
                     <td><div class="fw-semibold">{{ $document->document_title }}</div><small class="text-muted">{{ $document->file_name }}</small></td>
                     <td>{{ $document->document_number ?: '-' }}</td>
                     <td><span class="badge text-bg-{{ $badge }}">{{ $document->status }}</span></td>
@@ -103,7 +103,7 @@
                     <td>{{ \App\Models\DocumentCirculation::formatWib($document->created_at) }}</td>
                 </tr>
             @empty
-                <tr><td colspan="6" class="text-center text-muted py-5">{{ request()->hasAny(['search', 'status', 'step']) ? 'Tidak ada dokumen yang sesuai filter.' : 'Belum ada dokumen Presales yang diupload.' }}</td></tr>
+                <tr><td colspan="6" class="text-center text-muted py-5">{{ request()->hasAny(['search', 'status', 'step']) ? 'No documents match the filter.' : 'No Presales documents have been uploaded yet.' }}</td></tr>
             @endforelse
             </tbody>
         </table></div>

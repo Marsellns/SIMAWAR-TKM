@@ -86,7 +86,7 @@ class ElectricityCentralizedListrikPlnController extends Controller
 
         return redirect()
             ->route('electricity.centralized.listrik-pln.index')
-            ->with('success', "Data Listrik PLN {$listrikPln->id_pelanggan} berhasil diperbarui.");
+            ->with('success', "Listrik PLN data {$listrikPln->id_pelanggan} updated successfully.");
     }
 
     public function exportExcel(Request $request)
@@ -159,7 +159,7 @@ class ElectricityCentralizedListrikPlnController extends Controller
 
         return redirect()
             ->route('electricity.centralized.listrik-pln.index')
-            ->with('success', "Data Bongkar Rampung untuk ID Pelanggan {$listrikPln->id_pelanggan} berhasil disimpan.");
+            ->with('success', "Bongkar Rampung data for ID Pelanggan {$listrikPln->id_pelanggan} saved successfully.");
     }
 
     // ========== GRAFIK TAGIHAN ==========
@@ -189,9 +189,9 @@ class ElectricityCentralizedListrikPlnController extends Controller
         $year = (int) $request->input('tahun', date('Y'));
 
         $namaBulan = [
-            1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
-            5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
-            9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
+            1 => 'January', 2 => 'February', 3 => 'March', 4 => 'April',
+            5 => 'May', 6 => 'June', 7 => 'July', 8 => 'August',
+            9 => 'September', 10 => 'October', 11 => 'November', 12 => 'December',
         ];
 
         $statusRows = \App\Models\StatusPembayaran::query()
@@ -217,7 +217,7 @@ class ElectricityCentralizedListrikPlnController extends Controller
         for ($b = 1; $b <= 12; $b++) {
             $row = $statusRows->get($b);
             $nominal = $row ? (float) $row->harga : 0;
-            $remark = $row ? ($row->remark ?? 'Lunas') : 'Belum Ada Data';
+            $remark = $row ? ($row->remark ?? 'Paid') : 'No Data Yet';
             $tanggal = $row && $row->tanggal ? $row->tanggal->format('d-m-Y') : '-';
             $updateBy = $row ? ($row->update_by ?? '-') : '-';
 

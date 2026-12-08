@@ -72,7 +72,7 @@ test('Combat and Sewa Lahan both render the shared map component', () => {
         assert.match(view, /infrastructureSiteMap\.render\(/);
         assert.match(view, /js\/infrastructure-site-map\.js/);
         assert.match(view, /css\/infrastructure-site-map\.css/);
-        assert.doesNotMatch(view, /Google Maps menggunakan lokasi perangkat sebagai titik awal/);
+        assert.doesNotMatch(view, /Google Maps uses the device location as the starting point/);
 
         const start = view.indexOf('    function coordinates(d)');
         const end = view.indexOf('    function ', start + 1);

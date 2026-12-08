@@ -8,7 +8,7 @@
         <div>
             <h1 class="h4 mb-1">Anomali Tagihan Listrik Inbuilding</h1>
             <p class="text-body-secondary mb-0 small">
-                Monitoring lonjakan tagihan inbuilding dengan kenaikan di atas 50% dibanding periode sebelumnya.
+                Monitoring of inbuilding bill spikes with an increase above 50% compared with the previous period.
             </p>
         </div>
         <div class="d-flex gap-2">
@@ -23,7 +23,7 @@
     <div class="alert alert-warning border-warning d-flex align-items-center gap-2 py-2 mb-3" role="alert">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5m.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2"/></svg>
         <div class="small">
-            <strong>Threshold Anomali:</strong> Tabel ini memfilter dan menampilkan data tagihan listrik inbuilding dengan lonjakan kenaikan <strong>lebih dari 50% (> 50%)</strong>.
+            <strong>Anomaly Threshold:</strong> This table filters and shows inbuilding electricity bill data with an increase of <strong>more than 50% (> 50%)</strong>.
         </div>
     </div>
 
@@ -43,10 +43,10 @@
 
                 {{-- Filter Bulan --}}
                 <div class="d-flex align-items-center gap-2">
-                    <label for="filter-bulan" class="form-label mb-0 small fw-semibold text-nowrap">Bulan:</label>
+                    <label for="filter-bulan" class="form-label mb-0 small fw-semibold text-nowrap">Month:</label>
                     <select id="filter-bulan" class="form-select form-select-sm" style="width:auto">
-                        <option value="">Semua Bulan</option>
-                        @foreach ([1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April', 5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus', 9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'] as $num => $nama)
+                        <option value="">All Months</option>
+                        @foreach ([1 => 'January', 2 => 'February', 3 => 'March', 4 => 'April', 5 => 'May', 6 => 'June', 7 => 'July', 8 => 'August', 9 => 'September', 10 => 'October', 11 => 'November', 12 => 'December'] as $num => $nama)
                             <option value="{{ $num }}">{{ $nama }}</option>
                         @endforeach
                     </select>
@@ -54,9 +54,9 @@
 
                 {{-- Filter Tahun --}}
                 <div class="d-flex align-items-center gap-2">
-                    <label for="filter-tahun" class="form-label mb-0 small fw-semibold text-nowrap">Tahun:</label>
+                    <label for="filter-tahun" class="form-label mb-0 small fw-semibold text-nowrap">Year:</label>
                     <select id="filter-tahun" class="form-select form-select-sm" style="width:auto">
-                        <option value="">Semua Tahun</option>
+                        <option value="">All Years</option>
                         @foreach ($years as $yr)
                             <option value="{{ $yr }}">{{ $yr }}</option>
                         @endforeach
@@ -98,13 +98,13 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title">Penjelasan Detail Anomali Inbuilding — <span id="anomali-site-title" class="fw-bold"></span></h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body" id="anomali-modal-body">
-                    <div class="text-center text-body-secondary py-3">Memuat detail anomali...</div>
+                    <div class="text-center text-body-secondary py-3">Loading anomaly details...</div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
                 </div>
             </div>
         </div>
@@ -187,12 +187,12 @@ $(function () {
                 <tr><td colspan="4" class="section-title">Informasi Site Inbuilding</td></tr>
                 <tr>
                     <th>Site ID</th><td><span class="badge text-bg-light border">${esc(row.site_id)}</span></td>
-                    <th>Periode Anomali</th><td><strong>${esc(row.periode_saat_ini)}</strong></td>
+                    <th>Anomaly Period</th><td><strong>${esc(row.periode_saat_ini)}</strong></td>
                 </tr>
             </table>
 
             <table class="table table-bordered table-sm mb-3">
-                <tr><td colspan="4" class="section-title">Komparasi Tagihan & Lonjakan Biaya</td></tr>
+                <tr><td colspan="4" class="section-title">Bill Comparison & Cost Spike</td></tr>
                 <tr>
                     <th>Periode Sebelumnya</th><td>${esc(row.periode_sebelumnya)}</td>
                     <th>Tagihan Sebelumnya</th><td class="text-end">${esc(row.tagihan_sebelumnya)}</td>
@@ -202,7 +202,7 @@ $(function () {
                     <th>Tagihan Saat Ini</th><td class="text-end fw-bold text-primary">${esc(row.tagihan_saat_ini)}</td>
                 </tr>
                 <tr>
-                    <th>Kenaikan Nominal</th><td colspan="3" class="text-end fw-bold text-danger">+${esc(row.selisih)}</td>
+                    <th>Nominal Increase</th><td colspan="3" class="text-end fw-bold text-danger">+${esc(row.selisih)}</td>
                 </tr>
                 <tr>
                     <th>Lonjakan Persentase (%)</th><td colspan="3" class="text-center">${row.kenaikan_persen}</td>
@@ -212,8 +212,8 @@ $(function () {
             <div class="alert alert-warning border-warning mb-0 py-2">
                 <div class="fw-semibold small mb-1">Analisis Kontekstual & Rekomendasi:</div>
                 <div class="small">
-                    Tagihan listrik IBC pada site inbuilding ini mengalami kenaikan di atas <strong>50%</strong> dibandingkan periode sebelumnya.
-                    Disarankan memverifikasi invoice dari Building Management (BM), memeriksa angka meteran awal dan akhir, serta memastikan tidak ada kebocoran atau penambahan perangkat tanpa otorisasi.
+                    The IBC electricity bill at this inbuilding site increased by more than <strong>50%</strong> compared with the previous period.
+                    We recommend verifying the invoice from Building Management (BM), checking the start and end meter readings, and making sure there is no leakage or unauthorized equipment addition.
                 </div>
             </div>
         </div>`;

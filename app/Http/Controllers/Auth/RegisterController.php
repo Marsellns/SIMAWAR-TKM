@@ -38,7 +38,7 @@ class RegisterController extends Controller
             'requested_role' => $validated['requested_role'],
         ]);
 
-        return redirect()->route('login')->with('status', 'Permintaan akses telah dikirim dan menunggu persetujuan admin.');
+        return redirect()->route('login')->with('status', 'Your access request has been sent and is awaiting admin approval.');
     }
 
     /**
@@ -51,11 +51,11 @@ class RegisterController extends Controller
     public static function requestableRoles(): array
     {
         return [
-            'viewer' => 'Viewer (perlu persetujuan)',
-            'manager_nop' => 'Manager NOP (approval Presales)',
-            'manager_sq' => 'Manager SQ (approval Presales)',
-            'manager_nos' => 'Manager NOS (approval Presales)',
-            'manager_nbae' => 'Manager NBAE (approval Presales)',
+            'viewer' => 'Viewer (requires approval)',
+            'manager_nop' => 'Manager NOP (Presales approval)',
+            'manager_sq' => 'Manager SQ (Presales approval)',
+            'manager_nos' => 'Manager NOS (Presales approval)',
+            'manager_nbae' => 'Manager NBAE (Presales approval)',
             ...DashboardViewerRole::options(),
         ];
     }

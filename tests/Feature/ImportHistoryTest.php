@@ -40,7 +40,7 @@ class ImportHistoryTest extends TestCase
         $this->assertSame(1, $success->rows_processed);
         $this->assertSame($admin->id, $success->user_id);
         $this->assertSame($admin->name, $success->user_name);
-        $this->assertSame('1 baris disimpan. Data lain tetap tersedia.', $success->summary);
+        $this->assertSame('1 rows saved. Other data is kept.', $success->summary);
         $this->assertNotNull($success->finished_at);
         $this->assertGreaterThanOrEqual(0, $success->duration_ms);
 

@@ -68,14 +68,14 @@ class PresalesController extends Controller
 
     public function create(): View
     {
-        abort_unless($this->canUpload(), 403, 'Role Anda belum diberi akses upload Presales.');
+        abort_unless($this->canUpload(), 403, 'Your role has not been granted Presales upload access.');
 
         return view('presales.create');
     }
 
     public function store(Request $request): RedirectResponse
     {
-        abort_unless($this->canUpload(), 403, 'Role Anda belum diberi akses upload Presales.');
+        abort_unless($this->canUpload(), 403, 'Your role has not been granted Presales upload access.');
 
         $validated = $request->validate([
             'document_title' => ['required', 'string', 'max:255'],
@@ -115,7 +115,7 @@ class PresalesController extends Controller
         });
 
         return redirect()->route('presales.show', $document)
-            ->with('success', 'Dokumen berhasil diupload dan menunggu Manager NOP.');
+            ->with('success', 'Document uploaded successfully and is awaiting Manager NOP.');
     }
 
     public function show(DocumentCirculation $document): View
@@ -153,7 +153,7 @@ class PresalesController extends Controller
 
         $message = DB::transaction(function () use ($document, $request, $validated, $notificationService): string {
             $locked = DocumentCirculation::query()->lockForUpdate()->findOrFail($document->id);
-            abort_unless($this->canActOn($locked), 403, 'Dokumen ini bukan pada tahap approval role Anda.');
+            abort_unless($this->canActOn($locked), 403, 'This document is not at your role\'s approval step.');
 
             $step = (int) $locked->current_step;
             $action = $validated['action'] === 'approve' ? 'approved' : 'rejected';
@@ -176,7 +176,7 @@ class PresalesController extends Controller
 
                 $notificationService->sendRejectionReminder($locked, $approval, $request->user());
 
-                return 'Dokumen ditolak. Pihak terkait telah menerima notifikasi.';
+                return 'Document rejected. The related parties have been notified.';
             }
 
             $nextStep = min(5, $step + 1);
@@ -187,8 +187,8 @@ class PresalesController extends Controller
             ]);
 
             return $step >= 5
-                ? 'Dokumen selesai disetujui seluruh manager.'
-                : 'Approval tersimpan. Dokumen diteruskan ke '.DocumentCirculation::STEPS[$nextStep].'.';
+                ? 'Document approved by all managers.'
+                : 'Approval saved. Document forwarded to '.DocumentCirculation::STEPS[$nextStep].'.';
         });
 
         return back()->with('success', $message);

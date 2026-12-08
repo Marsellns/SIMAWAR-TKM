@@ -137,11 +137,11 @@
         const upload = document.createElement('button');
         upload.type = 'button';
         upload.className = 'infrastructure-site-hero-button';
-        upload.textContent = 'Tambah foto';
+        upload.textContent = 'Add photo';
         const remove = document.createElement('button');
         remove.type = 'button';
         remove.className = 'infrastructure-site-hero-button';
-        remove.textContent = 'Hapus foto';
+        remove.textContent = 'Delete photo';
         remove.hidden = true;
         const input = document.createElement('input');
         input.type = 'file';
@@ -169,11 +169,11 @@
                     body: form,
                 });
                 const data = await response.json().catch(() => ({}));
-                if (!response.ok) throw new Error(Object.values(data.errors || {}).flat()[0] || data.message || 'Foto gagal diunggah.');
+                if (!response.ok) throw new Error(Object.values(data.errors || {}).flat()[0] || data.message || 'Failed to upload the photo.');
                 message.textContent = '';
                 refreshSite(key, true);
             } catch (error) {
-                message.textContent = error.message || 'Foto gagal diunggah.';
+                message.textContent = error.message || 'Failed to upload the photo.';
             } finally {
                 upload.disabled = false;
                 input.value = '';
@@ -189,11 +189,11 @@
                     method: 'DELETE',
                     headers: { 'X-CSRF-TOKEN': config.csrfToken, 'Accept': 'application/json' },
                 });
-                if (!response.ok) throw new Error('Foto gagal dihapus.');
+                if (!response.ok) throw new Error('Failed to delete the photo.');
                 message.textContent = '';
                 refreshSite(key, false);
             } catch (error) {
-                message.textContent = error.message || 'Foto gagal dihapus.';
+                message.textContent = error.message || 'Failed to delete the photo.';
             } finally {
                 remove.disabled = false;
             }
@@ -211,7 +211,7 @@
             uploadControls(hero, key);
             const controls = hero.querySelector('.infrastructure-site-hero-controls');
             if (controls) {
-                controls.querySelector('button').textContent = 'Tambah foto';
+                controls.querySelector('button').textContent = 'Add photo';
                 controls.querySelectorAll('button')[1].hidden = true;
             }
             const request = loadPhoto(key);
@@ -221,7 +221,7 @@
                 hero.style.setProperty('--infrastructure-site-hero-image', `url("${url}")`);
                 hero.dataset.hasSitePhoto = '1';
                 if (controls) {
-                    controls.querySelector('button').textContent = 'Ganti foto';
+                    controls.querySelector('button').textContent = 'Change photo';
                     controls.querySelectorAll('button')[1].hidden = false;
                 }
             });

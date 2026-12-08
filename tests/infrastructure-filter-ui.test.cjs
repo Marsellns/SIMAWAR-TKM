@@ -47,7 +47,7 @@ test('status and missing PKS cards filter all matching database rows in the modu
     vm.createContext(context);
     vm.runInContext(source.slice(start, end).replace(/@json\(route\('([^']+)'\)\)/g, '"/$1"'), context);
 
-    for (const [status, label] of [['active', 'Status On Air'], ['off_air', 'Status Off Air'], ['without_pks', 'Site tanpa Nomor PKS']]) {
+    for (const [status, label] of [['active', 'Status On Air'], ['off_air', 'Status Off Air'], ['without_pks', 'Sites without PKS Number']]) {
         assert.ok(source.includes(`'id' => '${status}', 'label' => '${label}'`));
         assert.ok(overview.includes(`'id' => '${status}', 'label' => '${label}'`));
         for (const scope of ['sewa', 'combat']) {

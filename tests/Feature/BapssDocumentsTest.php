@@ -27,9 +27,9 @@ class BapssDocumentsTest extends TestCase
         $this->assertTrue($record->pdfAvailable('pdf_bapss'));
         $this->assertNull($record->pdf_ba_dismantle);
         $this->assertSame('Download', $record->source_documents['pdf_ba_dismantle']);
-        $this->assertSame('Berkas sumber belum tersedia', $record->missingPdfLabel('pdf_ba_dismantle'));
+        $this->assertSame('Source file not available', $record->missingPdfLabel('pdf_ba_dismantle'));
         $this->actingAs(User::factory()->create(['account_status' => 'approved']))
-            ->get(route('infrastruktur.bapss.show', $record))->assertOk()->assertSee('Berkas sumber belum tersedia');
+            ->get(route('infrastruktur.bapss.show', $record))->assertOk()->assertSee('Source file not available');
     }
 
     public function test_manifest_copies_one_verified_private_pdf_for_multiple_sites_and_is_repeatable(): void

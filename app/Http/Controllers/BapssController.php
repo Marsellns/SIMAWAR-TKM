@@ -81,7 +81,7 @@ class BapssController extends Controller
 
         $bapss->update($data);
 
-        return redirect()->route('infrastruktur.bapss.index')->with('success', "BAPSS {$bapss->site_code} berhasil diperbarui.");
+        return redirect()->route('infrastruktur.bapss.index')->with('success', "BAPSS {$bapss->site_code} updated successfully.");
     }
 
     public function destroy(Bapss $bapss)
@@ -89,7 +89,7 @@ class BapssController extends Controller
         $code = $bapss->site_code;
         $bapss->delete();
 
-        return redirect()->route('infrastruktur.bapss.index')->with('success', "BAPSS {$code} berhasil dihapus.");
+        return redirect()->route('infrastruktur.bapss.index')->with('success', "BAPSS {$code} deleted successfully.");
     }
 
     public function exportExcel()

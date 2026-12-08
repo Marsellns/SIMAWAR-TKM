@@ -12,7 +12,7 @@
             @if (auth()->user()->hasRole('admin'))
                 <button type="button" class="btn btn-brand btn-sm d-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#modalCreateInbuilding">
                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/></svg>
-                    Tambah Data
+                    Add Data
                 </button>
                 <a href="{{ route('electricity.inbuilding.upload-tagihan-ibc') }}" class="btn btn-outline-brand btn-sm">Upload Excel</a>
             @endif
@@ -48,7 +48,7 @@
                         <tr>
                             <th>No</th>
                             @if (auth()->user()->hasRole('admin'))
-                                <th class="text-center" style="min-width: 150px;">Aksi</th>
+                                <th class="text-center" style="min-width: 150px;">Actions</th>
                             @endif
                             <th>Site ID</th>
                             <th>Site Name</th>
@@ -72,11 +72,11 @@
         <div class="modal-dialog modal-lg modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Rincian Listrik Inbuilding</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                    <h5 class="modal-title">Listrik Inbuilding Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body" id="modalDetailContent">
-                    <div class="text-center py-4 text-secondary">Memuat data detail...</div>
+                    <div class="text-center py-4 text-secondary">Loading detail data...</div>
                 </div>
                 <div class="modal-footer">
                     @if (auth()->user()->hasRole('admin'))
@@ -84,11 +84,11 @@
                             <button type="button" class="btn btn-outline-warning btn-sm" id="btn-detail-edit">
                                 Edit
                             </button>
-                            <form method="POST" id="form-detail-delete" class="d-inline" onsubmit="return confirm('Apakah Anda yakin ingin menghapus data ini?');">
+                            <form method="POST" id="form-detail-delete" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this data?');">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn btn-outline-danger btn-sm">
-                                    Hapus
+                                    Delete
                                 </button>
                             </form>
                         </div>
@@ -96,7 +96,7 @@
                     <button type="button" class="btn btn-outline-primary btn-sm" id="btn-detail-grafik">
                         Grafik Tagihan
                     </button>
-                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
                 </div>
             </div>
         </div>
@@ -108,18 +108,18 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <div>
-                        <h5 class="modal-title mb-0">Grafik Tagihan Bulanan Listrik Inbuilding</h5>
+                        <h5 class="modal-title mb-0">Monthly Electricity Bill Chart — Listrik Inbuilding</h5>
                         <p class="text-secondary small mb-0">
                             Site: <strong id="grafikSiteId" class="text-dark"></strong> (<span id="grafikSiteName"></span>)
                         </p>
                     </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
                     {{-- Selector Tahun & Summary Stat Cards --}}
                     <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
                         <div class="d-flex align-items-center gap-2">
-                            <label for="grafikYearSelect" class="form-label mb-0 fw-semibold small">Pilih Tahun:</label>
+                            <label for="grafikYearSelect" class="form-label mb-0 fw-semibold small">Select Year:</label>
                             <select id="grafikYearSelect" class="form-select form-select-sm" style="width: 120px;">
                                 @foreach ($years as $yr)
                                     <option value="{{ $yr }}" @selected($loop->first)>{{ $yr }}</option>
@@ -132,25 +132,25 @@
                     <div class="row g-2 mb-3 text-center">
                         <div class="col-6 col-md-3">
                             <div class="stat-card">
-                                <div class="stat-label">Total Tagihan</div>
+                                <div class="stat-label">Total Bill</div>
                                 <div class="fs-6 stat-number text-primary" id="grafikStatTotal">-</div>
                             </div>
                         </div>
                         <div class="col-6 col-md-3">
                             <div class="stat-card">
-                                <div class="stat-label">Rata-Rata / Bulan</div>
+                                <div class="stat-label">Average / Month</div>
                                 <div class="fs-6 stat-number" id="grafikStatRata">-</div>
                             </div>
                         </div>
                         <div class="col-6 col-md-3">
                             <div class="stat-card">
-                                <div class="stat-label">Tagihan Tertinggi</div>
+                                <div class="stat-label">Highest Bill</div>
                                 <div class="fs-6 stat-number text-danger" id="grafikStatMax">-</div>
                             </div>
                         </div>
                         <div class="col-6 col-md-3">
                             <div class="stat-card">
-                                <div class="stat-label">Bulan Terisi</div>
+                                <div class="stat-label">Months Filled</div>
                                 <div class="fs-6 stat-number text-success" id="grafikStatTerisi">-</div>
                             </div>
                         </div>
@@ -163,7 +163,7 @@
 
                     {{-- Container Detail Bulan Terpilih --}}
                     <div id="grafikMonthDetailContainer" class="mt-3 d-none">
-                        <h6 class="fw-bold mb-2">Detail Tagihan Bulan <span id="detailNamaBulan" class="text-primary"></span></h6>
+                        <h6 class="fw-bold mb-2">Bill Details for Month <span id="detailNamaBulan" class="text-primary"></span></h6>
                         <div class="table-responsive">
                             <table class="table table-bordered table-sm align-middle mb-0">
                                 <thead class="table-light">
@@ -182,7 +182,7 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
                 </div>
             </div>
         </div>
@@ -196,18 +196,18 @@
                     <form action="{{ route('electricity.inbuilding.listrik-inbuilding.store') }}" method="POST">
                         @csrf
                         <div class="modal-header">
-                            <h5 class="modal-title">Tambah Data Listrik Inbuilding</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                            <h5 class="modal-title">Add Listrik Inbuilding Data</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
                         <div class="modal-body">
                             <div class="row g-3">
                                 <div class="col-md-6">
                                     <label class="form-label small fw-semibold">Site ID <span class="text-danger">*</span></label>
-                                    <input type="text" name="site_id" class="form-control form-control-sm" required placeholder="Contoh: BKS008">
+                                    <input type="text" name="site_id" class="form-control form-control-sm" required placeholder="Example: BKS008">
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label small fw-semibold">Site Name</label>
-                                    <input type="text" name="site_name" class="form-control form-control-sm" placeholder="Nama Site">
+                                    <input type="text" name="site_name" class="form-control form-control-sm" placeholder="Site Name">
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label small fw-semibold">Status</label>
@@ -217,12 +217,12 @@
                                     </select>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label small fw-semibold">Nama BM (Building Management)</label>
-                                    <input type="text" name="nama_bm" class="form-control form-control-sm" placeholder="Nama BM">
+                                    <label class="form-label small fw-semibold">BM Name (Building Management)</label>
+                                    <input type="text" name="nama_bm" class="form-control form-control-sm" placeholder="BM Name">
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label small fw-semibold">No NPWP</label>
-                                    <input type="text" name="no_npwp" class="form-control form-control-sm" placeholder="Nomor NPWP">
+                                    <input type="text" name="no_npwp" class="form-control form-control-sm" placeholder="NPWP Number">
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label small fw-semibold">Telkomsel / TP</label>
@@ -237,14 +237,14 @@
                                     <input type="number" step="0.01" name="harga_per_kwh" class="form-control form-control-sm" placeholder="1444">
                                 </div>
                                 <div class="col-12">
-                                    <label class="form-label small fw-semibold">Alamat Lengkap</label>
-                                    <textarea name="alamat" rows="2" class="form-control form-control-sm" placeholder="Alamat lengkap gedung/site"></textarea>
+                                    <label class="form-label small fw-semibold">Full Address</label>
+                                    <textarea name="alamat" rows="2" class="form-control form-control-sm" placeholder="Full building/site address"></textarea>
                                 </div>
                             </div>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
-                            <button type="submit" class="btn btn-brand btn-sm">Simpan Data</button>
+                            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-brand btn-sm">Save Data</button>
                         </div>
                     </form>
                 </div>
@@ -259,8 +259,8 @@
                         @csrf
                         @method('PUT')
                         <div class="modal-header">
-                            <h5 class="modal-title">Edit Data Listrik Inbuilding</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                            <h5 class="modal-title">Edit Listrik Inbuilding Data</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
                         <div class="modal-body">
                             <div class="row g-3">
@@ -280,7 +280,7 @@
                                     </select>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label small fw-semibold">Nama BM (Building Management)</label>
+                                    <label class="form-label small fw-semibold">BM Name (Building Management)</label>
                                     <input type="text" name="nama_bm" id="edit_nama_bm" class="form-control form-control-sm">
                                 </div>
                                 <div class="col-md-6">
@@ -300,14 +300,14 @@
                                     <input type="number" step="0.01" name="harga_per_kwh" id="edit_harga_per_kwh" class="form-control form-control-sm">
                                 </div>
                                 <div class="col-12">
-                                    <label class="form-label small fw-semibold">Alamat Lengkap</label>
+                                    <label class="form-label small fw-semibold">Full Address</label>
                                     <textarea name="alamat" id="edit_alamat" rows="2" class="form-control form-control-sm"></textarea>
                                 </div>
                             </div>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
-                            <button type="submit" class="btn btn-brand btn-sm">Simpan Perubahan</button>
+                            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-brand btn-sm">Save Changes</button>
                         </div>
                     </form>
                 </div>
@@ -403,7 +403,7 @@ $(function () {
     let selectedDetail = null;
 
     function showDetail(id) {
-        $('#modalDetailContent').html('<div class="text-center py-4 text-secondary">Memuat data detail...</div>');
+        $('#modalDetailContent').html('<div class="text-center py-4 text-secondary">Loading detail data...</div>');
         modalDetail.show();
 
         $.ajax({
@@ -453,14 +453,14 @@ $(function () {
                         <div class="val">${esc(d.tanggal)}</div>
                     </div>
                     <div class="detail-item" style="grid-column: span 2;">
-                        <div class="label">Alamat Lengkap</div>
+                        <div class="label">Full Address</div>
                         <div class="val fw-normal">${esc(d.alamat)}</div>
                     </div>
                 </div>`;
                 $('#modalDetailContent').html(html);
             },
             error: function () {
-                $('#modalDetailContent').html('<div class="alert alert-danger mb-0">Gagal memuat rincian data.</div>');
+                $('#modalDetailContent').html('<div class="alert alert-danger mb-0">Failed to load detail data.</div>');
             }
         });
     }
@@ -535,7 +535,7 @@ $(function () {
                 renderMonthlyApexChart(res.labels, res.values);
             },
             error: function () {
-                console.error('Gagal memuat data grafik tagihan.');
+                console.error('Failed to load bill chart data.');
             }
         });
     }
@@ -545,7 +545,7 @@ $(function () {
 
         const options = {
             series: [{
-                name: 'Jumlah Tagihan',
+                name: 'Bill Amount',
                 data: values
             }],
             chart: {
@@ -597,7 +597,7 @@ $(function () {
                         );
 
                         return 'Rp ' + new Intl.NumberFormat('id-ID').format(val)
-                            + ' (' + percentage + ' dari total tagihan)';
+                            + ' (' + percentage + ' of total bills)';
                     }
                 }
             }
@@ -649,7 +649,7 @@ $(function () {
                 modalEdit.show();
             },
             error: function () {
-                alert('Gagal memuat data untuk diedit.');
+                alert('Failed to load data for editing.');
             }
         });
     });

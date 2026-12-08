@@ -56,7 +56,7 @@ class CombatDetailModalTest extends TestCase
             ->assertOk()->assertJsonPath('site.edit_url', $editUrl);
         $this->putJson(route('infrastruktur.combat.update', $combat), [
             'site_code' => 'EDIT-COM', 'site_name' => 'Combat Baru', 'status_dokumen' => 'A. Negosiasi',
-        ])->assertOk()->assertJsonPath('message', 'Combat site EDIT-COM berhasil diperbarui.');
+        ])->assertOk()->assertJsonPath('message', 'Combat site EDIT-COM updated successfully.');
         $this->assertDatabaseHas('combat_sites', ['id' => $combat->id, 'site_name' => 'Combat Baru']);
         $this->putJson(route('infrastruktur.combat.update', $combat), [
             'site_code' => 'EDIT-COM', 'harga_baru' => -1,

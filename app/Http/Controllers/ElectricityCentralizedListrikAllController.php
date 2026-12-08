@@ -143,11 +143,11 @@ class ElectricityCentralizedListrikAllController extends Controller
         } catch (\Throwable $e) {
             report($e);
             $run?->fail($e);
-            return back()->withErrors(['listrik_all_file' => 'File Listrik All gagal diproses. Periksa format file atau hubungi administrator.']);
+            return back()->withErrors(['listrik_all_file' => 'The Listrik All file failed to process. Check the file format or contact the administrator.']);
         }
 
         $run?->succeed();
 
-        return back()->with('success', 'Upload Listrik All berhasil dan data website telah diperbarui.');
+        return back()->with('success', 'Listrik All upload succeeded and the website data has been updated.');
     }
 }

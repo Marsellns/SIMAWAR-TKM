@@ -8,7 +8,7 @@
         <div>
             <h1 class="h4 mb-1">Inbuilding All</h1>
             <p class="text-body-secondary mb-0 small">
-                Matriks rekapitulasi 12 bulan (Januari – Desember) tagihan listrik seluruh site inbuilding.
+                12-month recap matrix (January – December) of electricity bills for all inbuilding sites.
             </p>
         </div>
         <div class="d-flex gap-2">
@@ -35,7 +35,7 @@
 
                 {{-- Filter Tahun --}}
                 <div class="d-flex align-items-center gap-2">
-                    <label for="filter-tahun" class="form-label mb-0 small fw-semibold text-nowrap">Pilih Tahun:</label>
+                    <label for="filter-tahun" class="form-label mb-0 small fw-semibold text-nowrap">Select Year:</label>
                     <select id="filter-tahun" class="form-select form-select-sm" style="width:auto">
                         @foreach ($years as $yr)
                             <option value="{{ $yr }}" @selected($loop->first)>{{ $yr }}</option>
@@ -85,14 +85,14 @@
         <div class="modal-dialog modal-lg modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Rincian Rekapitulasi Tagihan 12 Bulan — <span id="modal-site-title" class="fw-bold"></span></h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                    <h5 class="modal-title">12-Month Bill Recap Details — <span id="modal-site-title" class="fw-bold"></span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body" id="modal-site-body">
-                    <div class="text-center text-body-secondary py-3">Memuat data rincian...</div>
+                    <div class="text-center text-body-secondary py-3">Loading detail data...</div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
                 </div>
             </div>
         </div>
@@ -192,7 +192,7 @@ $(function () {
 
         $('#modal-site-title').text((row.site_id ?? '-') + ' (' + (row.site_name ?? '-') + ')');
 
-        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
         const mKeys = ['jan', 'feb', 'mar', 'apr', 'mei', 'jun', 'jul', 'ags', 'sep', 'okt', 'nov', 'des'];
 
         const chartData = [];
@@ -221,19 +221,19 @@ $(function () {
                     <th>Nama BM</th><td>${esc(row.nama_bm)}</td>
                 </tr>
                 <tr>
-                    <th>Tipe Pengelola</th><td><span class="badge text-bg-secondary">${esc(row.tp_nontp)}</span></td>
-                    <th>Tahun Rekap</th><td><strong>Tahun ${$('#filter-tahun').val()}</strong></td>
+                    <th>Manager Type</th><td><span class="badge text-bg-secondary">${esc(row.tp_nontp)}</span></td>
+                    <th>Recap Year</th><td><strong>Year ${$('#filter-tahun').val()}</strong></td>
                 </tr>
                 <tr>
-                    <th>Total Tagihan Setahun</th><td class="fw-bold text-primary">${fmtRupiah(totalYear)}</td>
-                    <th>Rata-rata per Bulan</th><td class="fw-bold">${fmtRupiah(avgMonth)}</td>
+                    <th>Total Annual Bill</th><td class="fw-bold text-primary">${fmtRupiah(totalYear)}</td>
+                    <th>Monthly Average</th><td class="fw-bold">${fmtRupiah(avgMonth)}</td>
                 </tr>
             </table>
 
             {{-- Grafik 12 Bulan Inbuilding --}}
             <div class="card border mb-3">
                 <div class="card-header py-2">
-                    <span class="small fw-semibold">Grafik Diagram Batang Tagihan 12 Bulan Inbuilding (${$('#filter-tahun').val()})</span>
+                    <span class="small fw-semibold">12-Month Inbuilding Bill Bar Chart (${$('#filter-tahun').val()})</span>
                 </div>
                 <div class="card-body p-2">
                     <div id="modal-inbuilding-chart" style="height: 240px; width: 100%;"></div>
@@ -273,12 +273,12 @@ $(function () {
                 style: { color: isDark ? '#F8FAFC' : '#1E293B' },
                 formatter: function () {
                     const percentage = window.SimasterChartMetrics.format(window.SimasterChartMetrics.highcharts(this.point));
-                    return `<b>${this.x}</b>: ${fmtRupiah(this.y)}<br>Persentase total tagihan: <b>${percentage}</b>`;
+                    return `<b>${this.x}</b>: ${fmtRupiah(this.y)}<br>Percentage of total bills: <b>${percentage}</b>`;
                 }
             },
             plotOptions: { column: { borderWidth: 0, colorByPoint: true, borderRadius: 3 } },
             series: [{
-                name: 'Tagihan Listrik Inbuilding',
+                name: 'Inbuilding Electricity Bill',
                 data: chartData
             }]
         });

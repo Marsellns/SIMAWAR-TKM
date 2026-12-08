@@ -106,9 +106,9 @@
         <div><h1>Feasibility Site</h1></div>
     </header>
 
-    <div class="feasibility-kpis" aria-label="Statistik Feasibility Site">
+    <div class="feasibility-kpis" aria-label="Feasibility Site statistics">
         @foreach ($stats as $label => $value)
-            <button type="button" class="feasibility-kpi feasibility-tone-{{ $tones[$loop->index] }}" data-feasibility-open="{{ $overviewKeys[$loop->index] }}" aria-label="Lihat data {{ $label }}" aria-haspopup="dialog">
+            <button type="button" class="feasibility-kpi feasibility-tone-{{ $tones[$loop->index] }}" data-feasibility-open="{{ $overviewKeys[$loop->index] }}" aria-label="View data {{ $label }}" aria-haspopup="dialog">
                 <div class="feasibility-kpi-icon"><x-filament::icon :icon="$icons[$loop->index]" /></div>
                 <span class="feasibility-kpi-label">{{ $label }}</span>
                 <strong class="feasibility-kpi-value">{{ number_format($value, 0, ',', '.') }}</strong>
@@ -121,9 +121,9 @@
             <section class="feasibility-panel">
                 <header class="feasibility-panel-header">
                     <div><h2>NOP per Site Class</h2></div>
-                    <button type="button" data-feasibility-open="classes" class="btn btn-sm btn-outline-secondary">Lihat data</button>
+                    <button type="button" data-feasibility-open="classes" class="btn btn-sm btn-outline-secondary">View data</button>
                 </header>
-                <div class="feasibility-panel-body"><div class="feasibility-chart-scroll" tabindex="0" role="region" aria-label="Grafik Site Class per NOP"><div id="feasibility-class-chart" class="feasibility-chart"></div></div></div>
+                <div class="feasibility-panel-body"><div class="feasibility-chart-scroll" tabindex="0" role="region" aria-label="Site Class per NOP chart"><div id="feasibility-class-chart" class="feasibility-chart"></div></div></div>
             </section>
         </div>
         <div class="col-xl-4">
@@ -131,16 +131,16 @@
                 <header class="feasibility-panel-header"><div><h2>Status MLA &amp; Non MLA</h2></div></header>
                 <div class="feasibility-panel-body">
                     <div class="feasibility-mla-chart">
-                        <div id="feasibility-mla-chart" aria-label="Diagram status MLA dan Non MLA"></div>
+                        <div id="feasibility-mla-chart" aria-label="MLA and Non MLA status chart"></div>
                         <div class="feasibility-donut-total"><strong>{{ number_format($total, 0, ',', '.') }}</strong><span>Total Site</span></div>
                     </div>
                     <ul class="feasibility-mla-values">
                         @foreach ($charts['mla'] as $point)
-                            <li><button type="button" data-mla-status="{{ $point['name'] }}" aria-label="Lihat site status {{ $point['name'] }}"><span class="feasibility-dot" style="background:{{ $mlaColors[$point['name']] ?? '#a78bfa' }}"></span><span>{{ $point['name'] }}</span><span class="value">{{ number_format($point['y'], 0, ',', '.') }}</span><span class="percentage">{{ $formatPercentage($point['y']) }}%</span></button></li>
+                            <li><button type="button" data-mla-status="{{ $point['name'] }}" aria-label="View sites with status {{ $point['name'] }}"><span class="feasibility-dot" style="background:{{ $mlaColors[$point['name']] ?? '#a78bfa' }}"></span><span>{{ $point['name'] }}</span><span class="value">{{ number_format($point['y'], 0, ',', '.') }}</span><span class="percentage">{{ $formatPercentage($point['y']) }}%</span></button></li>
                         @endforeach
                     </ul>
                     @if (collect($charts['mla'])->contains(fn ($point) => $point['name'] === 'Belum diisi' && $point['y'] > 0))
-                        <p class="feasibility-note mt-3">Status kosong ditampilkan terpisah sebagai “Belum diisi”.</p>
+                        <p class="feasibility-note mt-3">Empty statuses are shown separately as “Belum diisi”.</p>
                     @endif
                 </div>
             </section>
@@ -150,21 +150,21 @@
     <div class="row g-4">
         <div class="col-xl-6">
             <section class="feasibility-panel">
-                <header class="feasibility-panel-header"><div><h2>Distribusi Site per NOP</h2></div><button type="button" data-feasibility-open="sites" class="btn btn-sm btn-outline-secondary">Lihat data</button></header>
-                <div class="feasibility-panel-body"><div class="feasibility-chart-scroll" tabindex="0" role="region" aria-label="Grafik distribusi site per NOP"><div id="feasibility-nop-chart" class="feasibility-chart"></div></div></div>
+                <header class="feasibility-panel-header"><div><h2>Site Distribution per NOP</h2></div><button type="button" data-feasibility-open="sites" class="btn btn-sm btn-outline-secondary">View data</button></header>
+                <div class="feasibility-panel-body"><div class="feasibility-chart-scroll" tabindex="0" role="region" aria-label="Site distribution per NOP chart"><div id="feasibility-nop-chart" class="feasibility-chart"></div></div></div>
             </section>
         </div>
         <div class="col-xl-6">
             <section class="feasibility-panel">
                 <header class="feasibility-panel-header">
-                    <div><h2>Asset berdasarkan Tipe Tower</h2><p>{{ number_format(array_sum(array_column($charts['tower'], 'y')), 0, ',', '.') }} baris aset · seluruh tipe tower.</p></div>
-                    <button type="button" data-feasibility-open="tower" class="btn btn-sm btn-outline-secondary">Lihat data</button>
+                    <div><h2>Assets by Tower Type</h2><p>{{ number_format(array_sum(array_column($charts['tower'], 'y')), 0, ',', '.') }} baris aset · seluruh tipe tower.</p></div>
+                    <button type="button" data-feasibility-open="tower" class="btn btn-sm btn-outline-secondary">View data</button>
                 </header>
-                <div class="feasibility-panel-body"><div class="feasibility-chart-scroll" tabindex="0" role="region" aria-label="Grafik aset berdasarkan tipe tower"><div id="feasibility-tower-chart" class="feasibility-chart"></div></div></div>
+                <div class="feasibility-panel-body"><div class="feasibility-chart-scroll" tabindex="0" role="region" aria-label="Assets by tower type chart"><div id="feasibility-tower-chart" class="feasibility-chart"></div></div></div>
             </section>
         </div>
     </div>
-    <p class="feasibility-note mt-3 mb-0">Sumber profil site: Data Potensi → Site Owner. Jumlah klasifikasi tidak mencakup nilai kosong; kategori “Belum diisi” tetap disertakan dalam distribusi.</p>
+    <p class="feasibility-note mt-3 mb-0">Site profile source: Data Potensi → Site Owner. The classification count does not include empty values; the “Belum diisi” category is still included in the distribution.</p>
 </div>
 @include('data-potensi.partials.feasibility-details')
 @endsection
@@ -205,14 +205,14 @@ $(function () {
             title: { text: null }, credits: { enabled: false }, colors: palette,
             legend: { itemStyle: { color: text, fontWeight: '500' }, itemHoverStyle: { color: dark ? '#fff' : '#0f172a' } },
             xAxis: { labels: { style: { color: text, fontSize: '12px' } }, lineColor: dark ? '#334155' : '#e2e8f0' },
-            yAxis: { min: 0, allowDecimals: false, title: { text: 'Jumlah site', style: { color: text } }, labels: { style: { color: text }, formatter() { return number(this.value); } }, gridLineColor: dark ? '#334155' : '#e2e8f0' },
+            yAxis: { min: 0, allowDecimals: false, title: { text: 'Number of sites', style: { color: text } }, labels: { style: { color: text }, formatter() { return number(this.value); } }, gridLineColor: dark ? '#334155' : '#e2e8f0' },
             tooltip: { backgroundColor: dark ? '#1e293b' : '#fff', style: { color: text } },
             plotOptions: { series: { cursor: 'pointer', animation: { duration: 300 }, borderWidth: 0, dataLabels: { style: { color: text, textOutline: 'none' }, formatter() { return number(this.y); } } } },
         };
         const draw = (id, hasData, options) => {
             const container = document.getElementById(id);
             if (!hasData) {
-                container.innerHTML = '<p class="feasibility-note p-4 text-center">Belum ada data untuk ditampilkan.</p>';
+                container.innerHTML = '<p class="feasibility-note p-4 text-center">No data to display yet.</p>';
                 return;
             }
             instances.push(Highcharts.chart(container, Highcharts.merge(base, options)));
@@ -234,7 +234,7 @@ $(function () {
             chart: { type: 'pie', height: 220, spacing: [5, 0, 5, 0] }, legend: { enabled: false },
             tooltip: { formatter() { return `<b>${escape(this.name)}</b><br>${number(this.y)} site (${Highcharts.numberFormat(this.percentage, 1, ',', '.')}%)`; } },
             plotOptions: { pie: { innerSize: '65%', size: '95%', dataLabels: { enabled: false }, borderRadius: 3 }, series: {point:{events:{click() {
-                window.SimasterFeasibilityDetails.open({title:'Site berdasarkan Status MLA', filters:{status_mla:this.name}});
+                window.SimasterFeasibilityDetails.open({title:'Sites by MLA Status', filters:{status_mla:this.name}});
             }}}} },
             series: [{ name: 'Site', data: data.mla.map(point => ({ ...point, color: statusColors[point.name] || '#a78bfa' })) }],
         });
@@ -244,10 +244,10 @@ $(function () {
                 chart: { type: 'bar', height: Math.max(340, points.length * 33 + 65) },
                 colors: window.SimasterChartPalette.distinctColors(points.length),
                 legend: { enabled: false }, xAxis: { type: 'category' },
-                yAxis: { title: { text: key === 'tower' ? 'Jumlah aset' : 'Jumlah site' } },
+                yAxis: { title: { text: key === 'tower' ? 'Number of assets' : 'Number of sites' } },
                 tooltip: { formatter() { return `${escape(this.key)}: <b>${number(this.y)}</b> ${unit}`; } },
                 plotOptions: { series: { colorByPoint: true, borderRadius: 3, dataLabels: { enabled: true }, point:{events:{click() {
-                    window.SimasterFeasibilityDetails.open({dataset:key === 'tower' ? 'tower' : 'sites', title:key === 'tower' ? 'Asset berdasarkan Tipe Tower' : 'Site per NOP', filters:{[key === 'tower' ? 'tower_type' : 'nop']:this.name}});
+                    window.SimasterFeasibilityDetails.open({dataset:key === 'tower' ? 'tower' : 'sites', title:key === 'tower' ? 'Assets by Tower Type' : 'Site per NOP', filters:{[key === 'tower' ? 'tower_type' : 'nop']:this.name}});
                 }}} } },
                 series: [{ name: unit, data: points }],
             });

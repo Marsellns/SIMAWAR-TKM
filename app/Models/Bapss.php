@@ -53,6 +53,6 @@ class Bapss extends Model
         $source = (string) ($this->source_documents[$column] ?? '');
         $shared = preg_match('/dokumen\s+(BAPSS dan BA Dismantle|BA Dismantle)\s+sama dengan/i', (string) $this->remark, $match);
         return strcasecmp($source, 'Download') === 0 || ($shared && ($column === 'pdf_ba_dismantle' || str_starts_with(strtoupper($match[1]), 'BAPSS')))
-            ? 'Berkas sumber belum tersedia' : '-';
+            ? 'Source file not available' : '-';
     }
 }

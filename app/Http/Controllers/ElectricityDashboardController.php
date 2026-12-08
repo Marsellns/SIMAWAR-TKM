@@ -22,14 +22,14 @@ class ElectricityDashboardController extends Controller
         2 => 'Feb',
         3 => 'Mar',
         4 => 'Apr',
-        5 => 'Mei',
+        5 => 'May',
         6 => 'Jun',
         7 => 'Jul',
-        8 => 'Agu',
+        8 => 'Aug',
         9 => 'Sep',
-        10 => 'Okt',
+        10 => 'Oct',
         11 => 'Nov',
-        12 => 'Des',
+        12 => 'Dec',
     ];
 
     public function index(): View
@@ -70,7 +70,7 @@ class ElectricityDashboardController extends Controller
         abort_unless(
             $monthInput === 'all' || (ctype_digit($monthInput) && (int) $monthInput >= 1 && (int) $monthInput <= 12),
             422,
-            'Bulan tidak valid.'
+            'Invalid month.'
         );
         $month = $monthInput === 'all' ? null : (int) $monthInput;
 
@@ -92,7 +92,7 @@ class ElectricityDashboardController extends Controller
             : $availableNops->first(
                 static fn (string $availableNop): bool => strcasecmp($availableNop, $nopInput) === 0
             );
-        abort_if($nopInput !== '' && strcasecmp($nopInput, 'all') !== 0 && $nop === null, 422, 'NOP tidak valid.');
+        abort_if($nopInput !== '' && strcasecmp($nopInput, 'all') !== 0 && $nop === null, 422, 'Invalid NOP.');
         $nopValues = $nop === null
             ? collect()
             : $rawNops
@@ -298,8 +298,8 @@ class ElectricityDashboardController extends Controller
                 ] : null,
             ])),
             'payment_status' => [
-                ['name' => 'Terbayar', 'records' => $centralPaymentStats['paid_records'] + $inbuildingPaymentStats['paid_records'], 'amount' => round($totalPaid, 2)],
-                ['name' => 'Belum Terbayar', 'records' => $centralPaymentStats['pending_records'] + $inbuildingPaymentStats['pending_records'], 'amount' => round($totalPending, 2)],
+                ['name' => 'Paid', 'records' => $centralPaymentStats['paid_records'] + $inbuildingPaymentStats['paid_records'], 'amount' => round($totalPaid, 2)],
+                ['name' => 'Unpaid', 'records' => $centralPaymentStats['pending_records'] + $inbuildingPaymentStats['pending_records'], 'amount' => round($totalPending, 2)],
             ],
             'anomaly_trend' => [
                 'labels' => array_map(fn (int $value): string => self::MONTH_LABELS[$value], $months),
@@ -310,12 +310,12 @@ class ElectricityDashboardController extends Controller
             'latest_anomalies' => $latestAnomalies,
             'meta' => [
                 'period_label' => $month === null
-                    ? 'Januari–Desember '.$year
+                    ? 'January–December '.$year
                     : self::MONTH_LABELS[$month].' '.$year,
                 'scope_label' => match ($scope) {
                     'centralized' => 'Centralized'.($nop !== null ? ' · NOP '.$nop : ''),
                     'inbuilding' => 'Inbuilding',
-                    default => 'Seluruh Electricity',
+                    default => 'All Electricity',
                 },
                 'generated_at' => now()->toIso8601String(),
             ],

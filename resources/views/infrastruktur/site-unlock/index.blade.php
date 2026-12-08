@@ -12,7 +12,7 @@
     </div>
 
     {{-- Toolbar --}}
-    <div class="card mb-3" data-simaster-filter-panel="Pengaturan Data Site Unlock">
+    <div class="card mb-3" data-simaster-filter-panel="Site Unlock Data Settings">
         <div class="card-body py-2 d-flex flex-wrap align-items-center gap-3">
             <div class="d-flex align-items-center gap-2">
                 <label for="page-size" class="form-label mb-0 small fw-semibold text-nowrap">Show:</label>

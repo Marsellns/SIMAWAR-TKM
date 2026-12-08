@@ -29,7 +29,7 @@ class ElectricityCentralizedPaymentController extends Controller
             'templateRoute' => route('electricity.centralized.payment.template'),
             'headers' => ['No', 'ID Pelanggan', 'Site ID', 'Site Name', 'Daya', 'Phasa', 'Gol Tarif', 'Unit PLN', 'Harga', 'Update By', 'Tanggal'],
             'templateTitle' => 'Tagihan_Bulan_Tahun',
-            'months' => [1=>'Januari',2=>'Februari',3=>'Maret',4=>'April',5=>'Mei',6=>'Juni',7=>'Juli',8=>'Agustus',9=>'September',10=>'Oktober',11=>'November',12=>'Desember'],
+            'months' => [1=>'January',2=>'February',3=>'March',4=>'April',5=>'May',6=>'June',7=>'July',8=>'August',9=>'September',10=>'October',11=>'November',12=>'December'],
         ]);
     }
 
@@ -153,12 +153,12 @@ class ElectricityCentralizedPaymentController extends Controller
         } catch (\Throwable $e) {
             report($e);
             $run?->fail($e);
-            return back()->withErrors(['payment_file' => 'File Payment gagal diproses. Periksa format file atau hubungi administrator.']);
+            return back()->withErrors(['payment_file' => 'The Payment file failed to process. Check the file format or contact the administrator.']);
         }
 
         $run?->succeed();
 
-        return back()->with('success', 'Upload Payment '.$validated['status'].' berhasil dan data website telah diperbarui.');
+        return back()->with('success', 'Payment '.$validated['status'].' upload succeeded and the website data has been updated.');
     }
 
     private function normalizeNop(mixed $value): ?string

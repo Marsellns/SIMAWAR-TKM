@@ -1,7 +1,7 @@
 {{-- Form fields partial — reusable for edit (and future create) --}}
 <div class="row g-3">
     {{-- === Identitas Site === --}}
-    <div class="col-12"><h6 class="text-uppercase text-body-secondary border-bottom pb-1 mb-0">Identitas Site</h6></div>
+    <div class="col-12"><h6 class="text-uppercase text-body-secondary border-bottom pb-1 mb-0">Site Identity</h6></div>
 
     <div class="col-md-4">
         <label for="site_code" class="form-label">Site ID <span class="text-danger">*</span></label>
@@ -29,7 +29,7 @@
     <div class="col-md-6">
         <label for="status_dokumen" class="form-label">Status Dokumen</label>
         <select id="status_dokumen" name="status_dokumen" class="form-select @error('status_dokumen') is-invalid @enderror">
-            <option value="">— pilih —</option>
+            <option value="">— select —</option>
             @foreach (\App\Models\CombatSite::STATUS_DOKUMEN as $status)
                 <option value="{{ $status }}" @selected(old('status_dokumen', $combat->status_dokumen) === $status)>{{ $status }}</option>
             @endforeach
@@ -45,7 +45,7 @@
     </div>
 
     {{-- === PKS Baru === --}}
-    <div class="col-12 mt-3"><h6 class="text-uppercase text-body-secondary border-bottom pb-1 mb-0">PKS Baru</h6></div>
+    <div class="col-12 mt-3"><h6 class="text-uppercase text-body-secondary border-bottom pb-1 mb-0">New PKS</h6></div>
 
     <div class="col-md-4">
         <label for="no_pks_baru" class="form-label">No PKS Baru</label>
@@ -83,7 +83,7 @@
     </div>
 
     {{-- === Negosiasi === --}}
-    <div class="col-12 mt-3"><h6 class="text-uppercase text-body-secondary border-bottom pb-1 mb-0">Penawaran & Negosiasi</h6></div>
+    <div class="col-12 mt-3"><h6 class="text-uppercase text-body-secondary border-bottom pb-1 mb-0">Offer & Negotiation</h6></div>
 
     @for ($i = 1; $i <= 3; $i++)
     <div class="col-md-4">
@@ -104,7 +104,7 @@
     @endfor
 
     {{-- === PKS Lama === --}}
-    <div class="col-12 mt-3"><h6 class="text-uppercase text-body-secondary border-bottom pb-1 mb-0">PKS Lama</h6></div>
+    <div class="col-12 mt-3"><h6 class="text-uppercase text-body-secondary border-bottom pb-1 mb-0">Old PKS</h6></div>
 
     <div class="col-md-3">
         <label for="no_pks_lama" class="form-label">No PKS Lama</label>
@@ -135,7 +135,7 @@
     </div>
 
     {{-- === Lain-lain === --}}
-    <div class="col-12 mt-3"><h6 class="text-uppercase text-body-secondary border-bottom pb-1 mb-0">Lain-lain</h6></div>
+    <div class="col-12 mt-3"><h6 class="text-uppercase text-body-secondary border-bottom pb-1 mb-0">Others</h6></div>
 
     <div class="col-md-6">
         <label for="nomor_surat" class="form-label">Nomor Surat</label>

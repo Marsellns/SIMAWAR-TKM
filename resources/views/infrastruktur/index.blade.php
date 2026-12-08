@@ -23,12 +23,12 @@
 </div>
 @include('infrastruktur.partials.scope-filter', ['scope' => 'all'])
 
-<div class="enterprise-tabs-nav infra-tabs-nav mb-3" id="infra-tabs" role="tablist" aria-label="Bagian Infrastruktur Management">
-    <button type="button" class="enterprise-tab-btn active" id="infra-tab-overview" role="tab" aria-selected="true" aria-controls="infra-panel-overview" data-infra-tab="overview">Ringkasan</button>
-    <button type="button" class="enterprise-tab-btn" id="infra-tab-risk" role="tab" aria-selected="false" aria-controls="infra-panel-risk" data-infra-tab="risk" tabindex="-1">PKS &amp; Masa Sewa</button>
-    <button type="button" class="enterprise-tab-btn" id="infra-tab-renewal" role="tab" aria-selected="false" aria-controls="infra-panel-renewal" data-infra-tab="renewal" tabindex="-1">Perpanjangan</button>
-    <button type="button" class="enterprise-tab-btn" id="infra-tab-distribution" role="tab" aria-selected="false" aria-controls="infra-panel-distribution" data-infra-tab="distribution" tabindex="-1">Distribusi Site</button>
-    <button type="button" class="enterprise-tab-btn" id="infra-tab-process" role="tab" aria-selected="false" aria-controls="infra-panel-process" data-infra-tab="process" tabindex="-1">Proses &amp; Wilayah</button>
+<div class="enterprise-tabs-nav infra-tabs-nav mb-3" id="infra-tabs" role="tablist" aria-label="Infrastruktur Management sections">
+    <button type="button" class="enterprise-tab-btn active" id="infra-tab-overview" role="tab" aria-selected="true" aria-controls="infra-panel-overview" data-infra-tab="overview">Summary</button>
+    <button type="button" class="enterprise-tab-btn" id="infra-tab-risk" role="tab" aria-selected="false" aria-controls="infra-panel-risk" data-infra-tab="risk" tabindex="-1">PKS &amp; Lease Period</button>
+    <button type="button" class="enterprise-tab-btn" id="infra-tab-renewal" role="tab" aria-selected="false" aria-controls="infra-panel-renewal" data-infra-tab="renewal" tabindex="-1">Renewal</button>
+    <button type="button" class="enterprise-tab-btn" id="infra-tab-distribution" role="tab" aria-selected="false" aria-controls="infra-panel-distribution" data-infra-tab="distribution" tabindex="-1">Site Distribution</button>
+    <button type="button" class="enterprise-tab-btn" id="infra-tab-process" role="tab" aria-selected="false" aria-controls="infra-panel-process" data-infra-tab="process" tabindex="-1">Process &amp; Region</button>
 </div>
 
 <div id="infra-panel-overview" class="infra-tab-panel" data-infra-panel="overview" role="tabpanel" aria-labelledby="infra-tab-overview">
@@ -37,12 +37,12 @@
         ['id' => 'total', 'label' => 'Total Site', 'class' => 'primary', 'icon' => 'tower'],
         ['id' => 'active', 'label' => 'Status On Air', 'class' => 'success', 'icon' => 'check'],
         ['id' => 'off_air', 'label' => 'Status Off Air', 'class' => 'warning', 'icon' => 'offline'],
-        ['id' => 'without_pks', 'label' => 'Site tanpa Nomor PKS', 'class' => 'danger', 'icon' => 'alert'],
+        ['id' => 'without_pks', 'label' => 'Sites without PKS Number', 'class' => 'danger', 'icon' => 'alert'],
     ] as $card)
         <div class="col-xl-3 col-md-6 col-12">
             <div class="card h-100 border-{{ $card['class'] }} infra-summary-link infra-summary-card"
                  data-filter-field="{{ $card['id'] === 'total' ? 'all_records' : 'summary_status' }}" data-filter-value="{{ $card['id'] === 'total' ? '' : $card['id'] }}"
-                 role="link" tabindex="0" title="Buka data {{ $card['label'] }}">
+                 role="link" tabindex="0" title="Open data {{ $card['label'] }}">
                 <div class="card-body infra-summary-card-body">
                     <div>
                         <div class="infra-summary-label text-body-secondary">{{ $card['label'] }}</div>
@@ -74,9 +74,9 @@
 </div>
 
 <div class="row g-3 infra-overview-chart-grid">
-    <div class="col-lg-6 d-flex"><div class="card h-100 w-100 infra-overview-chart-card"><div class="card-header fw-semibold">Komposisi Status Site</div><div class="card-body"><div id="infra-status-chart" class="infra-overview-chart infra-pie-chart"></div></div></div></div>
+    <div class="col-lg-6 d-flex"><div class="card h-100 w-100 infra-overview-chart-card"><div class="card-header fw-semibold">Site Status Composition</div><div class="card-body"><div id="infra-status-chart" class="infra-overview-chart infra-pie-chart"></div></div></div></div>
     <div class="col-lg-6 d-flex"><div class="card h-100 w-100 infra-overview-chart-card"><div class="card-header fw-semibold">Site Owner (TP / Telkomsel)</div><div class="card-body"><div id="infra-owner-chart" class="infra-overview-chart infra-pie-chart"></div></div></div></div>
-    <div class="col-12"><div class="card infra-overview-chart-card"><div class="card-header fw-semibold">Distribusi Tahun Renewal Sewa Lahan</div><div class="card-body"><div id="infra-renewal-chart" class="infra-overview-chart"></div></div></div></div>
+    <div class="col-12"><div class="card infra-overview-chart-card"><div class="card-header fw-semibold">Sewa Lahan Renewal Year Distribution</div><div class="card-body"><div id="infra-renewal-chart" class="infra-overview-chart"></div></div></div></div>
 </div>
 </div>
 @include('infrastruktur.partials.analytics', ['scope' => 'all'])
@@ -168,7 +168,7 @@ $(function () {
             chart: { type: 'column', className: 'infra-analytics-chart infra-site-count-chart' },
             colors: window.SimasterChartPalette.distinctColors(data.renewal_years.length),
             xAxis: { type: 'category' },
-            yAxis: { title: { text: 'Site unik' } },
+            yAxis: { title: { text: 'Unique sites' } },
             plotOptions: {
                 series: sewaRenewalClickOptions,
                 column: { borderWidth: 0, colorByPoint: true }
@@ -178,7 +178,7 @@ $(function () {
         Highcharts.chart('infra-renewal-chart', renewalChartOptions());
         Highcharts.chart('infra-renewal-tab-chart', renewalChartOptions());
     }).fail(function (xhr) {
-        const message = xhr.responseJSON?.message || 'Data Infrastruktur belum dapat dimuat.';
+        const message = xhr.responseJSON?.message || 'Infrastructure data could not be loaded.';
         $('#infra-tabs').before($('<div>', { class: 'alert alert-danger mb-3', role: 'alert', text: message }));
     });
 });

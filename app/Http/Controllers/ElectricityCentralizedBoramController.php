@@ -85,12 +85,12 @@ class ElectricityCentralizedBoramController extends Controller
         } catch (\Throwable $e) {
             report($e);
             $run?->fail($e);
-            return back()->withErrors(['boram_file' => 'File Bongkar Rampung gagal diproses. Periksa format file atau hubungi administrator.']);
+            return back()->withErrors(['boram_file' => 'The Bongkar Rampung file failed to process. Check the file format or contact the administrator.']);
         }
 
         $run?->succeed();
 
-        return back()->with('success', 'Upload Bongkar Rampung berhasil dan data website telah diperbarui.');
+        return back()->with('success', 'Bongkar Rampung upload succeeded and the website data has been updated.');
     }
 
     public function store(Request $request): RedirectResponse
@@ -105,7 +105,7 @@ class ElectricityCentralizedBoramController extends Controller
 
         return redirect()
             ->route('electricity.centralized.bongkar-rampung-mandiri.index')
-            ->with('success', 'Data Bongkar Rampung berhasil ditambahkan.');
+            ->with('success', 'Bongkar Rampung data added successfully.');
     }
 
     public function update(Request $request, BongkarRampungMandiri $bongkarRampungMandiri): RedirectResponse
@@ -120,7 +120,7 @@ class ElectricityCentralizedBoramController extends Controller
 
         return redirect()
             ->route('electricity.centralized.bongkar-rampung-mandiri.index')
-            ->with('success', 'Data Bongkar Rampung berhasil diperbarui.');
+            ->with('success', 'Bongkar Rampung data updated successfully.');
     }
 
     public function destroy(BongkarRampungMandiri $bongkarRampungMandiri): RedirectResponse
@@ -129,6 +129,6 @@ class ElectricityCentralizedBoramController extends Controller
 
         return redirect()
             ->route('electricity.centralized.bongkar-rampung-mandiri.index')
-            ->with('success', 'Data Bongkar Rampung berhasil dihapus.');
+            ->with('success', 'Bongkar Rampung data deleted successfully.');
     }
 }

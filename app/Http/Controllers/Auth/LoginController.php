@@ -47,8 +47,8 @@ class LoginController extends Controller
 
                 return back()->withErrors([
                     'email' => $user->account_status === 'pending'
-                        ? 'Akun masih menunggu persetujuan admin.'
-                        : 'Akun tidak dapat digunakan.',
+                        ? 'The account is still awaiting admin approval.'
+                        : 'The account cannot be used.',
                 ])->onlyInput('email');
             }
 
@@ -60,7 +60,7 @@ class LoginController extends Controller
         RateLimiter::hit($throttleKey, self::DECAY_SECONDS);
 
         return back()
-            ->withErrors(['email' => 'Email atau password salah.'])
+            ->withErrors(['email' => 'Incorrect email or password.'])
             ->onlyInput('email');
     }
 

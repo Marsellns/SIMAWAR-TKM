@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Grafik Tagihan — ' . $listrikPln->id_pelanggan . ' — SIMAWAR')
+@section('title', 'Bill Chart — ' . $listrikPln->id_pelanggan . ' — SIMAWAR')
 
 @section('content')
     {{-- Header --}}
@@ -9,18 +9,18 @@
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb mb-1 small">
                     <li class="breadcrumb-item"><a href="{{ route('electricity.centralized.listrik-pln.index') }}" class="text-decoration-none">Listrik PLN</a></li>
-                    <li class="breadcrumb-item active" aria-current="page">Grafik Tagihan</li>
+                    <li class="breadcrumb-item active" aria-current="page">Bill Chart</li>
                 </ol>
             </nav>
-            <h1 class="h4 mb-0">Grafik Tagihan Listrik — <span class="text-brand fw-bold">{{ $listrikPln->id_pelanggan }}</span></h1>
+            <h1 class="h4 mb-0">Electricity Bill Chart — <span class="text-brand fw-bold">{{ $listrikPln->id_pelanggan }}</span></h1>
         </div>
         <div class="d-flex gap-2">
             <a href="{{ route('electricity.centralized.listrik-pln.status-pembayaran.index', $listrikPln) }}" class="btn btn-outline-brand btn-sm">
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16" class="me-1"><path d="M14 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h12zM2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2H2z"/><path d="M3 4h10v2H3V4zm0 4h10v2H3V8zm0 4h7v2H3v-2z"/></svg>
-                Lihat Sub-Tabel Status Pembayaran
+                View Payment Status Sub-Table
             </a>
             <a href="{{ route('electricity.centralized.listrik-pln.index') }}" class="btn btn-outline-secondary btn-sm">
-                ← Kembali ke Listrik PLN
+                ← Back to Listrik PLN
             </a>
         </div>
     </div>
@@ -53,10 +53,10 @@
     <div class="row g-3 mb-3">
         <div class="col-12 d-flex flex-wrap align-items-center justify-content-between gap-3">
             <div class="d-flex align-items-center gap-2">
-                <label for="select-year" class="form-label mb-0 fw-semibold text-nowrap">Pilih Tahun (Year):</label>
+                <label for="select-year" class="form-label mb-0 fw-semibold text-nowrap">Select Year:</label>
                 <select id="select-year" class="form-select form-select-sm" style="width: auto; min-width: 130px;">
                     @foreach ($years as $y)
-                        <option value="{{ $y }}" @selected($y == $selectedYear)>Tahun {{ $y }}</option>
+                        <option value="{{ $y }}" @selected($y == $selectedYear)>Year {{ $y }}</option>
                     @endforeach
                 </select>
                 <span id="loading-indicator" class="spinner-border spinner-border-sm text-brand d-none" role="status"></span>
@@ -67,7 +67,7 @@
         <div class="col-md-3 col-sm-6">
             <div class="card h-100">
                 <div class="card-body py-3">
-                    <span class="text-body-secondary small fw-medium">Total Tagihan Tahun <span class="badge-selected-year">{{ $selectedYear }}</span></span>
+                    <span class="text-body-secondary small fw-medium">Total Bill for Year <span class="badge-selected-year">{{ $selectedYear }}</span></span>
                     <h5 id="metric-total" class="mb-0 mt-1 fw-bold text-main">Rp 0</h5>
                 </div>
             </div>
@@ -75,7 +75,7 @@
         <div class="col-md-3 col-sm-6">
             <div class="card h-100">
                 <div class="card-body py-3">
-                    <span class="text-body-secondary small fw-medium">Rata-rata / Bulan</span>
+                    <span class="text-body-secondary small fw-medium">Average / Month</span>
                     <h5 id="metric-avg" class="mb-0 mt-1 fw-bold text-main">Rp 0</h5>
                 </div>
             </div>
@@ -83,7 +83,7 @@
         <div class="col-md-3 col-sm-6">
             <div class="card h-100">
                 <div class="card-body py-3">
-                    <span class="text-body-secondary small fw-medium">Tagihan Tertinggi</span>
+                    <span class="text-body-secondary small fw-medium">Highest Bill</span>
                     <h5 id="metric-highest" class="mb-0 mt-1 fw-bold text-main">Rp 0</h5>
                 </div>
             </div>
@@ -91,8 +91,8 @@
         <div class="col-md-3 col-sm-6">
             <div class="card h-100">
                 <div class="card-body py-3">
-                    <span class="text-body-secondary small fw-medium">Jumlah Bulan Terdata</span>
-                    <h5 id="metric-months" class="mb-0 mt-1 fw-bold text-secondary">0 / 12 Bulan</h5>
+                    <span class="text-body-secondary small fw-medium">Months with Data</span>
+                    <h5 id="metric-months" class="mb-0 mt-1 fw-bold text-secondary">0 / 12 Months</h5>
                 </div>
             </div>
         </div>
@@ -101,7 +101,7 @@
     {{-- Chart Container --}}
     <div class="card mb-4">
         <div class="card-header d-flex justify-content-between align-items-center">
-            <span>Grafik Tagihan Bulanan (Januari – Desember <span class="badge-selected-year">{{ $selectedYear }}</span>)</span>
+            <span>Monthly Bill Chart (January – December <span class="badge-selected-year">{{ $selectedYear }}</span>)</span>
         </div>
         <div class="card-body">
             <div style="position: relative; height: 380px; width: 100%;">
@@ -110,13 +110,13 @@
         </div>
     </div>
 
-    {{-- Modal Pop-up Detail Bulan (Muncul saat bar grafik diklik) --}}
+    {{-- Month Detail Pop-up Modal (shown when a chart bar is clicked) --}}
     <div class="modal fade" id="detailBulanModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Rincian Tagihan: <span id="popup-bulan-title" class="fw-bold text-brand"></span></h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                    <h5 class="modal-title">Bill Details: <span id="popup-bulan-title" class="fw-bold text-brand"></span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body" id="popup-bulan-body">
                     <table class="table table-bordered table-sm mb-0">
@@ -132,9 +132,9 @@
                 </div>
                 <div class="modal-footer d-flex justify-content-between">
                     <a href="{{ route('electricity.centralized.listrik-pln.status-pembayaran.index', $listrikPln) }}" class="btn btn-outline-brand btn-sm">
-                        Buka di Sub-Tabel Status Pembayaran
+                        Open in Payment Status Sub-Table
                     </a>
-                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
                 </div>
             </div>
         </div>
@@ -170,7 +170,7 @@ $(function () {
             data: {
                 labels: labels,
                 datasets: [{
-                    label: 'Nominal Tagihan (Rp)',
+                    label: 'Bill Amount (Rp)',
                     data: values,
                     backgroundColor: barColors,
                     hoverBackgroundColor: barColors,
@@ -205,8 +205,8 @@ $(function () {
                                 );
 
                                 return [
-                                    ' Tagihan: Rp ' + new Intl.NumberFormat('id-ID').format(context.raw || 0),
-                                    ' Persentase total tagihan: ' + percentage,
+                                    ' Bill: Rp ' + new Intl.NumberFormat('id-ID').format(context.raw || 0),
+                                    ' Percentage of total bills: ' + percentage,
                                 ];
                             },
                         }
@@ -255,8 +255,8 @@ $(function () {
         $('#pop-nominal').text(item.nominal_format || 'Rp 0');
         $('#pop-remark').html(
             item.nominal > 0
-                ? `<span class="badge bg-success">${$('<div>').text(item.remark || 'Lunas').html()}</span>`
-                : `<span class="badge bg-secondary">${$('<div>').text(item.remark || 'Belum Ada Tagihan').html()}</span>`
+                ? `<span class="badge bg-success">${$('<div>').text(item.remark || 'Paid').html()}</span>`
+                : `<span class="badge bg-secondary">${$('<div>').text(item.remark || 'No Bill Yet').html()}</span>`
         );
         $('#pop-daya-tarif').text((item.daya_va || '-') + ' / ' + (item.gol_tarif || '-'));
         $('#pop-unit').text(item.unit_pln || '-');
@@ -285,7 +285,7 @@ $(function () {
             },
             error: function () {
                 $('#loading-indicator').addClass('d-none');
-                alert('Gagal memuat data grafik tagihan.');
+                alert('Failed to load bill chart data.');
             }
         });
     }

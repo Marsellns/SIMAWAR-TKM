@@ -13,14 +13,14 @@
             @csrf
             <input type="hidden" name="_manual_dataset" value="{{ $dataset }}">
             <div class="modal-header">
-                <h2 class="modal-title fs-5" id="infrastructure-manual-title">Tambah Manual — {{ $definition['label'] }}</h2>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                <h2 class="modal-title fs-5" id="infrastructure-manual-title">Add Manually — {{ $definition['label'] }}</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <p class="small text-body-secondary">Masukkan data satu site. Kolom bertanda * wajib diisi.</p>
+                <p class="small text-body-secondary">Enter data for one site. Fields marked * are required.</p>
                 @if ($reopenManual)
                     <div class="alert alert-danger" role="alert" tabindex="-1" data-manual-errors>
-                        <strong>Data belum tersimpan. Periksa isian berikut:</strong>
+                        <strong>Data has not been saved. Check the following fields:</strong>
                         <ul class="mb-0 mt-2">@foreach ($errors->all() as $message)<li>{{ $message }}</li>@endforeach</ul>
                     </div>
                 @endif
@@ -39,9 +39,9 @@
                 @endif
                 @if (in_array($dataset, ['sewa-lahan', 'combat'], true))
                     <details class="mt-4" @if ($reopenManual) open @endif>
-                        <summary class="fw-semibold mb-3">Detail Site, Lokasi &amp; Proses</summary>
-                        <p class="small text-body-secondary">Masa sewa, aging, tindak lanjut, dan prioritas dihitung otomatis dari tanggal dan status.</p>
-                        <p class="small text-body-secondary">Peta lokasi muncul otomatis jika Alamat Lengkap atau pasangan Latitude dan Longitude diisi.</p>
+                        <summary class="fw-semibold mb-3">Site Details, Location &amp; Process</summary>
+                        <p class="small text-body-secondary">Lease period, aging, follow-up, and priority are calculated automatically from dates and status.</p>
+                        <p class="small text-body-secondary">The location map appears automatically if Alamat Lengkap or the Latitude and Longitude pair is filled in.</p>
                         <div class="row g-3">
                             @foreach (\App\Support\InfrastructureManualEntry::sourceFields($dataset) as $key => $field)
                                 @include('infrastruktur.partials.manual-field', ['prefix' => 'source_details'])
@@ -49,9 +49,9 @@
                         </div>
                     </details>
                     <details class="mt-4" @if ($errors->has('performance.*') || $errors->has('performance_year')) open @endif>
-                        <summary class="fw-semibold mb-3">Kinerja Bulanan (opsional)</summary>
-                        <p class="small text-body-secondary">Isi revenue dan cost untuk bulan yang tersedia. P&amp;L dihitung dari revenue dikurangi cost.</p>
-                        <label class="form-label" for="manual-performance-year">Tahun Kinerja</label>
+                        <summary class="fw-semibold mb-3">Monthly Performance (optional)</summary>
+                        <p class="small text-body-secondary">Fill in revenue and cost for the available months. P&amp;L is calculated as revenue minus cost.</p>
+                        <label class="form-label" for="manual-performance-year">Performance Year</label>
                         <input type="number" class="form-control mb-3" style="max-width:180px" name="performance_year" id="manual-performance-year" value="{{ old('performance_year', now()->year) }}" min="2000" max="2100">
                         @foreach (\App\Support\InfrastructureManualEntry::MONTHS as $month => $label)
                             <div class="row g-2 mb-3">
@@ -67,8 +67,8 @@
                 @endif
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
-                <button type="submit" class="btn btn-sm btn-brand" data-manual-submit>Simpan Site</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-sm btn-brand" data-manual-submit>Save Site</button>
             </div>
         </form>
     </div>
