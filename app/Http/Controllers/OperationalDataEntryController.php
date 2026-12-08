@@ -63,11 +63,9 @@ final class OperationalDataEntryController extends Controller
                 throw ValidationException::withMessages(['dataset_file' => 'The file contains no data.']);
             }
         } catch (ValidationException $exception) {
-            $run?->fail($exception);
             throw $exception;
         } catch (\Throwable $exception) {
             report($exception);
-            $run?->fail($exception);
 
             return back()->withErrors(['dataset_file' => 'The file failed to process. Check the headers and the template contents.']);
         } finally {
