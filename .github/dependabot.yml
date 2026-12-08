@@ -1,0 +1,47 @@
+# Dependabot keeps composer.lock and package-lock.json patched without a local
+# PHP/Composer install. "lockfile-only" never edits the version ranges in
+# composer.json or package.json, so only minor/patch releases inside the
+# existing constraints arrive here; major upgrades stay a deliberate decision.
+# Every PR runs the Tests workflow (PHP/JS tests + composer/npm audit).
+version: 2
+updates:
+  - package-ecosystem: composer
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "07:00"
+      timezone: Asia/Jakarta
+    versioning-strategy: lockfile-only
+    open-pull-requests-limit: 5
+    groups:
+      composer-minor-patch:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: "deps(composer)"
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "07:00"
+      timezone: Asia/Jakarta
+    versioning-strategy: lockfile-only
+    open-pull-requests-limit: 5
+    groups:
+      npm-minor-patch:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: "deps(npm)"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+    groups:
+      github-actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "deps(actions)"
