@@ -79,7 +79,7 @@ jobs:
           [[ "$CPANEL_PORT" =~ ^[0-9]+$ ]] && (( 10#$CPANEL_PORT >= 1 && 10#$CPANEL_PORT <= 65535 )) || { echo '::error::CPANEL_SSH_PORT must be a TCP port from 1 to 65535.'; exit 1; }
           [[ "$CPANEL_USER" =~ ^[A-Za-z0-9._-]+$ ]] || { echo '::error::CPANEL_SSH_USER contains invalid characters.'; exit 1; }
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Configure verified SSH connection
         env:
@@ -101,7 +101,7 @@ jobs:
       - name: Check cPanel prerequisites without changing the server
         run: ssh -o BatchMode=yes simawars-cpanel bash -s -- --check-only < scripts/cpanel-activate-release.sh
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
