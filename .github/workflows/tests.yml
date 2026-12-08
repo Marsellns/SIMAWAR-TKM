@@ -35,6 +35,8 @@ jobs:
         run: composer audit --locked --no-interaction
 
       - name: npm security advisories (production dependencies)
+        # Report npm results even when the Composer step already failed.
+        if: ${{ !cancelled() }}
         run: npm audit --omit=dev --audit-level=high
 
   test:
