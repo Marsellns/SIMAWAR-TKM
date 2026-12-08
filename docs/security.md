@@ -11,7 +11,7 @@ Ringkasan kontrol keamanan aplikasi, hasil audit 8 Desember 2026, dan hal yang p
 - **File.** Dokumen dan foto disimpan di disk `private` dan disajikan lewat controller yang mewajibkan login. Upload dibatasi PDF atau JPG/PNG/WebP dengan ukuran maksimum.
 - **Ekspor Excel.** Teks berawalan `=` diekspor sebagai teks, bukan formula (`App\Support\LiteralFormulaValueBinder`, diatur di `config/excel.php`). Ini mencegah formula injection dari data upload. Ekspor CSV tetap menulis teks apa adanya.
 - **Header.** HSTS, `X-Frame-Options`, `nosniff`, `Referrer-Policy`, dan CSP. `img-src` hanya mengizinkan host yang dipakai (tile OpenStreetMap, jsDelivr, DataTables, Highcharts, ui-avatars). `'unsafe-eval'` tetap diperlukan karena Alpine.js milik Filament; `'unsafe-inline'` tetap ada karena banyak script inline.
-- **Dependency.** Workflow **Tests** menjalankan `composer audit` dan `npm audit --omit=dev --audit-level=high` di setiap pull request.
+- **Dependency.** Workflow **Tests** menjalankan `composer audit` dan `npm audit --omit=dev --audit-level=high` di setiap pull request. Dependabot (`.github/dependabot.yml`) membuka PR update minor/patch Composer dan npm setiap Senin, serta GitHub Actions setiap bulan; versi mayor tetap diputuskan manual.
 
 ## Aturan untuk kode baru
 
@@ -22,6 +22,6 @@ Ringkasan kontrol keamanan aplikasi, hasil audit 8 Desember 2026, dan hal yang p
 ## Tindakan di luar kode
 
 - Jadikan repository GitHub **private**. Dokumentasi memuat path server, nama akun cPanel, domain, dan angka operasional.
-- Commit lokal `52e671c`, `8461c89`, dan `7fa3bb6` (September 2026) berisi PDF BAPSS, CSV kontrak Tagihan IPAS, dan CSV Cost Tracy. Commit itu tidak ada di GitHub. Jangan push branch yang memuatnya; cek dengan `git branch --contains 7fa3bb6`.
+- Commit `52e671c`, `8461c89`, dan `7fa3bb6` (September 2026) berisi PDF BAPSS, CSV kontrak Tagihan IPAS, dan CSV Cost Tracy. Commit itu tidak ada di GitHub dan tidak ada di branch mana pun; yang tersisa hanya ref checkpoint lokal agen (`refs/agents/.../checkpoints`), yang tidak ikut ter-push oleh `git push`. Jangan membuat branch dari commit itu. Cek dengan `git branch -a --contains 7fa3bb6` (hasil harus kosong).
 - Setelah deploy, tinjau daftar admin di beta/production dan cabut admin yang tidak dikenal.
 - Pertimbangkan MFA untuk admin (Filament 4 mendukung MFA aplikasi).
