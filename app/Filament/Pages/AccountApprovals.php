@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Http\Controllers\Admin\UserApprovalController;
+use App\Http\Controllers\Auth\RegisterController;
 use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
@@ -56,7 +57,12 @@ class AccountApprovals extends Page implements HasTable
             ->columns([
                 TextColumn::make('name')->label('Nama')->searchable()->sortable(),
                 TextColumn::make('email')->label('Email / Login ID')->searchable(),
-                TextColumn::make('requested_role')->label('Role Diminta')->badge(),
+                TextColumn::make('requested_role')->label('Role Diminta')->badge()
+                    // Legacy requests (e.g. "admin") are approved as viewer.
+                    ->formatStateUsing(fn (?string $state): string => array_key_exists((string) $state, RegisterController::requestableRoles())
+                        ? (string) $state
+                        : $state.' → approved as viewer')
+                    ->color(fn (?string $state): string => array_key_exists((string) $state, RegisterController::requestableRoles()) ? 'gray' : 'danger'),
                 TextColumn::make('created_at')->label('Dibuat')->dateTime('d/m/Y H:i')->sortable(),
             ])
             ->defaultSort('created_at', 'desc')

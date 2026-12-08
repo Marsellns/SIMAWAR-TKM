@@ -281,8 +281,12 @@ window.infrastructureChartThemeOptions = function (requestedTheme) {
                 const formattedValue = `${tooltipOptions.valuePrefix || ''}${window.infrastructureShortChartValue(rawValue)}${tooltipOptions.valueSuffix || ''}`;
                 const percentage = window.SimasterChartMetrics.highcharts(point);
                 const label = point.name || this.key || this.x || point.series.name;
+                // Category names (NOP, owner, status) come from uploaded data.
+                const safe = value => String(value ?? '').replace(/[&<>"']/g, character => ({
+                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+                })[character]);
 
-                return `<b>${label}</b><br>${point.series.name}: <b>${formattedValue}</b><br>` +
+                return `<b>${safe(label)}</b><br>${safe(point.series.name)}: <b>${safe(formattedValue)}</b><br>` +
                     `Persentase total: <b>${window.SimasterChartMetrics.format(percentage)}</b>`;
             }
         },
