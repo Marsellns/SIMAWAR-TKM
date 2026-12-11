@@ -40,6 +40,8 @@ return [
         'bot_token' => env('TELEGRAM_BOT_TOKEN'),
         // Satu atau beberapa chat ID (grup biasanya diawali "-100"), dipisah koma.
         'chat_ids' => env('TELEGRAM_CHAT_IDS'),
+        // String acak untuk perintah bot (webhook). Kosong = bot tidak menjawab.
+        'webhook_secret' => env('TELEGRAM_WEBHOOK_SECRET'),
     ],
 
 ];

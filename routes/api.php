@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\TelegramWebhookController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -10,6 +11,12 @@ use Illuminate\Support\Facades\Route;
 | Semua route di sini otomatis mendapat prefix /api (bootstrap/app.php).
 | Format response JSON; tidak ada Blade view.
 */
+
+// Perintah bot Telegram. Tanpa sesi/CSRF: diautentikasi dengan secret header
+// dan daftar chat di TELEGRAM_CHAT_IDS (lihat TelegramWebhookController).
+Route::post('/telegram/webhook', TelegramWebhookController::class)
+    ->middleware('throttle:60,1')
+    ->name('telegram.webhook');
 
 // Dashboard memuat data finansial per site. Karena UI memakai sesi web
 // yang sama, tambahkan middleware `web` sebelum `auth` agar cookie sesi

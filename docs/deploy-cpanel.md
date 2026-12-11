@@ -154,6 +154,17 @@ Cron yang sama juga menjalankan tugas otomatis berikut (cek dengan `"$PHP_BIN" a
 
   Cara mengaktifkan: buat bot lewat **@BotFather** di Telegram dan salin tokennya ke `TELEGRAM_BOT_TOKEN`. Tambahkan bot ke grup tujuan dan kirim satu pesan di grup itu. Buka `https://api.telegram.org/bot<TOKEN>/getUpdates` di browser untuk melihat `chat.id` grup (biasanya diawali `-100`), lalu isi `TELEGRAM_CHAT_IDS` (beberapa chat dipisah koma). Jalankan `"$PHP_BIN" artisan config:cache` setelah mengubah `.env`. Token tidak pernah ditulis ke log. Bila server memblokir `api.telegram.org`, pengiriman gagal tercatat di log dan dicoba lagi pada pemanggilan berikutnya dalam slot yang sama.
 
+### Perintah bot Telegram
+
+Bot juga bisa ditanya: `/ringkasan`, `/anomali`, `/site <Site ID>`, `/help`. Jawabannya berbasis aturan (tanpa AI) dan hanya membaca data.
+
+1. Selesaikan langkah aktivasi di atas lebih dulu (chat ID tidak bisa dibaca lewat `getUpdates` setelah webhook aktif).
+2. Isi `TELEGRAM_WEBHOOK_SECRET` dengan string acak 16+ karakter (huruf, angka, `_`, `-`), pastikan `APP_URL` berawalan `https://`, lalu `"$PHP_BIN" artisan config:cache`.
+3. `"$PHP_BIN" artisan telegram:webhook set`, kemudian `telegram:webhook info` (baris "Error terakhir" harus `-`).
+4. Kirim `/ringkasan` di grup.
+
+**Akses:** hanya chat di `TELEGRAM_CHAT_IDS` yang dijawab, tetapi **semua anggota chat itu** melihat data semua modul tanpa pembedaan role. Isi grup hanya dengan orang yang berhak, dan pastikan data tersebut boleh lewat server Telegram. Untuk mematikan: `telegram:webhook delete`, atau kosongkan secret lalu `config:cache`.
+
 ## 8. Verifikasi sebelum go-live
 
 1. `simaster:production-check` lulus di PHP 8.2 CLI hosting. Periksa PHP 8.2 web melalui pengaturan domain juga; konfigurasi server lama tetap mengikuti kebutuhan sistem utama.
