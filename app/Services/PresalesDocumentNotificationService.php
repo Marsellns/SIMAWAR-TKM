@@ -51,7 +51,9 @@ class PresalesDocumentNotificationService
 
             $step = (int) $document->current_step;
             $dedupKey = sprintf('presales-sla:%d:%d:%s', $document->id, $step, $now->format('Y-m-d'));
-            if (! Cache::add($dedupKey, true, $now->addDays(2))) {
+            // Relative TTL: an absolute expiry based on $now is already in the
+            // past when $now is not the real clock, and Cache::add then refuses.
+            if (! Cache::add($dedupKey, true, 2 * 86400)) {
                 continue;
             }
 
