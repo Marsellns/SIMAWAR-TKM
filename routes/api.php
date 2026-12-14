@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\MetricsController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -10,6 +11,12 @@ use Illuminate\Support\Facades\Route;
 | Semua route di sini otomatis mendapat prefix /api (bootstrap/app.php).
 | Format response JSON; tidak ada Blade view.
 */
+
+// Scrape Prometheus (docs/monitoring.md). Tanpa sesi: diautentikasi dengan
+// bearer token METRICS_TOKEN; token kosong = endpoint tidak ada (404).
+Route::get('/metrics', MetricsController::class)
+    ->middleware('throttle:30,1')
+    ->name('metrics');
 
 // Dashboard memuat data finansial per site. Karena UI memakai sesi web
 // yang sama, tambahkan middleware `web` sebelum `auth` agar cookie sesi
