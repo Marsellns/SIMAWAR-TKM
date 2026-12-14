@@ -372,7 +372,7 @@ docker compose pull prometheus alertmanager grafana node-exporter cadvisor mysql
 docker compose up -d
 ```
 
-- Semua service memakai `restart: unless-stopped`, jadi ikut menyala kembali setelah Kali reboot (selama service `docker` aktif).
+- Semua service memakai `restart: unless-stopped`, jadi ikut menyala kembali setelah Kali reboot (selama service `docker` aktif). `compose.monitoring.yaml` juga memberi `laravel.test` dan `mysql` pengaturan ini; tanpa itu, keduanya tertinggal mati setelah Docker restart sementara monitoring sudah jalan, dan muncul alert `SimawarDown`/`MySQLDown`. Service yang dimatikan dengan `docker compose stop` tetap mati sampai dinyalakan lagi.
 - Data Prometheus (retensi 15 hari) ada di volume `prometheus-data`, data Grafana (user, dashboard impor, contact point) di volume `grafana-data`. Backup Grafana:
 
   ```bash
@@ -509,7 +509,7 @@ Invoke-RestMethod -Method Post http://localhost:9090/-/reload
 
 ### 13.6 Operasional
 
-- Container dengan `restart: unless-stopped` ikut menyala saat Docker Desktop dibuka. Termasuk `laravel.test` beserta scheduler-nya, jadi pastikan `MAIL_MAILER=log` selama uji coba.
+- Container dengan `restart: unless-stopped` ikut menyala saat Docker Desktop dibuka atau restart sendiri, termasuk `mysql` dan `laravel.test` beserta scheduler-nya. Jadi pastikan `MAIL_MAILER=log` selama uji coba. Container yang dimatikan dengan `docker compose stop` tidak ikut menyala.
 - Matikan semuanya dengan `docker compose stop` (atau keluar dari Docker Desktop).
 - Backup volume Grafana:
 
