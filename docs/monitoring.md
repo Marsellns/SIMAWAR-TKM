@@ -473,10 +473,27 @@ Invoke-RestMethod -Method Post http://localhost:9090/-/reload
 
 ### 13.7 Opsional: metrik Windows dengan windows_exporter
 
-Langkah ini belum diuji di laptop pengembang.
+Diuji dengan windows_exporter v0.32.2 di Windows 10 Pro dan Docker Desktop 29.7.
 
-1. Unduh MSI terbaru dari [windows_exporter releases](https://github.com/prometheus-community/windows_exporter/releases) lalu instal sebagai Administrator. Exporter berjalan sebagai service Windows di port `9182`.
-2. Pastikan port 9182 **tidak** dibuka untuk jaringan Public di Windows Defender Firewall. Prometheus mengaksesnya dari Docker lewat `host.docker.internal`.
+1. Unduh `windows_exporter-<versi>-amd64.msi` dan `sha256sums.txt` dari [windows_exporter releases](https://github.com/prometheus-community/windows_exporter/releases), lalu cocokkan checksum-nya:
+
+   ```powershell
+   (Get-FileHash .\windows_exporter-0.32.2-amd64.msi -Algorithm SHA256).Hash.ToLower()
+   Select-String windows_exporter-0.32.2-amd64.msi .\sha256sums.txt
+   ```
+
+   MSI ditandatangani dengan sertifikat self-signed proyek, jadi UAC menampilkan *Unknown publisher*.
+2. Instal dari PowerShell. Jendela UAC akan muncul, klik **Yes**:
+
+   ```powershell
+   Start-Process msiexec.exe -Verb RunAs -Wait -ArgumentList '/i "C:\path\ke\windows_exporter-0.32.2-amd64.msi" ADDLOCAL=DefaultFeature LISTEN_ADDR=127.0.0.1 /qn /norestart'
+   Get-Service windows_exporter                     # Running, Automatic
+   Get-NetTCPConnection -LocalPort 9182 -State Listen   # 127.0.0.1:9182
+   ```
+
+   - `LISTEN_ADDR=127.0.0.1`: exporter hanya bisa diakses dari laptop ini. Container Docker Desktop tetap bisa menjangkaunya lewat `host.docker.internal`.
+   - `ADDLOCAL=DefaultFeature`: memasang exporter **tanpa** aturan Windows Firewall. Jangan memakai `REMOVE=FirewallException` pada instalasi baru: Windows Installer menganggapnya uninstall, sehingga tidak ada yang terpasang walaupun exit code 0.
+   - Uninstall: **Settings → Apps → windows_exporter**.
 3. Aktifkan target:
 
    ```powershell
@@ -485,4 +502,16 @@ Langkah ini belum diuji di laptop pengembang.
    ```
 
    File `*.yml` di folder `scrape.d` di-ignore git, jadi tidak ikut ter-commit ke setup Kali.
-4. Cek target `windows` UP di `/targets`, lalu impor dashboard windows_exporter dari [grafana.com/grafana/dashboards](https://grafana.com/grafana/dashboards/) (cari "windows_exporter").
+4. Cek target `windows` UP di `/targets`, lalu impor dashboard **16523** (*Windows Server Status Dashboard - Prometheus*) dengan datasource `Prometheus`.
+
+   Sejak windows_exporter 0.30 beberapa metrik berganti nama (collector `cs` dihapus), sehingga dashboard lama di grafana.com banyak yang kosong. Dashboard 16523 paling cocok, tetapi beberapa query perlu diganti lewat **Edit** panel:
+
+   | Di dashboard | Ganti menjadi |
+   |---|---|
+   | `windows_cpu_time_total` | `windows_cpu_time_seconds_total` |
+   | `windows_cpu_core_frequency_mhz{...}` | `(windows_cpu_core_frequency_hertz{...} / 1e6)` |
+   | `windows_os_physical_memory_free_bytes` | `windows_memory_physical_free_bytes` |
+   | `windows_os_virtual_memory_bytes` | `windows_memory_commit_limit_bytes` |
+   | `windows_os_virtual_memory_free_bytes{...}` | `(windows_memory_commit_limit_bytes{...} - windows_memory_committed_bytes{...})` |
+
+   Panel *CPU Load per Process* tetap kosong, karena collector `process` tidak aktif secara default (collector ini cukup berat).
