@@ -18,6 +18,8 @@ services:
         volumes:
             - './monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro'
             - './monitoring/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro'
+            # Target opsional (*.yml), mis. windows_exporter di Windows.
+            - './monitoring/prometheus/scrape.d:/etc/prometheus/scrape.d:ro'
             # Berisi metrics_token (bearer token /api/metrics); tidak di-commit.
             - './monitoring/secrets:/etc/prometheus/secrets:ro'
             - 'prometheus-data:/prometheus'

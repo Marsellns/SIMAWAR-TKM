@@ -6,6 +6,11 @@ global:
 rule_files:
   - /etc/prometheus/alerts.yml
 
+# Target tambahan opsional, satu file per job (misalnya windows_exporter di
+# Windows). Folder kosong tidak masalah.
+scrape_config_files:
+  - /etc/prometheus/scrape.d/*.yml
+
 scrape_configs:
   - job_name: prometheus
     static_configs:

@@ -14,9 +14,10 @@ use Illuminate\Support\Facades\Route;
 
 // Scrape Prometheus (docs/monitoring.md). Tanpa sesi: diautentikasi dengan
 // bearer token METRICS_TOKEN; token kosong = endpoint tidak ada (404).
-Route::get('/metrics', MetricsController::class)
-    ->middleware('throttle:30,1')
-    ->name('metrics');
+// Sengaja tanpa `throttle`: rate limiter memakai cache, dan dengan
+// CACHE_STORE=database endpoint akan error 500 saat MySQL mati, padahal
+// justru saat itu harus melaporkan simawar_database_up 0.
+Route::get('/metrics', MetricsController::class)->name('metrics');
 
 // Dashboard memuat data finansial per site. Karena UI memakai sesi web
 // yang sama, tambahkan middleware `web` sebelum `auth` agar cookie sesi

@@ -33,7 +33,9 @@ class PrometheusMetricsService
         $databaseUp = $this->databaseUp();
         $this->gauge('simawar_database_up', 'Whether the application can query its database (1 = yes).', $databaseUp ? 1 : 0);
 
-        $heartbeat = Cache::get(self::HEARTBEAT_KEY);
+        // CACHE_STORE=database: when MySQL is down the cache is down too, and
+        // the endpoint must still answer with simawar_database_up 0.
+        $heartbeat = $databaseUp || config('cache.default') !== 'database' ? $this->heartbeat() : null;
         if (is_numeric($heartbeat)) {
             $this->gauge('simawar_scheduler_last_run_timestamp_seconds', 'Unix time of the last scheduler heartbeat.', (int) $heartbeat);
         }
@@ -55,6 +57,15 @@ class PrometheusMetricsService
             return true;
         } catch (Throwable) {
             return false;
+        }
+    }
+
+    private function heartbeat(): mixed
+    {
+        try {
+            return Cache::get(self::HEARTBEAT_KEY);
+        } catch (Throwable) {
+            return null;
         }
     }
 
