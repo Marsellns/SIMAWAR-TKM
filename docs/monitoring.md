@@ -255,6 +255,13 @@ curl -X POST http://localhost:9090/-/reload
 
    Bila salah satu ID tidak menampilkan data, cari alternatif di [grafana.com/grafana/dashboards](https://grafana.com/grafana/dashboards/) dengan kata kunci exporter yang sama.
 
+   Dashboard MySQL 14057 perlu dua perbaikan setelah diimpor. Klik **Edit** pada panelnya, ubah query, lalu **Save dashboard**:
+
+   - *MySQL Handlers* dan *MySQL Transaction Handlers* memakai variabel `$host` yang tidak ada di dashboard ini. Ganti `instance=~"$host"` menjadi `instance=~"$instance"`.
+   - *Process States* dan *Top Process States Hourly* memakai nama metrik lama `mysql_info_schema_threads`. Sejak mysqld_exporter 0.15 namanya `mysql_info_schema_processlist_threads` dan ada label tambahan `command`. Pakai `sum by (state) (mysql_info_schema_processlist_threads{job=~"$job", instance=~"$instance"})` dan `topk(5, sum by (state) (avg_over_time(mysql_info_schema_processlist_threads{job=~"$job", instance=~"$instance"}[1h])))`. Metrik ini berasal dari flag `--collect.info_schema.processlist` yang sudah aktif di `compose.monitoring.yaml`.
+
+   Panel Query Cache dan sebagian *Internal Memory Overview* (TokuDB, `additional_mem_pool`) memang tetap kosong, karena metrik itu tidak ada di MySQL 8.4.
+
 Dashboard `SIMAWAR Aplikasi` dikelola dari file dan tidak bisa disimpan dari UI. Untuk mengubahnya, simpan salinan (**Save as**) atau edit `monitoring/grafana/dashboards/simawar-app.json`.
 
 ### Arti kategori `simawar_attention_items`

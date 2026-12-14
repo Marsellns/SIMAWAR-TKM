@@ -83,6 +83,9 @@ services:
         command:
             - '--mysqld.address=mysql:3306'
             - '--mysqld.username=exporter'
+            # Status thread dari information_schema.processlist (panel
+            # "Process States" di dashboard MySQL 14057). Butuh hak PROCESS.
+            - '--collect.info_schema.processlist'
         environment:
             MYSQLD_EXPORTER_PASSWORD: '${MYSQLD_EXPORTER_PASSWORD:?Isi MYSQLD_EXPORTER_PASSWORD di .env}'
         networks:
