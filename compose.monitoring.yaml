@@ -6,6 +6,15 @@
 # Panduan lengkap: docs/monitoring.md. Prometheus, Alertmanager, dan Grafana
 # hanya dibuka di 127.0.0.1; exporter tidak dipublikasikan ke host sama sekali.
 services:
+    # Aplikasi dan database dari compose.yaml ikut menyala lagi setelah Docker
+    # (atau Docker Desktop) restart, supaya tidak tertinggal mati sementara
+    # stack monitoring sudah jalan. Hanya berlaku bila file ini dipakai.
+    laravel.test:
+        restart: unless-stopped
+
+    mysql:
+        restart: unless-stopped
+
     prometheus:
         image: 'prom/prometheus:v3.13.4'
         command:
