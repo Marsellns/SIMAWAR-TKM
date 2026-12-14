@@ -1,0 +1,102 @@
+# Stack monitoring lokal (Prometheus + Grafana + exporter). Dipakai bersama
+# compose.yaml supaya semua service berada di network `sail` yang sama:
+#
+#   docker compose -f compose.yaml -f compose.monitoring.yaml up -d
+#
+# Panduan lengkap: docs/monitoring.md. Prometheus dan Grafana hanya dibuka
+# di 127.0.0.1; exporter tidak dipublikasikan ke host sama sekali.
+services:
+    prometheus:
+        image: 'prom/prometheus:v3.13.4'
+        command:
+            - '--config.file=/etc/prometheus/prometheus.yml'
+            - '--storage.tsdb.path=/prometheus'
+            - '--storage.tsdb.retention.time=15d'
+            - '--web.enable-lifecycle'
+        ports:
+            - '127.0.0.1:${PROMETHEUS_PORT:-9090}:9090'
+        volumes:
+            - './monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro'
+            - './monitoring/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro'
+            # Target opsional (*.yml), mis. windows_exporter di Windows.
+            - './monitoring/prometheus/scrape.d:/etc/prometheus/scrape.d:ro'
+            # Berisi metrics_token (bearer token /api/metrics); tidak di-commit.
+            - './monitoring/secrets:/etc/prometheus/secrets:ro'
+            - 'prometheus-data:/prometheus'
+        networks:
+            - sail
+        restart: unless-stopped
+        depends_on:
+            - laravel.test
+
+    grafana:
+        image: 'grafana/grafana:13.4.0'
+        ports:
+            - '127.0.0.1:${GRAFANA_PORT:-3000}:3000'
+        environment:
+            GF_SECURITY_ADMIN_USER: admin
+            GF_SECURITY_ADMIN_PASSWORD: '${GRAFANA_ADMIN_PASSWORD:?Isi GRAFANA_ADMIN_PASSWORD di .env}'
+            GF_USERS_ALLOW_SIGN_UP: 'false'
+            GF_ANALYTICS_REPORTING_ENABLED: 'false'
+            GF_ANALYTICS_CHECK_FOR_UPDATES: 'false'
+        volumes:
+            - 'grafana-data:/var/lib/grafana'
+            - './monitoring/grafana/provisioning:/etc/grafana/provisioning:ro'
+            - './monitoring/grafana/dashboards:/etc/grafana/dashboards:ro'
+        networks:
+            - sail
+        restart: unless-stopped
+        depends_on:
+            - prometheus
+
+    node-exporter:
+        image: 'prom/node-exporter:v1.13.1'
+        command:
+            - '--path.rootfs=/host'
+        pid: host
+        volumes:
+            - '/:/host:ro,rslave'
+        networks:
+            - sail
+        restart: unless-stopped
+
+    cadvisor:
+        image: 'ghcr.io/google/cadvisor:v0.60.6'
+        command:
+            - '--docker_only=true'
+            - '--housekeeping_interval=15s'
+        privileged: true
+        devices:
+            - '/dev/kmsg'
+        volumes:
+            - '/:/rootfs:ro'
+            - '/var/run:/var/run:ro'
+            - '/sys:/sys:ro'
+            - '/var/lib/docker/:/var/lib/docker:ro'
+            - '/dev/disk/:/dev/disk:ro'
+        networks:
+            - sail
+        restart: unless-stopped
+
+    mysqld-exporter:
+        image: 'prom/mysqld-exporter:v0.21.0'
+        command:
+            - '--mysqld.address=mysql:3306'
+            - '--mysqld.username=exporter'
+            # Status thread dari information_schema.processlist (panel
+            # "Process States" di dashboard MySQL 14057). Butuh hak PROCESS.
+            - '--collect.info_schema.processlist'
+        environment:
+            MYSQLD_EXPORTER_PASSWORD: '${MYSQLD_EXPORTER_PASSWORD:?Isi MYSQLD_EXPORTER_PASSWORD di .env}'
+        networks:
+            - sail
+        restart: unless-stopped
+        depends_on:
+            mysql:
+                condition: service_healthy
+
+volumes:
+    prometheus-data:
+        driver: local
+    grafana-data:
+        driver: local

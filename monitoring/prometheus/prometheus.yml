@@ -1,0 +1,44 @@
+# Prometheus untuk salinan lokal SIMAWAR (lihat docs/monitoring.md).
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+# Target tambahan opsional, satu file per job (misalnya windows_exporter di
+# Windows). Folder kosong tidak masalah.
+scrape_config_files:
+  - /etc/prometheus/scrape.d/*.yml
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # Host Kali: CPU, RAM, disk, load.
+  - job_name: node
+    static_configs:
+      - targets: ['node-exporter:9100']
+
+  # Resource per container Docker (laravel.test, mysql, dll).
+  - job_name: cadvisor
+    static_configs:
+      - targets: ['cadvisor:8080']
+
+  # MySQL 8.4 dari compose.yaml.
+  - job_name: mysql
+    static_configs:
+      - targets: ['mysqld-exporter:9104']
+
+  # Endpoint aplikasi /api/metrics. Angka operasional di-cache 5 menit oleh
+  # aplikasi, jadi scrape tiap menit sudah cukup.
+  - job_name: simawar
+    scrape_interval: 60s
+    scrape_timeout: 30s
+    metrics_path: /api/metrics
+    authorization:
+      type: Bearer
+      credentials_file: /etc/prometheus/secrets/metrics_token
+    static_configs:
+      - targets: ['laravel.test:80']

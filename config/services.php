@@ -42,4 +42,9 @@ return [
         'chat_ids' => env('TELEGRAM_CHAT_IDS'),
     ],
 
+    // Endpoint Prometheus /api/metrics (docs/monitoring.md). Kosong = nonaktif.
+    'metrics' => [
+        'token' => env('METRICS_TOKEN'),
+    ],
+
 ];
