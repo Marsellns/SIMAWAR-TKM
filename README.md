@@ -27,6 +27,8 @@ Panduan pemindahan ke produksi cPanel Jagoan Hosting: [docs/deploy-cpanel.md](do
 
 - [Panduan pengelolaan database](docs/database.md): setup, migration, import dataset, backup, restore, dan checklist untuk penerus project.
 
+- [Monitoring Prometheus + Grafana](docs/monitoring.md): menjalankan SIMAWAR lokal dengan Docker di Kali Linux atau Windows (Docker Desktop), endpoint `/api/metrics`, dashboard, dan alert.
+
 - [Filament per modul](docs/filament-modules.md): plugin, custom Page setiap modul/submodul, dan pendaftaran navigasi pada panel yang sama.
 
 ## Learning Laravel

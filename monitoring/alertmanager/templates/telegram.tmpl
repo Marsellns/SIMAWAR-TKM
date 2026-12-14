@@ -1,0 +1,20 @@
+{{/* Pesan Telegram untuk alert SIMAWAR (parse_mode HTML). */}}
+{{ define "simawar.telegram.message" -}}
+{{ if eq .Status "firing" }}🔴 <b>ALERT</b>{{ else }}✅ <b>PULIH</b>{{ end }} · {{ .CommonLabels.alertname | html }}
+{{- range .Alerts }}
+
+<b>{{ .Annotations.summary | html }}</b>
+{{- if .Annotations.description }}
+{{ .Annotations.description | html }}
+{{- end }}
+{{- if .Labels.severity }}
+Tingkat: {{ .Labels.severity | html }}
+{{- end }}
+Mulai: {{ .StartsAt | tz "Asia/Jakarta" | date "02 Jan 2006 15:04 WIB" }}
+{{- if eq .Status "resolved" }}
+Selesai: {{ .EndsAt | tz "Asia/Jakarta" | date "02 Jan 2006 15:04 WIB" }}
+{{- end }}
+{{- end }}
+
+<i>SIMAWAR lokal · Prometheus http://localhost:9090/alerts</i>
+{{- end }}

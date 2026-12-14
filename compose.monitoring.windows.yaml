@@ -1,0 +1,14 @@
+# Penyesuaian stack monitoring untuk Windows (Docker Desktop + WSL2).
+# Dipakai sesudah compose.monitoring.yaml:
+#
+#   docker compose -f compose.yaml -f compose.monitoring.yaml -f compose.monitoring.windows.yaml up -d
+#
+# Docker Desktop menolak mount propagation `rslave` pada `/`
+# ("path / is mounted on / but it is not a shared or slave mount"), jadi
+# node-exporter memakai mount read-only biasa. Di Docker Desktop node-exporter
+# mengukur VM WSL2 tempat container berjalan, bukan Windows; untuk metrik
+# Windows pasang windows_exporter (docs/monitoring.md, bagian Windows).
+services:
+    node-exporter:
+        volumes:
+            - '/:/host:ro'

@@ -1,7 +1,9 @@
 <?php
 
+use App\Services\PrometheusMetricsService;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schedule;
 
@@ -26,6 +28,14 @@ if (app()->environment('local')) {
             }
         }
     })->everyMinute()->name('dashboard-keepalive')->withoutOverlapping();
+}
+
+// Heartbeat untuk Prometheus: metrik simawar_scheduler_last_run_timestamp_seconds
+// membuktikan scheduler masih berjalan. Hanya aktif bila monitoring dipakai.
+if (filled(config('services.metrics.token'))) {
+    Schedule::call(fn () => Cache::forever(PrometheusMetricsService::HEARTBEAT_KEY, now()->timestamp))
+        ->everyMinute()
+        ->name('scheduler-heartbeat');
 }
 
 foreach (['daily_at' => '08:00', 'evening_at' => '17:00'] as $slot => $defaultTime) {

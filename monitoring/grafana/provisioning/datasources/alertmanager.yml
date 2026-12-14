@@ -1,0 +1,14 @@
+apiVersion: 1
+
+# Menampilkan alert aktif dan silence Alertmanager di Grafana
+# (Alerting → Alert groups / Silences, pilih "Alertmanager").
+datasources:
+  - name: Alertmanager
+    uid: alertmanager
+    type: alertmanager
+    access: proxy
+    url: http://alertmanager:9093
+    editable: false
+    jsonData:
+      implementation: prometheus
+      handleGrafanaManagedAlerts: false
