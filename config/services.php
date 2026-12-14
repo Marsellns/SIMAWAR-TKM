@@ -44,4 +44,9 @@ return [
         'webhook_secret' => env('TELEGRAM_WEBHOOK_SECRET'),
     ],
 
+    // Endpoint Prometheus /api/metrics (docs/monitoring.md). Kosong = nonaktif.
+    'metrics' => [
+        'token' => env('METRICS_TOKEN'),
+    ],
+
 ];

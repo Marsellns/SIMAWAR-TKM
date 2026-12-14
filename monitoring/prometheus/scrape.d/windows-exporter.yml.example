@@ -1,0 +1,7 @@
+# Metrik host Windows dari windows_exporter (docs/monitoring.md, bagian Windows).
+# Aktifkan dengan menyalin file ini menjadi windows-exporter.yml di folder yang
+# sama, lalu: curl -X POST http://localhost:9090/-/reload
+scrape_configs:
+  - job_name: windows
+    static_configs:
+      - targets: ['host.docker.internal:9182']
