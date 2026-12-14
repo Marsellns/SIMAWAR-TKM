@@ -11,7 +11,7 @@ Yang dipantau:
 | Container Docker | cAdvisor | CPU/RAM per container `laravel.test` dan `mysql` |
 | MySQL | mysqld-exporter | koneksi, query/detik, buffer pool, slow query |
 
-Semua service berjalan dalam satu project Docker Compose (`compose.yaml` + `compose.monitoring.yaml`) dan berbagi network `sail`. Prometheus (`127.0.0.1:9090`) dan Grafana (`127.0.0.1:3000`) hanya bisa dibuka dari Kali itu sendiri; exporter tidak dipublikasikan ke host.
+Semua service berjalan dalam satu project Docker Compose (`compose.yaml` + `compose.monitoring.yaml`) dan berbagi network `sail`. Prometheus (`127.0.0.1:9090`), Alertmanager (`127.0.0.1:9093`), dan Grafana (`127.0.0.1:3000`) hanya bisa dibuka dari Kali itu sendiri; exporter tidak dipublikasikan ke host. Alert dikirim ke Telegram lewat Alertmanager ([bagian 9](#9-alert)).
 
 File konfigurasi:
 
@@ -21,9 +21,13 @@ compose.monitoring.windows.yaml                 penyesuaian Docker Desktop (bagi
 monitoring/prometheus/prometheus.yml            target scrape
 monitoring/prometheus/scrape.d/                 target opsional (mis. windows_exporter)
 monitoring/prometheus/alerts.yml                alert rule
+monitoring/alertmanager/alertmanager.yml        pengiriman alert ke Telegram
+monitoring/alertmanager/templates/              format pesan Telegram
 monitoring/grafana/provisioning/                datasource + provider dashboard
 monitoring/grafana/dashboards/simawar-app.json  dashboard "SIMAWAR Aplikasi"
 monitoring/secrets/metrics_token                token scrape (dibuat sendiri, tidak di-commit)
+monitoring/secrets/telegram_bot_token           token bot Telegram (opsional, tidak di-commit)
+monitoring/secrets/telegram_chat_id             chat tujuan alert (opsional, tidak di-commit)
 ```
 
 ## 1. Prasyarat
@@ -202,7 +206,7 @@ docker compose -f compose.yaml -f compose.monitoring.yaml up -d
 docker compose -f compose.yaml -f compose.monitoring.yaml ps
 ```
 
-Semua service (`laravel.test`, `mysql`, `prometheus`, `grafana`, `node-exporter`, `cadvisor`, `mysqld-exporter`) harus berstatus `running`/`Up`.
+Semua service (`laravel.test`, `mysql`, `prometheus`, `alertmanager`, `grafana`, `node-exporter`, `cadvisor`, `mysqld-exporter`) harus berstatus `running`/`Up`.
 
 Supaya tidak perlu mengetik dua `-f` terus-menerus, tambahkan ke `.env`:
 
@@ -297,17 +301,54 @@ Alert rule di `monitoring/prometheus/alerts.yml`:
 | HostMemoryHigh | RAM host >90% selama 10 menit |
 | ContainerRestarting | container restart lebih dari 2 kali dalam 15 menit |
 
-Statusnya bisa dilihat di Prometheus (`/alerts`) dan Grafana (**Alerting → Alert rules**, bagian data source-managed).
+Statusnya bisa dilihat di Prometheus (`/alerts`), Alertmanager (`http://localhost:9093`), dan Grafana (**Alerting → Alert rules**, bagian data source-managed; **Alerting → Alert groups** dengan datasource *Alertmanager*).
 
-### Opsional: kirim alert ke Telegram lewat Grafana
+### Kirim alert ke Telegram
 
-Prometheus sendiri tidak mengirim notifikasi tanpa Alertmanager. Cara paling sederhana adalah alert yang dikelola Grafana:
+Prometheus meneruskan alert yang *firing* ke Alertmanager. Alertmanager mengirimkannya ke Telegram, satu pesan per jenis alert, dan mengirim pesan **PULIH** saat alert selesai. Alert yang masih aktif dikirim ulang tiap 4 jam. Saat MySQL mati, hanya `MySQLDown` yang dikirim, karena `SimawarDatabaseDown` pasti ikut.
 
-1. **Alerting → Contact points → + Add contact point**, integrasi **Telegram**. Isi BOT API Token (dari @BotFather, boleh bot yang sama dengan `TELEGRAM_BOT_TOKEN`) dan Chat ID grup tujuan. Klik **Test**, lalu simpan.
-2. **Alerting → Notification policies**: jadikan contact point tersebut default.
-3. **Alerting → Alert rules → New alert rule**, contoh: query `up{job="simawar"}`, kondisi *IS BELOW 1*, evaluasi tiap 1m, pending 2m. Ulangi untuk query lain dari tabel di atas yang ingin dikirim ke Telegram.
+Tanpa file token, alert tetap tercatat di Alertmanager dan Grafana, hanya tidak terkirim.
 
-Isi alert akan terlihat oleh semua anggota grup Telegram tersebut.
+1. **Buat bot baru** lewat [@BotFather](https://t.me/BotFather): kirim `/newbot`, beri nama, lalu salin token yang diberikan.
+
+   Jangan pakai bot produksi (`TELEGRAM_BOT_TOKEN` di server). Bot produksi memakai webhook, sehingga langkah 3 tidak bisa dipakai. Selain itu, alert dari salinan lokal sebaiknya tidak masuk ke grup produksi.
+2. **Mulai chat dengan bot**: buka bot baru di Telegram dan kirim `/start`. Untuk grup, tambahkan bot ke grup lalu kirim pesan apa saja di grup.
+3. **Simpan token dan chat ID** ke `monitoring/secrets/`. Token tidak ikut ter-commit dan tidak tersimpan di history shell.
+
+   Kali (bash):
+
+   ```bash
+   read -rsp 'Token bot: ' TOKEN; echo
+   printf '%s' "$TOKEN" > monitoring/secrets/telegram_bot_token
+   curl -s "https://api.telegram.org/bot$TOKEN/getUpdates" | grep -o '"chat":{"id":-\?[0-9]*' | sort -u
+   unset TOKEN
+   printf '%s' '123456789' > monitoring/secrets/telegram_chat_id   # ganti dengan id dari baris di atas
+   chmod 644 monitoring/secrets/telegram_*
+   ```
+
+   Windows (PowerShell):
+
+   ```powershell
+   $s = Read-Host 'Token bot' -AsSecureString
+   $t = [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($s))
+   $enc = New-Object System.Text.UTF8Encoding $false
+   [IO.File]::WriteAllText("$PWD\monitoring\secrets\telegram_bot_token", $t, $enc)
+   (Invoke-RestMethod "https://api.telegram.org/bot$t/getUpdates").result.message.chat | Select-Object id, type, title, username -Unique
+   Remove-Variable s, t
+   [IO.File]::WriteAllText("$PWD\monitoring\secrets\telegram_chat_id", '123456789', $enc)   # ganti dengan id di atas
+   ```
+
+   Chat pribadi memakai id positif. Grup memakai id negatif, biasanya diawali `-100`. Bila `getUpdates` kosong, kirim pesan lagi ke bot lalu ulangi.
+4. **Uji kirim**:
+
+   ```bash
+   docker compose exec alertmanager amtool alert add UjiTelegram severity=info \
+     --annotation=summary="Uji notifikasi" --alertmanager.url=http://localhost:9093
+   ```
+
+   Pesan **ALERT · UjiTelegram** masuk dalam ±30 detik, dan pesan **PULIH** 5–10 menit kemudian. Bila tidak ada pesan, cek `docker compose logs alertmanager` (lihat tabel troubleshooting).
+
+Isi pesan (ringkasan alert, nama disk, jumlah upload gagal) terlihat oleh semua anggota chat tujuan. Format pesan bisa diubah di `monitoring/alertmanager/templates/telegram.tmpl`, lalu jalankan `docker compose restart alertmanager`.
 
 ### Uji alert
 
@@ -315,7 +356,7 @@ Isi alert akan terlihat oleh semua anggota grup Telegram tersebut.
 docker compose stop mysql
 ```
 
-Dalam 1–2 menit, `MySQLDown` dan `SimawarDatabaseDown` berubah menjadi **Firing** di `http://localhost:9090/alerts`. Nyalakan lagi:
+Dalam 1–2 menit, `MySQLDown` dan `SimawarDatabaseDown` berubah menjadi **Firing** di `http://localhost:9090/alerts`. Bila Telegram sudah diatur, pesan `MySQLDown` masuk ±30 detik kemudian. Nyalakan lagi:
 
 ```bash
 docker compose start mysql
@@ -327,7 +368,7 @@ docker compose start mysql
 docker compose up -d            # nyalakan semua (dengan COMPOSE_FILE di .env)
 docker compose stop             # matikan tanpa menghapus data
 docker compose logs -f prometheus grafana
-docker compose pull prometheus grafana node-exporter cadvisor mysqld-exporter   # setelah versi image di compose.monitoring.yaml dinaikkan
+docker compose pull prometheus alertmanager grafana node-exporter cadvisor mysqld-exporter   # setelah versi image di compose.monitoring.yaml dinaikkan
 docker compose up -d
 ```
 
@@ -365,13 +406,18 @@ docker compose up -d
 | cAdvisor tidak menampilkan container | Pastikan service `cadvisor` jalan dengan `privileged`. Cek `docker compose logs cadvisor`. Kali modern memakai cgroup v2, yang didukung cAdvisor v0.60. |
 | Panel CPU/RAM container kosong | Nama container berbeda dari pola `<project>-laravel.test-1` / `<project>-mysql-1`. Cek `docker ps --format '{{.Names}}'`. |
 | `permission denied ... docker.sock` | User belum masuk grup `docker`: jalankan `sudo usermod -aG docker "$USER"` lalu login ulang. |
-| Port 80/3000/9090 sudah dipakai | Isi `APP_PORT`, `GRAFANA_PORT`, atau `PROMETHEUS_PORT` di `.env`, lalu `docker compose up -d`. |
+| Port 80/3000/9090/9093 sudah dipakai | Isi `APP_PORT`, `GRAFANA_PORT`, `PROMETHEUS_PORT`, atau `ALERTMANAGER_PORT` di `.env`, lalu `docker compose up -d`. |
+| Log Alertmanager: `could not read /etc/alertmanager/secrets/telegram_...` | File token atau chat ID belum dibuat (bagian 9, langkah 3). Tanpa Telegram, pesan ini wajar. |
+| Log Alertmanager: `telegram: Unauthorized (401)` | Token bot salah atau sudah di-revoke. Tulis ulang `telegram_bot_token`. File dibaca setiap kali mengirim, jadi tidak perlu restart. |
+| Log Alertmanager: `chat not found (400)` | Chat ID salah, atau bot belum pernah di-`/start` / belum ditambahkan ke grup. |
+| Tidak ada pesan, log Alertmanager bersih | Cek `http://localhost:9090/api/v1/alertmanagers`, harus ada `alertmanager:9093`. Alert dengan `for:` baru dikirim setelah durasi itu lewat, lalu Alertmanager menunggu 30 detik. |
 
 ## 12. Catatan keamanan
 
 - `METRICS_TOKEN` memberi akses ke angka operasional (anomali, site loss, Presales). Perlakukan seperti password, jangan commit, dan buat ulang bila bocor (ulangi langkah 4).
 - Endpoint mati otomatis di environment mana pun selama `METRICS_TOKEN` kosong (`404`).
-- Prometheus dan Grafana sengaja hanya di `127.0.0.1`. Jangan ubah port mapping menjadi `0.0.0.0`, terutama saat Kali tersambung ke jaringan bersama.
+- Token bot Telegram memberi kendali penuh atas bot. Simpan hanya di `monitoring/secrets/telegram_bot_token`, dan bila bocor, revoke lewat @BotFather (`/revoke`).
+- Prometheus, Alertmanager, dan Grafana sengaja hanya di `127.0.0.1`. Jangan ubah port mapping menjadi `0.0.0.0`, terutama saat Kali tersambung ke jaringan bersama.
 - Ganti password admin Grafana dari default dan jangan aktifkan sign-up.
 
 ## 13. Windows (Docker Desktop)

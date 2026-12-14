@@ -3,8 +3,8 @@
 #
 #   docker compose -f compose.yaml -f compose.monitoring.yaml up -d
 #
-# Panduan lengkap: docs/monitoring.md. Prometheus dan Grafana hanya dibuka
-# di 127.0.0.1; exporter tidak dipublikasikan ke host sama sekali.
+# Panduan lengkap: docs/monitoring.md. Prometheus, Alertmanager, dan Grafana
+# hanya dibuka di 127.0.0.1; exporter tidak dipublikasikan ke host sama sekali.
 services:
     prometheus:
         image: 'prom/prometheus:v3.13.4'
@@ -28,6 +28,27 @@ services:
         restart: unless-stopped
         depends_on:
             - laravel.test
+            - alertmanager
+
+    # Meneruskan alert Prometheus ke Telegram. Token bot dan chat ID dibaca
+    # dari monitoring/secrets/; tanpa file itu alert tetap tercatat di
+    # http://localhost:9093, hanya tidak terkirim.
+    alertmanager:
+        image: 'prom/alertmanager:v0.35.1'
+        command:
+            - '--config.file=/etc/alertmanager/alertmanager.yml'
+            - '--storage.path=/alertmanager'
+            - '--web.external-url=http://localhost:${ALERTMANAGER_PORT:-9093}'
+        ports:
+            - '127.0.0.1:${ALERTMANAGER_PORT:-9093}:9093'
+        volumes:
+            - './monitoring/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro'
+            - './monitoring/alertmanager/templates:/etc/alertmanager/templates:ro'
+            - './monitoring/secrets:/etc/alertmanager/secrets:ro'
+            - 'alertmanager-data:/alertmanager'
+        networks:
+            - sail
+        restart: unless-stopped
 
     grafana:
         image: 'grafana/grafana:13.4.0'
@@ -99,4 +120,6 @@ volumes:
     prometheus-data:
         driver: local
     grafana-data:
+        driver: local
+    alertmanager-data:
         driver: local
