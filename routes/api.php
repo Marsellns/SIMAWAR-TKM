@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\MetricsController;
+use App\Http\Controllers\TelegramWebhookController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -11,6 +12,12 @@ use Illuminate\Support\Facades\Route;
 | Semua route di sini otomatis mendapat prefix /api (bootstrap/app.php).
 | Format response JSON; tidak ada Blade view.
 */
+
+// Perintah bot Telegram. Tanpa sesi/CSRF: diautentikasi dengan secret header
+// dan daftar chat di TELEGRAM_CHAT_IDS (lihat TelegramWebhookController).
+Route::post('/telegram/webhook', TelegramWebhookController::class)
+    ->middleware('throttle:60,1')
+    ->name('telegram.webhook');
 
 // Scrape Prometheus (docs/monitoring.md). Tanpa sesi: diautentikasi dengan
 // bearer token METRICS_TOKEN; token kosong = endpoint tidak ada (404).
