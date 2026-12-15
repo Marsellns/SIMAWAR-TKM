@@ -41,6 +41,25 @@ Grafik rekening PLN membaca tagihan efektif agar upload Payment juga memperbarui
 
 Jumlah kenaikan pada ringkasan dapat berubah karena sekarang dihitung dari transaksi terkini, termasuk periode yang belum ada pada file anomali lama. Baris sumber historis tetap tersedia; daftar peringatan lebih dari 50% tetap memakai ambang yang sama.
 
+## Data Health
+
+Menu avatar admin **Data Health** dan perintah `php artisan simaster:data-health` memeriksa kesegaran dan kualitas data. Semua pemeriksaan hanya membaca database. Tidak ada data yang dikoreksi atau diimpor otomatis. Hasil di-cache per versi data laporan dan per hari, sehingga dihitung ulang setelah upload atau edit.
+
+- **Dataset bulanan** (`config/data_health.php`): P&L, Payment PLN, Flagging Listrik All (bulan dengan pembayaran positif), dan Payment IBC. Periode terbaru adalah bulan terbesar yang tidak di masa depan. Dataset dianggap terlambat bila tertinggal lebih dari 2 bulan dari bulan berjalan; contohnya, pada Desember data Oktober masih wajar dan data September terlambat. Batas ini diatur dengan `DATA_HEALTH_MAX_LAG_MONTHS` atau per dataset (`DATA_HEALTH_PNL_MAX_LAG_MONTHS`, dan seterusnya). Dataset kosong tampil sebagai "No data" dan tidak dianggap terlambat.
+- **Tabel snapshot** (master listrik, sewa lahan, combat, IPAS, jaknet, site owner, dan lainnya) hanya ditampilkan dengan waktu perubahan terakhir. Tabel ini tidak pernah dianggap terlambat kecuali `max_age_days` diisi di config.
+- **Pemeriksaan kualitas**:
+  - Rekening Payment PLN yang tidak ada di master Listrik PLN.
+  - Site Payment IBC yang tidak ada di master Listrik Inbuilding.
+  - Rekening Listrik PLN aktif tanpa NOP. Aturan "tidak aktif" sama dengan dashboard.
+  - Site P&L periode terbaru tanpa NOP Site Owner.
+  - Duplikat Payment PLN (rekening, site, bulan).
+  - Duplikat invoice Payment IBC. Baris tanpa invoice tidak dianggap duplikat karena memang dijumlahkan sebagai total periode.
+  - Baris dengan bulan tidak valid atau di masa depan.
+
+  Site ID dan ID Pelanggan dibandingkan setelah `UPPER(TRIM())`. Halaman menampilkan sampai 20 contoh baris per pemeriksaan. Tombol Excel mengunduh semua baris temuan, maksimal 5.000.
+
+Ringkasan Telegram pagi/sore memuat bagian **Data Health** bila ada data terlambat atau temuan. Laporan eksekutif PDF memuat bagian 7. `/api/metrics` menambahkan `simawar_attention_items{category="data_late"}` dan `{category="data_quality"}`. Perintah `simaster:data-health` keluar dengan kode gagal bila ada temuan, dan `--json` mencetak hasil lengkap.
+
 ## Halaman yang sedang terbuka
 
 Website memeriksa versi data setiap 30 detik dan saat tab kembali aktif. Dashboard utama/Electricity memperbarui angka memakai filter aktif; tabel AJAX memuat ulang tanpa kembali ke halaman pertama. Laporan lain memuat ulang secara aman. Input yang belum disimpan atau dialog yang masih terbuka menunda pemuatan ulang dan menampilkan tombol pemberitahuan.

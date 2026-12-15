@@ -23,6 +23,7 @@ class OperationalDigestService
         private readonly InfrastructureSiteAlertService $infrastructure,
         private readonly SiteStatusSummaryService $siteStatus,
         private readonly PatternAnomalyService $patterns,
+        private readonly DataHealthService $dataHealth,
     ) {
     }
 
@@ -54,6 +55,7 @@ class OperationalDigestService
             'presales_waiting' => DocumentCirculation::query()->whereIn('status', ['Pending', 'In Progress'])->whereBetween('current_step', [2, 5])->count(),
             'failed_uploads' => ImportRun::query()->where('status', ImportRun::STATUS_FAILED)
                 ->where('started_at', '>=', $now->subDay()->timezone((string) config('app.timezone')))->count(),
+            ...$this->dataHealth->counts($now),
         ];
     }
 
@@ -62,7 +64,8 @@ class OperationalDigestService
     {
         $c = $this->counts($now);
         $attention = $c['anomaly_centralized'] + $c['anomaly_inbuilding'] + $c['pattern_centralized'] + $c['pattern_inbuilding']
-            + $c['sewa_warning'] + $c['combat_warning'] + $c['site_loss'] + $c['presales_waiting'] + $c['failed_uploads'];
+            + $c['sewa_warning'] + $c['combat_warning'] + $c['site_loss'] + $c['presales_waiting'] + $c['failed_uploads']
+            + $c['data_late'] + $c['data_quality'];
         if ($attention === 0) {
             return null;
         }
@@ -88,9 +91,39 @@ class OperationalDigestService
         $lines[] = '<b>Lainnya</b>';
         $lines[] = '• Presales menunggu approval: '.$n($c['presales_waiting']);
         $lines[] = '• Upload Excel gagal (24 jam): '.$n($c['failed_uploads']);
+        if ($c['data_late'] + $c['data_quality'] > 0) {
+            array_push($lines, '', '<b>Data Health</b>', ...$this->dataHealthLines($now));
+        }
         $lines[] = '';
         $lines[] = '<a href="'.e(route('dashboard')).'">Buka SIMAWAR</a>';
 
         return implode("\n", $lines);
+    }
+
+    /**
+     * Late datasets with their latest period, and quality checks with findings.
+     *
+     * @return list<string>
+     */
+    public function dataHealthLines(?CarbonInterface $now = null): array
+    {
+        $report = $this->dataHealth->report($now);
+        $lines = [];
+        foreach ($this->dataHealth->late($report) as $item) {
+            $lines[] = isset($item['latest'])
+                ? '• Data terlambat: '.e($item['label']).' (terakhir '.e($this->monthLabel($item['latest'])).')'
+                : '• Data terlambat: '.e($item['label']).' (diperbarui '.$item['age_days'].' hari lalu)';
+        }
+        foreach ($this->dataHealth->findings($report) as $check) {
+            $lines[] = '• '.e($check['label_id']).': '.number_format($check['count'], 0, ',', '.').' '.e($check['unit']);
+        }
+
+        return $lines;
+    }
+
+    /** "2026-08" → "Agustus 2026". */
+    private function monthLabel(string $period): string
+    {
+        return CarbonImmutable::createFromFormat('!Y-m', $period)->locale('id')->translatedFormat('F Y');
     }
 }
