@@ -2,13 +2,15 @@
 
 namespace App\Imports\Electricity;
 
+use App\Imports\Electricity\Concerns\CountsUpserts;
 use App\Support\ElectricityAmountParser;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Concerns\ToCollection;
 
 class CentralizedPaymentImport implements ToCollection
 {
+    use CountsUpserts;
+
     public function __construct(
         private readonly string $status,
         private readonly int $bulan,
@@ -18,6 +20,7 @@ class CentralizedPaymentImport implements ToCollection
     public function collection(Collection $rows): void
     {
         $batch = [];
+        $dataRows = 0;
         foreach ($rows->slice(2) as $row) {
             $r = array_values($row->all());
             $id = trim((string) ($r[1] ?? ''));
@@ -26,6 +29,7 @@ class CentralizedPaymentImport implements ToCollection
                 continue;
             }
 
+            $dataRows++;
             $key = strtoupper($id).'|'.strtoupper($siteId);
             $batch[$key] = [
                 'id_pelanggan' => $id,
@@ -50,16 +54,15 @@ class CentralizedPaymentImport implements ToCollection
             throw new \RuntimeException('File Payment tidak memiliki baris dengan ID Pelanggan atau Site ID.');
         }
 
+        // A later row for the same account and site replaces an earlier one in
+        // the same file; the replaced rows are counted as skipped.
+        $this->skipped += $dataRows - count($batch);
+
         foreach ($batch as $record) {
             $key = array_intersect_key($record, array_flip([
                 'id_pelanggan', 'site_id', 'bulan', 'tahun',
             ]));
-            DB::table('payment_pln')->updateOrInsert($key, static function (bool $exists) use ($record): array {
-                if ($exists) {
-                    unset($record['created_at']);
-                }
-                return $record;
-            });
+            $this->upsertCounted('payment_pln', $key, $record);
         }
     }
 

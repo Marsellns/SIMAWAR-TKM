@@ -2,12 +2,14 @@
 
 namespace App\Imports\Electricity;
 
+use App\Imports\Electricity\Concerns\CountsUpserts;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Concerns\ToCollection;
 
 class CentralizedBongkarRampungImport implements ToCollection
 {
+    use CountsUpserts;
+
     public function collection(Collection $rows): void
     {
         $batch = [];
@@ -27,10 +29,7 @@ class CentralizedBongkarRampungImport implements ToCollection
         if ($batch === []) throw new \RuntimeException('File Bongkar Rampung tidak berisi data.');
         foreach ($batch as $record) {
             $key = array_intersect_key($record, array_flip(['id_pelanggan', 'site_id']));
-            DB::table('bongkar_rampung_mandiri')->updateOrInsert($key, static function (bool $exists) use ($record): array {
-                if ($exists) unset($record['created_at']);
-                return $record;
-            });
+            $this->upsertCounted('bongkar_rampung_mandiri', $key, $record);
         }
     }
 }

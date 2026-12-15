@@ -2,6 +2,7 @@
 
 namespace App\Imports\Electricity;
 
+use App\Imports\Electricity\Concerns\CountsUpserts;
 use App\Support\ElectricityAmountParser;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -10,6 +11,13 @@ use Maatwebsite\Excel\Concerns\WithCalculatedFormulas;
 
 class CentralizedListrikAllImport implements ToCollection, WithCalculatedFormulas
 {
+    use CountsUpserts {
+        summary as private baseSummary;
+    }
+
+    /** payment_pln_master_monthly rows (account × month) written from the Flagging columns. */
+    public int $flaggingMonths = 0;
+
     private const MONTHS = [
         'januari'=>1,'februari'=>2,'maret'=>3,'april'=>4,'mei'=>5,'juni'=>6,
         'juli'=>7,'agustus'=>8,'agst'=>8,'september'=>9,'oktober'=>10,
@@ -87,12 +95,7 @@ class CentralizedListrikAllImport implements ToCollection, WithCalculatedFormula
 
         foreach ($batches as $record) {
             $key = array_intersect_key($record, array_flip(['id_pelanggan', 'site_id', 'tahun']));
-            DB::table('listrik_all')->updateOrInsert($key, static function (bool $exists) use ($record): array {
-                if ($exists) {
-                    unset($record['created_at']);
-                }
-                return $record;
-            });
+            $this->upsertCounted('listrik_all', $key, $record);
             // Flagging uploads and the comparison charts must read the same month values.
             // Only months explicitly present in this upload are changed.
             $status = DB::table('listrik_pln')->where('site_id', $record['site_id'])->where('id_pelanggan', $record['id_pelanggan'])->value('status_aktif_site');
@@ -107,8 +110,14 @@ class CentralizedListrikAllImport implements ToCollection, WithCalculatedFormula
                     'status_aktif_site' => $status, 'updated_at' => now(),
                     ...($exists ? [] : ['created_at' => now()]),
                 ]);
+                $this->flaggingMonths++;
             }
         }
+    }
+
+    public function summary(): string
+    {
+        return $this->baseSummary().", {$this->flaggingMonths} Flagging account-months written";
     }
 
     private function parseMonthHeader(mixed $value): ?array

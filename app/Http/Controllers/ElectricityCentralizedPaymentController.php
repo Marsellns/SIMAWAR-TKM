@@ -143,12 +143,10 @@ class ElectricityCentralizedPaymentController extends Controller
             sprintf('Payment PLN %s %02d/%d', $validated['status'], $validated['bulan'], $validated['tahun']),
             $request->file('payment_file')
         );
+        $import = new CentralizedPaymentImport($validated['status'], $validated['bulan'], $validated['tahun']);
         try {
-            DB::transaction(function () use ($request, $validated): void {
-                Excel::import(
-                    new CentralizedPaymentImport($validated['status'], $validated['bulan'], $validated['tahun']),
-                    $request->file('payment_file')
-                );
+            DB::transaction(function () use ($request, $import): void {
+                Excel::import($import, $request->file('payment_file'));
             });
         } catch (\Throwable $e) {
             report($e);
@@ -156,7 +154,7 @@ class ElectricityCentralizedPaymentController extends Controller
             return back()->withErrors(['payment_file' => 'The Payment file failed to process. Check the file format or contact the administrator.']);
         }
 
-        $run?->succeed();
+        $run?->succeed($import->processed(), $import->skipped, $import->summary());
 
         return back()->with('success', 'Payment '.$validated['status'].' upload succeeded and the website data has been updated.');
     }
