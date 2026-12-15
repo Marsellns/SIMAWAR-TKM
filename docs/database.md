@@ -200,6 +200,25 @@ docker compose exec -T mysql mysql -u$dbUser -p$dbPassword $dbName < storage/app
 
 Restore menimpa data yang ada. Pastikan target database benar sebelum menjalankan.
 
+### Verifikasi backup otomatis
+
+`php artisan simaster:verify-backup` membuktikan backup `simaster:backup` benar-benar bisa dipulihkan. Tanpa opsi, perintah ini memakai backup terjadwal terbaru. Gunakan `--path=<folder atau simaster-data.zip>` untuk backup lain.
+
+1. Membuka ZIP dengan pemeriksaan konsistensi, lalu mencocokkan SHA-256 `database.sql` dan jumlah dokumen dengan `manifest.json`.
+2. Bila `BACKUP_VERIFY_DATABASE` diisi, SQL di-restore ke database tersebut dengan klien `mysql`, lalu jumlah baris setiap tabel dibandingkan dengan manifest. Database sementara itu dihapus lagi di akhir proses. Perbedaan pada tabel sementara (`sessions`, `cache`, `jobs`, dan sejenisnya) hanya dicatat, karena tabel ini berubah selama backup berjalan. Perbedaan pada tabel data membuat verifikasi gagal.
+
+Pengaman:
+
+- Nama `BACKUP_VERIFY_DATABASE` wajib mengandung `backup_verify` dan berbeda dari `DB_DATABASE`, karena isinya dihapus pada setiap verifikasi.
+- SQL yang berisi `USE` atau `CREATE DATABASE` ditolak sebelum restore.
+- Database aplikasi tidak pernah ditulis.
+
+User database aplikasi memerlukan izin CREATE/DROP pada database verifikasi. Di Docker lokal, user Sail sudah punya `ALL ON testing%`, jadi cukup isi `BACKUP_VERIFY_DATABASE=testing_backup_verify`.
+
+Aktifkan jadwal dengan `BACKUP_VERIFY_ENABLED=true`. Jadwal hanya berjalan bila backup terjadwal juga aktif, pada pukul `BACKUP_VERIFY_AT` (default 02.30 WIB, setelah backup 01.00). Hasilnya dikirim ke Telegram dan tampil di `/api/metrics` sebagai `simawar_backup_verify_ok` dan `simawar_backup_last_verified_timestamp_seconds`. Alert Prometheus `BackupVerifyFailed` dan `BackupNotVerified` (lebih dari 2 hari) diteruskan ke Telegram lewat Alertmanager.
+
+Catatan 15 Desember 2026: uji pertama menemukan bahwa `mysqldump` gagal pada view `anomali_tagihan_inbuilding_effective` ("Illegal mix of collations") bila koneksinya memakai collation default server (`utf8mb4_0900_ai_ci` di MySQL 8, `utf8mb4_general_ci` di MariaDB). Akibatnya backup tidak pernah selesai. Migrasi `2026_12_15_000000_pin_electricity_view_collation` membuat ulang view dengan collation periode yang dikunci; data dan hasil view tidak berubah. Setelah itu backup lokal berhasil, dan restore uji 52 tabel cocok dengan manifest.
+
 ## 7. Verifikasi setelah perubahan
 
 Jalankan minimal:

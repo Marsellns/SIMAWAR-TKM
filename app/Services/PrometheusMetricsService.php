@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Console\Commands\VerifyBackup;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Throwable;
@@ -39,6 +40,9 @@ class PrometheusMetricsService
         if (is_numeric($heartbeat)) {
             $this->gauge('simawar_scheduler_last_run_timestamp_seconds', 'Unix time of the last scheduler heartbeat.', (int) $heartbeat);
         }
+        if ($databaseUp || config('cache.default') !== 'database') {
+            $this->backupVerification();
+        }
 
         if ($databaseUp) {
             $this->tableCount('simawar_queue_jobs_pending', 'Jobs waiting in the database queue.', 'jobs');
@@ -66,6 +70,23 @@ class PrometheusMetricsService
             return Cache::get(self::HEARTBEAT_KEY);
         } catch (Throwable) {
             return null;
+        }
+    }
+
+    /** Result of the last simaster:verify-backup; absent until it has run. */
+    private function backupVerification(): void
+    {
+        try {
+            $result = Cache::get(VerifyBackup::RESULT_KEY);
+            $lastOk = Cache::get(VerifyBackup::LAST_OK_KEY);
+        } catch (Throwable) {
+            return;
+        }
+        if (is_array($result) && isset($result['ok'])) {
+            $this->gauge('simawar_backup_verify_ok', 'Whether the last backup verification passed (1 = yes).', $result['ok'] ? 1 : 0);
+        }
+        if (is_numeric($lastOk)) {
+            $this->gauge('simawar_backup_last_verified_timestamp_seconds', 'Unix time of the last successful backup verification.', (int) $lastOk);
         }
     }
 

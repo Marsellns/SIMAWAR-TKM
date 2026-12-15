@@ -99,5 +99,7 @@ jobs:
           <?php
           $db = new PDO('mysql:host=127.0.0.1;port=3306', 'root', 'ci-root-only');
           $db->exec("SET GLOBAL sql_mode = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ENGINE_SUBSTITUTION'");
+          // The backup verification test restores into testing_backup_verify, like Sail's testing% grant.
+          $db->exec("GRANT ALL PRIVILEGES ON `testing\\_%`.* TO 'simawar_ci'@'%'");
           PHP
           php artisan test --compact

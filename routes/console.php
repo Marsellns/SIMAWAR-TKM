@@ -72,6 +72,15 @@ if (config('backup.schedule_enabled')) {
     if (filled(config('backup.failure_email'))) {
         $backup->emailOutputOnFailure((string) config('backup.failure_email'));
     }
+
+    // Membuktikan backup terbaru bisa dipulihkan; hasil ke Telegram dan /api/metrics.
+    if (config('backup.verify_enabled')) {
+        Schedule::command('simaster:verify-backup', ['--notify' => true])
+            ->dailyAt((string) config('backup.verify_at', '02:30'))
+            ->timezone((string) config('notifications.timezone', 'Asia/Jakarta'))
+            ->name('verify-backup')
+            ->withoutOverlapping(120);
+    }
 }
 
 // Laporan eksekutif PDF: mingguan (Senin) dan bulanan (tanggal 1), 07.00 WIB.
