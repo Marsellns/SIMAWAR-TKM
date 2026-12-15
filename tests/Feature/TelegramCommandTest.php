@@ -75,6 +75,21 @@ class TelegramCommandTest extends TestCase
         $this->assertReply('contoh: /site ABC001');
     }
 
+    public function test_health_command_reports_late_data_and_findings_or_that_all_is_well(): void
+    {
+        $this->travelTo(\Carbon\CarbonImmutable::parse('2026-12-15 07:30', 'Asia/Jakarta'));
+
+        $this->update('/kesehatan')->assertOk();
+        $this->assertReply('Semua data terbaru dan tidak ada temuan kualitas data.');
+
+        \Illuminate\Support\Facades\DB::table('payment_pln')->insert(['id_pelanggan' => 'ACC-X', 'site_id' => 'SX', 'bulan' => 9, 'tahun' => 2026, 'harga' => 1]);
+        \App\Support\ReportDataVersion::changed();
+
+        $this->update('/kesehatan@simawar_bot')->assertOk();
+        $this->assertReply('• Data terlambat: Payment PLN (Centralized) (terakhir September 2026)');
+        $this->assertReply('• Rekening Payment PLN tidak ada di master Listrik PLN: 1 rekening');
+    }
+
     public function test_webhook_command_registers_the_https_url_with_the_secret(): void
     {
         config(['app.url' => 'https://beta.example.test']);

@@ -156,7 +156,7 @@ Cron yang sama juga menjalankan tugas otomatis berikut (cek dengan `"$PHP_BIN" a
 
 ### Perintah bot Telegram
 
-Bot juga bisa ditanya: `/ringkasan`, `/anomali`, `/site <Site ID>`, `/help`. Jawabannya berbasis aturan (tanpa AI) dan hanya membaca data.
+Bot juga bisa ditanya: `/ringkasan`, `/anomali`, `/site <Site ID>`, `/kesehatan` (data terlambat dan temuan kualitas data, sama dengan halaman Data Health), `/help`. Jawabannya berbasis aturan (tanpa AI) dan hanya membaca data.
 
 1. Selesaikan langkah aktivasi di atas lebih dulu (chat ID tidak bisa dibaca lewat `getUpdates` setelah webhook aktif).
 2. Isi `TELEGRAM_WEBHOOK_SECRET` dengan string acak 16+ karakter (huruf, angka, `_`, `-`), pastikan `APP_URL` berawalan `https://`, lalu `"$PHP_BIN" artisan config:cache`.

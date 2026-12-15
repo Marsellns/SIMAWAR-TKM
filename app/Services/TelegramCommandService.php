@@ -30,6 +30,7 @@ class TelegramCommandService
             'ringkasan' => $this->summary(),
             'anomali' => $this->anomalies(),
             'site' => $this->site(trim($matches[2] ?? '')),
+            'kesehatan' => $this->health(),
             default => $this->help(),
         };
     }
@@ -41,7 +42,21 @@ class TelegramCommandService
             '/ringkasan - ringkasan alert saat ini',
             '/anomali - Anomali Pola tagihan listrik teratas',
             '/site &lt;Site ID&gt; - data singkat satu site',
+            '/kesehatan - data terlambat dan temuan kualitas data',
             '/help - daftar perintah',
+        ]);
+    }
+
+    /** The Data Health lines of the digest, also when everything is fine. */
+    private function health(): string
+    {
+        $lines = $this->digest->dataHealthLines();
+
+        return implode("\n", [
+            '<b>Data Health</b>',
+            ...($lines === [] ? ['Semua data terbaru dan tidak ada temuan kualitas data.'] : $lines),
+            '',
+            'Contoh baris dan unduhan Excel: menu avatar &gt; Data Health di SIMAWAR.',
         ]);
     }
 
