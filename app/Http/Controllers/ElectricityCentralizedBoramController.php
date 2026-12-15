@@ -78,9 +78,10 @@ class ElectricityCentralizedBoramController extends Controller
         $request->validate(['boram_file' => ['required', 'file', 'mimes:xls,xlsx', 'max:51200']]);
 
         $run = ImportRun::begin('Bongkar Rampung Mandiri', $request->file('boram_file'));
+        $import = new CentralizedBongkarRampungImport();
         try {
-            DB::transaction(function () use ($request): void {
-                Excel::import(new CentralizedBongkarRampungImport(), $request->file('boram_file'));
+            DB::transaction(function () use ($request, $import): void {
+                Excel::import($import, $request->file('boram_file'));
             });
         } catch (\Throwable $e) {
             report($e);
@@ -88,7 +89,7 @@ class ElectricityCentralizedBoramController extends Controller
             return back()->withErrors(['boram_file' => 'The Bongkar Rampung file failed to process. Check the file format or contact the administrator.']);
         }
 
-        $run?->succeed();
+        $run?->succeed($import->processed(), $import->skipped, $import->summary());
 
         return back()->with('success', 'Bongkar Rampung upload succeeded and the website data has been updated.');
     }

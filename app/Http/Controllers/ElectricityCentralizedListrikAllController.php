@@ -136,9 +136,10 @@ class ElectricityCentralizedListrikAllController extends Controller
         $request->validate(['listrik_all_file' => ['required', 'file', 'mimes:xls,xlsx', 'max:51200']]);
 
         $run = ImportRun::begin('Listrik All', $request->file('listrik_all_file'));
+        $import = new CentralizedListrikAllImport();
         try {
-            DB::transaction(function () use ($request): void {
-                Excel::import(new CentralizedListrikAllImport(), $request->file('listrik_all_file'));
+            DB::transaction(function () use ($request, $import): void {
+                Excel::import($import, $request->file('listrik_all_file'));
             });
         } catch (\Throwable $e) {
             report($e);
@@ -146,7 +147,7 @@ class ElectricityCentralizedListrikAllController extends Controller
             return back()->withErrors(['listrik_all_file' => 'The Listrik All file failed to process. Check the file format or contact the administrator.']);
         }
 
-        $run?->succeed();
+        $run?->succeed($import->processed(), $import->skipped, $import->summary());
 
         return back()->with('success', 'Listrik All upload succeeded and the website data has been updated.');
     }

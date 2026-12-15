@@ -104,9 +104,10 @@ class ElectricityCentralizedAnomaliController extends Controller
         $request->validate(['anomali_file' => ['required', 'file', 'mimes:xls,xlsx', 'max:51200']]);
 
         $run = ImportRun::begin('Anomali Tagihan PLN', $request->file('anomali_file'));
+        $import = new CentralizedAnomaliImport();
         try {
-            DB::transaction(function () use ($request): void {
-                Excel::import(new CentralizedAnomaliImport(), $request->file('anomali_file'));
+            DB::transaction(function () use ($request, $import): void {
+                Excel::import($import, $request->file('anomali_file'));
             });
         } catch (\Throwable $e) {
             report($e);
@@ -114,7 +115,7 @@ class ElectricityCentralizedAnomaliController extends Controller
             return back()->withErrors(['anomali_file' => 'The Anomali Tagihan file failed to process. Check the file format or contact the administrator.']);
         }
 
-        $run?->succeed();
+        $run?->succeed($import->processed(), $import->skipped, $import->summary());
 
         return back()->with('success', 'Anomali Tagihan upload succeeded and the website data has been updated.');
     }

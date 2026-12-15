@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Listeners\RecordCliImportRun;
+use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Http\Request;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Support\Facades\URL;
@@ -15,7 +17,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // One instance pairs each import command's start with its finish.
+        $this->app->singleton(RecordCliImportRun::class);
     }
 
     /**
@@ -24,10 +27,13 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         \Illuminate\Support\Facades\Event::listen(\Illuminate\Console\Events\CommandFinished::class, function ($event): void {
-            if ($event->exitCode === 0 && (str_starts_with((string) $event->command, 'dataset:import') || in_array($event->command, ['simawar:import-pnl', 'equipment:import-inventory'], true))) {
+            if ($event->exitCode === 0 && RecordCliImportRun::isImportCommand($event->command)) {
                 app(\App\Services\SiteStatusSummaryService::class)->invalidateCache();
             }
         });
+        // Artisan dataset imports appear in Import History next to website uploads.
+        \Illuminate\Support\Facades\Event::listen(CommandStarting::class, [RecordCliImportRun::class, 'starting']);
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Console\Events\CommandFinished::class, [RecordCliImportRun::class, 'finished']);
         // Service providers boot after cached configuration is available.
         // Trust only the explicitly configured reverse proxies.
         $trustedProxies = trim((string) config('app.trusted_proxies', ''));
