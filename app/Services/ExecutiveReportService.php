@@ -31,6 +31,7 @@ class ExecutiveReportService
         private readonly SiteStatusSummaryService $siteStatus,
         private readonly InfrastructureSiteAlertService $infrastructure,
         private readonly PatternAnomalyService $patterns,
+        private readonly DataHealthService $dataHealth,
     ) {
     }
 
@@ -55,6 +56,7 @@ class ExecutiveReportService
             'po' => $this->purchaseOrders(),
             'presales' => $this->presales(),
             'imports' => $this->imports($start, $end),
+            'data_health' => $this->dataHealth->report($now),
         ];
     }
 

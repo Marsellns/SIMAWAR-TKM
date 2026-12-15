@@ -42,16 +42,46 @@ class ImportRun extends Model
 
     private ?int $startedNs = null;
 
+    /** Shown as the user of imports started from the command line. */
+    public const CLI_USER = 'CLI (artisan)';
+
     public static function begin(string $module, ?UploadedFile $file): ?self
     {
         try {
             $user = auth()->user();
+        } catch (Throwable $exception) {
+            report($exception);
+            $user = null;
+        }
+
+        return self::start([
+            'module' => $module,
+            'file_name' => (string) ($file?->getClientOriginalName() ?: '-'),
+            'file_size' => $file?->getSize() ?: null,
+            'user_id' => $user?->getKey(),
+            'user_name' => $user?->name,
+        ]);
+    }
+
+    /** An import run by an artisan command; $fileName is the workbook it read, if known. */
+    public static function beginCli(string $module, ?string $fileName = null): ?self
+    {
+        return self::start([
+            'module' => $module,
+            'file_name' => $fileName === null || $fileName === '' ? '-' : basename(str_replace('\\', '/', $fileName)),
+            'file_size' => null,
+            'user_id' => null,
+            'user_name' => self::CLI_USER,
+        ]);
+    }
+
+    private static function start(array $attributes): ?self
+    {
+        try {
             $run = self::create([
-                'module' => mb_substr($module, 0, 100),
-                'file_name' => mb_substr((string) ($file?->getClientOriginalName() ?: '-'), 0, 255),
-                'file_size' => $file?->getSize() ?: null,
-                'user_id' => $user?->getKey(),
-                'user_name' => $user?->name,
+                ...$attributes,
+                'module' => mb_substr($attributes['module'], 0, 100),
+                'file_name' => mb_substr($attributes['file_name'], 0, 255),
                 'status' => self::STATUS_RUNNING,
                 'started_at' => now(),
             ]);

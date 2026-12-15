@@ -49,6 +49,24 @@ groups:
           summary: Ada upload Excel gagal dalam 24 jam
           description: '{{ $value }} upload gagal dalam 24 jam terakhir.'
 
+      - alert: BackupVerifyFailed
+        expr: simawar_backup_verify_ok == 0
+        labels:
+          severity: critical
+        annotations:
+          summary: Verifikasi backup terakhir gagal
+          description: simaster:verify-backup gagal; backup terbaru belum terbukti bisa dipulihkan. Jalankan perintah itu manual untuk melihat alasannya.
+
+      - alert: BackupNotVerified
+        # Hanya berlaku bila verifikasi pernah berhasil (BACKUP_VERIFY_ENABLED).
+        expr: time() - simawar_backup_last_verified_timestamp_seconds > 2 * 86400
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: Backup belum terverifikasi lebih dari 2 hari
+          description: Verifikasi berhasil terakhir {{ $value | humanizeDuration }} yang lalu. Cek backup 01.00 dan verifikasi 02.30.
+
       - alert: FailedJobs
         expr: simawar_queue_failed_jobs > 0
         for: 5m

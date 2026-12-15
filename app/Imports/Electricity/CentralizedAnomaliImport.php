@@ -2,13 +2,15 @@
 
 namespace App\Imports\Electricity;
 
+use App\Imports\Electricity\Concerns\CountsUpserts;
 use App\Support\ElectricityAmountParser;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Concerns\ToCollection;
 
 class CentralizedAnomaliImport implements ToCollection
 {
+    use CountsUpserts;
+
     public function collection(Collection $rows): void
     {
         $batch = [];
@@ -43,12 +45,7 @@ class CentralizedAnomaliImport implements ToCollection
             $key = array_intersect_key($record, array_flip([
                 'id_pelanggan', 'site_id', 'bulan', 'tahun',
             ]));
-            DB::table('anomali_tagihan_pln')->updateOrInsert($key, static function (bool $exists) use ($record): array {
-                if ($exists) {
-                    unset($record['created_at']);
-                }
-                return $record;
-            });
+            $this->upsertCounted('anomali_tagihan_pln', $key, $record);
         }
     }
 

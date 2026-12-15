@@ -4,6 +4,7 @@ namespace App\Providers\Filament;
 
 use App\Filament\Pages\AccountApprovals;
 use App\Filament\Pages\ActivityLog;
+use App\Filament\Pages\DataHealth;
 use App\Filament\Pages\ImportHistory;
 use App\Filament\Pages\UserManagement;
 use App\Filament\Pages\Login as ReportLogin;
@@ -75,6 +76,11 @@ class ReportPanelProvider extends PanelProvider
                     ->icon('heroicon-o-arrow-up-tray')
                     ->url(fn () => ImportHistory::getUrl())
                     ->visible(fn () => ImportHistory::canAccess()),
+                Action::make('dataHealth')
+                    ->label('Data Health')
+                    ->icon('heroicon-o-shield-check')
+                    ->url(fn () => DataHealth::getUrl())
+                    ->visible(fn () => DataHealth::canAccess()),
                 Action::make('executiveReportWeekly')
                     ->label('Executive Report — Weekly (PDF)')
                     ->icon('heroicon-o-document-chart-bar')

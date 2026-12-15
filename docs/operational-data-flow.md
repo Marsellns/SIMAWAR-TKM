@@ -17,7 +17,9 @@ Template tambahan memiliki header pada baris pertama. Kolom identitas berformat 
 
 Upload pada halaman **Tambah / Upload Data** (Site Owner, Asset Tower, PO HQ, PO Varcost, Inventaris, P&L satu baris per periode, Tagihan IBC, Master PLN) kini melewati **preview** terlebih dahulu. Import dijalankan dalam transaksi yang selalu di-rollback, sehingga preview memakai validasi dan aturan simpan yang sama persis dengan import sebenarnya: jumlah baris baru, berubah, dan tidak berubah, serta rincian nilai lama → baru per kolom (maksimal 100 contoh per jenis). Kolom pembukuan (`update_by`, `update_at`, `tgl_update`, `tanggal_update`) tidak dihitung sebagai perubahan. Tidak ada data atau riwayat import yang tersimpan sebelum admin menekan **Confirm import**. File disimpan sementara di disk privat, hanya dapat dikonfirmasi oleh pengunggahnya untuk dataset yang sama, dan kedaluwarsa setelah 30 menit. Saat dikonfirmasi, file diimpor ulang terhadap data terkini, sehingga perubahan oleh pengguna lain di antara preview dan konfirmasi tetap dihormati. Endpoint upload langsung (`operations.upload`) tetap tersedia.
 
-Setiap upload Excel melalui website dicatat di tabel `import_runs`: modul, nama file, pengguna, status (Success/Failed), jumlah baris bila importer menyediakannya, ringkasan atau alasan gagal, dan durasi. Admin membukanya lewat menu avatar **Import History**. Catatan dibuat di luar transaksi import, sehingga upload yang gagal dan di-rollback tetap tercatat. Upload yang terputus (timeout/crash) tampil sebagai Interrupted setelah 30 menit. Import Anomali, Bongkar Rampung, Listrik All, dan Payment PLN belum menghitung baris, sehingga kolom Rows tampil "—". Perintah CLI `dataset:import-*` tidak dicatat di sini. Perubahan per baris pada data yang diaudit (P&L, PO, Status Pembayaran, Tagihan IBC, Presales, akun) dapat dilihat di **Activity Log**.
+Setiap upload Excel melalui website dicatat di tabel `import_runs`: modul, nama file, pengguna, status (Success/Failed), jumlah baris bila importer menyediakannya, ringkasan atau alasan gagal, dan durasi. Admin membukanya lewat menu avatar **Import History**. Catatan dibuat di luar transaksi import, sehingga upload yang gagal dan di-rollback tetap tercatat. Upload yang terputus (timeout/crash) tampil sebagai Interrupted setelah 30 menit. Semua upload Electricity Centralized kini mencatat jumlah baris. Untuk Anomali, Bongkar Rampung, dan Payment PLN, Rows adalah baris baru + baris yang diperbarui. Pada Payment PLN, baris berulang untuk rekening/site yang sama dalam satu file dihitung sebagai Skipped karena digantikan baris terakhirnya. Untuk Listrik All, Rows adalah pasangan rekening/tahun pada `listrik_all`, dan summary menyebutkan jumlah bulan Flagging yang ditulis ke `payment_pln_master_monthly`.
+
+Perintah CLI `dataset:import-*`, `simawar:import-pnl`, dan `equipment:import-inventory` yang dijalankan langsung dari terminal juga dicatat, dengan pengguna `CLI (artisan)`, nama command sebagai modul, dan nama workbook bila diberikan lewat `--file` atau argumen `file`. Status mengikuti exit code. Command tidak melaporkan jumlah baris, sehingga Rows tampil "—". `dataset:import-all` tercatat sebagai satu run walaupun memanggil command lain di dalamnya. Perubahan per baris pada data yang diaudit (P&L, PO, Status Pembayaran, Tagihan IBC, Presales, akun) dapat dilihat di **Activity Log**.
 
 Identitas Asset Tower adalah gabungan Site ID, Site Company, Brand, Part Name, dan Owner. Perubahan identitas berarti aset berbeda; unggah metadata dengan identitas yang sama untuk mengoreksinya. Identitas inventaris adalah `uniq_key`; identitas P&L adalah site/bulan/tahun.
 
@@ -38,6 +40,25 @@ Billing, pembayaran, dan populasi site merupakan metrik berbeda. Billing menggun
 Grafik rekening PLN membaca tagihan efektif agar upload Payment juga memperbarui grafik site. Riwayat Status Pembayaran lama dipakai pada bulan yang belum mempunyai transaksi Payment.
 
 Jumlah kenaikan pada ringkasan dapat berubah karena sekarang dihitung dari transaksi terkini, termasuk periode yang belum ada pada file anomali lama. Baris sumber historis tetap tersedia; daftar peringatan lebih dari 50% tetap memakai ambang yang sama.
+
+## Data Health
+
+Menu avatar admin **Data Health** dan perintah `php artisan simaster:data-health` memeriksa kesegaran dan kualitas data. Semua pemeriksaan hanya membaca database. Tidak ada data yang dikoreksi atau diimpor otomatis. Hasil di-cache per versi data laporan dan per hari, sehingga dihitung ulang setelah upload atau edit.
+
+- **Dataset bulanan** (`config/data_health.php`): P&L, Payment PLN, Flagging Listrik All (bulan dengan pembayaran positif), dan Payment IBC. Periode terbaru adalah bulan terbesar yang tidak di masa depan. Dataset dianggap terlambat bila tertinggal lebih dari 2 bulan dari bulan berjalan; contohnya, pada Desember data Oktober masih wajar dan data September terlambat. Batas ini diatur dengan `DATA_HEALTH_MAX_LAG_MONTHS` atau per dataset (`DATA_HEALTH_PNL_MAX_LAG_MONTHS`, dan seterusnya). Dataset kosong tampil sebagai "No data" dan tidak dianggap terlambat.
+- **Tabel snapshot** (master listrik, sewa lahan, combat, IPAS, jaknet, site owner, dan lainnya) hanya ditampilkan dengan waktu perubahan terakhir. Tabel ini tidak pernah dianggap terlambat kecuali `max_age_days` diisi di config.
+- **Pemeriksaan kualitas**:
+  - Rekening Payment PLN yang tidak ada di master Listrik PLN.
+  - Site Payment IBC yang tidak ada di master Listrik Inbuilding.
+  - Rekening Listrik PLN aktif tanpa NOP. Aturan "tidak aktif" sama dengan dashboard.
+  - Site P&L periode terbaru tanpa NOP Site Owner.
+  - Duplikat Payment PLN (rekening, site, bulan).
+  - Duplikat invoice Payment IBC. Baris tanpa invoice tidak dianggap duplikat karena memang dijumlahkan sebagai total periode.
+  - Baris dengan bulan tidak valid atau di masa depan.
+
+  Site ID dan ID Pelanggan dibandingkan setelah `UPPER(TRIM())`. Halaman menampilkan sampai 20 contoh baris per pemeriksaan. Tombol Excel mengunduh semua baris temuan, maksimal 5.000.
+
+Ringkasan Telegram pagi/sore memuat bagian **Data Health** bila ada data terlambat atau temuan. Laporan eksekutif PDF memuat bagian 7. `/api/metrics` menambahkan `simawar_attention_items{category="data_late"}` dan `{category="data_quality"}`. Perintah `simaster:data-health` keluar dengan kode gagal bila ada temuan, dan `--json` mencetak hasil lengkap.
 
 ## Halaman yang sedang terbuka
 

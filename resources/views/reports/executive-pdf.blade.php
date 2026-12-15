@@ -140,6 +140,29 @@
     </tr>
 </table>
 
+<h2>7. Data Health</h2>
+<table>
+    <tr><th>Dataset bulanan</th><th>Periode terbaru</th><th class="num">Selisih (bulan)</th><th>Status</th></tr>
+    @foreach ($report['data_health']['periodic'] as $item)
+        <tr>
+            <td>{{ $item['label'] }}</td>
+            <td>{{ $item['latest'] ?? '-' }}</td>
+            <td class="num">{{ $item['lag_months'] ?? '-' }}</td>
+            <td class="{{ $item['status'] === 'late' ? 'neg' : '' }}">{{ ['late' => 'Terlambat', 'empty' => 'Belum ada data'][$item['status']] ?? 'OK' }}</td>
+        </tr>
+    @endforeach
+</table>
+<table>
+    <tr><th>Pemeriksaan kualitas</th><th class="num">Temuan</th></tr>
+    @foreach ($report['data_health']['quality'] as $check)
+        <tr>
+            <td>{{ $check['label_id'] }}</td>
+            <td class="num {{ $check['count'] > 0 ? 'neg' : '' }}">{{ $check['count'] > 0 ? $num($check['count']).' '.$check['unit'] : 'OK' }}</td>
+        </tr>
+    @endforeach
+</table>
+<p class="note">Pemeriksaan hanya membaca data; tidak ada data yang dikoreksi otomatis. Contoh baris dan unduhan lengkap tersedia di menu Data Health.</p>
+
 <div class="footer">
     Angka mengikuti data yang tersimpan di SIMAWAR saat laporan dibuat; snapshot P&amp;L, listrik, dan sewa lahan bukan angka per periode aktivitas.
     Laporan dibuat otomatis oleh SIMAWAR.
