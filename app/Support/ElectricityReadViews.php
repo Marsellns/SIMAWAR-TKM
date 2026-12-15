@@ -93,9 +93,13 @@ final class ElectricityReadViews
             $account = $scope === 'pln' ? ',UPPER(TRIM(id_pelanggan)) AS account' : '';
             $group = $scope === 'pln' ? ',UPPER(TRIM(id_pelanggan))' : '';
             $partition = $scope === 'pln' ? 'code,account' : 'code';
+            // The computed periods are pinned to the table collation: otherwise
+            // the UNION with anomali_tagihan_inbuilding depends on the client's
+            // connection collation, and SHOW CREATE VIEW (mysqldump, so every
+            // backup) fails with "Illegal mix of collations".
             $columns = $scope === 'pln'
                 ? '-ABS(c.id) AS id,c.account AS id_pelanggan,c.code AS site_id,c.site_name,c.bulan,c.tahun,c.previous_amount AS tagihan_sebelumnya,c.amount AS tagihan_saat_ini,c.amount-c.previous_amount AS selisih,ROUND((c.amount-c.previous_amount)*100/c.previous_amount,2) AS kenaikan_persen,c.created_at,c.updated_at'
-                : "-ABS(c.id) AS id,c.code AS site_id,CONCAT(FLOOR((c.previous_period-1)/12),'-',LPAD(MOD(c.previous_period-1,12)+1,2,'0')) AS periode_sebelumnya,c.previous_amount AS tagihan_sebelumnya,CONCAT(c.tahun,'-',LPAD(c.bulan,2,'0')) AS periode_saat_ini,c.amount AS tagihan_saat_ini,c.amount-c.previous_amount AS selisih,ROUND((c.amount-c.previous_amount)*100/c.previous_amount,2) AS kenaikan_persen,c.created_at,c.updated_at";
+                : "-ABS(c.id) AS id,c.code AS site_id,CONVERT(CONCAT(FLOOR((c.previous_period-1)/12),'-',LPAD(MOD(c.previous_period-1,12)+1,2,'0')) USING utf8mb4) COLLATE utf8mb4_unicode_ci AS periode_sebelumnya,c.previous_amount AS tagihan_sebelumnya,CONVERT(CONCAT(c.tahun,'-',LPAD(c.bulan,2,'0')) USING utf8mb4) COLLATE utf8mb4_unicode_ci AS periode_saat_ini,c.amount AS tagihan_saat_ini,c.amount-c.previous_amount AS selisih,ROUND((c.amount-c.previous_amount)*100/c.previous_amount,2) AS kenaikan_persen,c.created_at,c.updated_at";
             $legacyMatch = $scope === 'pln'
                 ? 'c.tahun=a.tahun AND c.bulan=a.bulan AND c.account=UPPER(TRIM(a.id_pelanggan))'
                 : "CONCAT(c.tahun,'-',LPAD(c.bulan,2,'0'))=a.periode_saat_ini";
